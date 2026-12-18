@@ -324,6 +324,8 @@
     }
     [data-tema="escuro"] .etiqueta.contagem { background: rgba(202, 52, 56, .3); color: #FFFFFF; }
     .etiqueta svg { width: 13px; height: 13px; }
+    .etiqueta.alterado { background: rgba(224, 123, 0, .14); color: #A85A00; }
+    [data-tema="escuro"] .etiqueta.alterado { background: rgba(224, 123, 0, .25); color: #FFB561; }
     .etiqueta.dias { background: rgba(10, 145, 204, .12); color: var(--azul-escuro); }
     [data-tema="escuro"] .etiqueta.dias { background: rgba(103, 140, 231, .2); color: #FFFFFF; }
 
@@ -651,7 +653,7 @@
       <section class="secao surgir" style="--d:9">
         <button class="sanfona suporte" type="button" id="btnAjuda">
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>
-          <span class="texto">Suporte · Como usar o site</span>
+          <span class="texto">Suporte</span>
         </button>
       </section>
     </div>
@@ -1281,6 +1283,34 @@
       d += (pos - 1) * 7;
       return d <= diasMes ? d : 0;
     }
+    // Ocorrências (aba "Ocorrências"): muda a data e/ou o horário de UM ensaio local.
+    // Sem "data_atual": vale para o ensaio do mês atual. Sem "nova_data": mantém o dia e muda só o horário.
+    function aplicarOcorrencia(e, original) {
+      var lista = e.ocorrencias || [], hoje = new Date();
+      for (var i = 0; i < lista.length; i++) {
+        var oc = lista[i];
+        var alvo = oc.dataAtual ? oc.dataAtual === iso(original)
+          : (original.getFullYear() === hoje.getFullYear() && original.getMonth() === hoje.getMonth());
+        if (!alvo || (!oc.novaData && !parseHora(oc.novoHorario))) continue;
+        var dia = oc.novaData ? dataDeIso(oc.novaData) : original;
+        var h = parseHora(oc.novoHorario) || [original.getHours(), original.getMinutes()];
+        var nova = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h[0], h[1]);
+        nova._original = original;
+        return nova;
+      }
+      return original;
+    }
+    // "Horário alterado só neste mês" / "Data alterada só em janeiro"
+    function textoAlteracao(original, nova) {
+      var mudouDia = iso(original) !== iso(nova);
+      var mudouHora = original.getHours() !== nova.getHours() || original.getMinutes() !== nova.getMinutes();
+      var o_que = mudouDia && mudouHora ? 'Data e horário alterados' : mudouDia ? 'Data alterada' : 'Horário alterado';
+      var hoje = new Date();
+      var quando = original.getFullYear() === hoje.getFullYear() && original.getMonth() === hoje.getMonth() ? 'só neste mês'
+        : 'só em ' + original.toLocaleDateString('pt-BR', { month: 'long' });
+      return o_que + ' ' + quando;
+    }
+
     function calcularEnsaio(e, agora) {
       var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
       var h = parseHora(e.hora) || [0, 0];
@@ -1292,7 +1322,7 @@
         if (!mesPermitido(mes, freq)) continue;
         var d = diaNoMes(ano, mes, dia, pos);
         if (!d) continue;
-        var data = new Date(ano, mes, d, h[0], h[1]);
+        var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
         if (i === 0) r.desteMes = data;
         if (data > agora) { r.proximo = data; break; }
       }
@@ -1345,12 +1375,28 @@
       responsaveis.push(linhaRotulada('Encarregado Regional', e.regional));
       responsaveis.push(linhaRotulada('Examinadora', e.examinadora));
 
-      var detalhes = [
+      var orig = e._inicio && e._inicio._original;
+      var detalhes = [];
+      if (orig) {
+        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor',
+          'Este ensaio seria ' + dataPorExtenso(orig).toLowerCase() + ' às ' + pad(orig.getHours()) + ':' + pad(orig.getMinutes()) +
+          ' e foi alterado para ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + pad(e._inicio.getHours()) + ':' + pad(e._inicio.getMinutes()) + '.' +
+          ' A mudança vale só para este ensaio; nos próximos meses volta ao normal.')));
+      }
+      detalhes = detalhes.concat([
         itemDetalhe(ICONES.repetir, 'Quando acontece', el('div', 'det-valor', textoRegra(e))),
         itemDetalhe(ICONES.setor, 'Setor', valorTexto(e.setor)),
         itemDetalhe(ICONES.pessoas, 'Responsáveis', responsaveis)
-      ];
+      ]);
       var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
+      var etiquetaAlt = null;
+      if (orig) {
+        etiquetaAlt = el('div', 'etiquetas');
+        var t = el('span', 'etiqueta alterado');
+        t.innerHTML = ICONES.relogio;
+        t.appendChild(el('span', null, textoAlteracao(orig, e._inicio)));
+        etiquetaAlt.appendChild(t);
+      }
       var ev = e._inicio ? {
         titulo: 'Ensaio Local – ' + nomeIgreja,
         inicio: e._inicio,
@@ -1372,6 +1418,7 @@
         subtitulo: e.cidade,
         quando: e._inicio ? (e._ocorrencia ? '' : 'Próximo: ') + textoQuando(e._inicio, e._comHora) : 'Data a definir',
         selo: e._inicio ? seloTempo(e) : el('span', 'situacao cinza', e._situacao.texto),
+        etiquetas: etiquetaAlt,
         detalhes: detalhes,
         botoes: botoesCard(e.mapa, ev)
       });
@@ -1516,7 +1563,8 @@
       var d = diaNoMes(ano, mes, dia, pos);
       if (!d) return [];
       var h = parseHora(e.hora) || [0, 0];
-      return [new Date(ano, mes, d, h[0], h[1])];
+      var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
+      return data.getFullYear() === ano && data.getMonth() === mes ? [data] : [];
     }
 
     function eventosDoMes(ano, mes) {
