@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Agenda Musical</title>
+  <meta name="description" content="Agenda Musical CCB: ensaios locais, ensaios regionais e reuniões.">
+  <meta name="theme-color" content="#033D60">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agenda Musical">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script>
+    // Aplica o tema antes de desenhar a tela (evita "piscar")
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('agenda_tema'); } catch (e) {}
+      if (!tema) tema = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'escuro' : 'claro';
+      document.documentElement.setAttribute('data-tema', tema);
+    })();
+  </script>
+  <style>
+    /* Paleta: #FFFFFF #000000 #033D60 #D4D9E2 #038B59 #0A91CC #CA3438
+       (tema escuro: #141619, #1E2025, #2E3037, #678CE7, #2F4A8A, #4A6FD0; selo laranja: #E07B00) */
+    :root {
+      --azul-escuro: #033D60;
+      --azul: #0A91CC;
+      --verde: #038B59;
+      --vermelho: #CA3438;
+      --cinza: #D4D9E2;
+
+      --fundo: #FFFFFF;
+      --cartao: #FFFFFF;
+      --borda: #D4D9E2;
+      --texto: #000000;
+      --titulo: #033D60;
+      --suave: rgba(3, 61, 96, .68);
+      --avatar-fundo: #D4D9E2;
+      --avatar-texto: #033D60;
+      --sombra: 0 2px 10px rgba(3, 61, 96, .08);
+    }
+    /* Tema escuro: grafite com destaque azul (mesmo tom do Controle Financeiro) */
+    [data-tema="escuro"] {
+      --fundo: #141619;
+      --cartao: #1E2025;
+      --borda: #2E3037;
+      --azul: #678CE7;          /* azul dos destaques */
+      --azul-escuro: #2F4A8A;   /* azul dos botões no escuro */
+      --texto: #FFFFFF;
+      --titulo: #FFFFFF;
+      --suave: #9BA1A8;
+      --avatar-fundo: #2E3037;
+      --avatar-texto: #FFFFFF;
+      --sombra: none;
+    }
+
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      transition: background .25s, color .25s;
+    }
+    body.travado { overflow: hidden; }
+    .pagina {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 18px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* Barra superior */
+    .topo {
+      display: flex; justify-content: space-between; align-items: center; min-height: 44px;
+      padding-top: env(safe-area-inset-top);
+    }
+    .topo-dir { display: flex; gap: 8px; }
+    .icone-atualizar { transition: transform .3s; }
+    .girando .icone-atualizar { animation: girar .8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 20;
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+      background: var(--titulo); color: var(--fundo); padding: 10px 18px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+    }
+    .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
+    .btn-tema {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid var(--borda); background: var(--cartao); color: var(--titulo);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .btn-tema svg { width: 22px; height: 22px; }
+    .icone-sol { display: none; }
+    [data-tema="escuro"] .icone-sol { display: block; }
+    [data-tema="escuro"] .icone-lua { display: none; }
+    .btn-voltar {
+      display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 8px;
+      border: 1px solid var(--borda); border-radius: 999px; background: var(--cartao);
+      color: var(--titulo); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+    }
+    .btn-voltar svg { width: 20px; height: 20px; }
+
+    /* Cabeçalho da home */
+    .cabecalho { text-align: center; padding: 0 0 22px; }
+    .logo { display: block; width: 70px; height: auto; margin: 0 auto 12px; color: var(--titulo); }
+    .cabecalho h1 {
+      margin: 0; font-size: 31px; line-height: 1.15; font-weight: 700;
+      color: var(--titulo); letter-spacing: -.4px;
+    }
+    .ano {
+      display: table; margin: 4px auto 0; padding: 3px 14px; border-radius: 999px;
+      background: var(--azul-escuro); color: #FFFFFF;
+      font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: 1px;
+    }
+    [data-tema="escuro"] .ano { background: var(--fundo); color: #FFFFFF; box-shadow: inset 0 0 0 1px #FFFFFF; }
+    .regional {
+      display: inline-block; margin-top: 12px; padding: 4px 14px; border-radius: 999px;
+      background: #FFFFFF; color: var(--azul-escuro); border: 1px solid var(--azul-escuro);
+      font-size: 13px; font-weight: 500;
+    }
+    [data-tema="escuro"] .regional { background: var(--fundo); color: #FFFFFF; border-color: #FFFFFF; }
+
+    /* Botões principais */
+    .acoes { display: grid; gap: 9px; margin-bottom: 26px; }
+    .btn-acao {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      min-height: 54px; padding: 8px 14px 8px 10px; border: 0; border-radius: 14px;
+      color: #FFFFFF; text-align: left; cursor: pointer; font: inherit;
+      box-shadow: var(--sombra); transition: transform .12s;
+    }
+    .btn-acao:active { transform: scale(.98); }
+    .btn-acao.todos { background: #0A91CC; }
+    [data-tema="escuro"] .btn-acao.todos { background: #4A6FD0; }
+    .btn-acao .rotulo small { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; opacity: .88; letter-spacing: 0; }
+    .btn-acao.locais { background: var(--azul-escuro); }
+    .btn-acao.regionais { background: var(--azul); }
+    .btn-acao.reunioes { background: var(--verde); }
+    [data-tema="escuro"] .btn-acao.locais { border: 0; }
+    [data-tema="escuro"] .btn-acao.regionais { background: #4A6FD0; }
+    .btn-acao .icone {
+      flex: none; width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255, 255, 255, .18); display: grid; place-items: center;
+    }
+    .btn-acao .icone svg { width: 19px; height: 19px; }
+    .btn-acao .rotulo { flex: 1; font-size: 16px; font-weight: 600; }
+    .btn-acao .seta { flex: none; width: 18px; height: 18px; opacity: .8; }
+
+    /* Anciães e secretários (abrem e fecham) */
+    .secao { margin-bottom: 12px; }
+    .sanfona {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 0 auto; padding: 9px 18px; min-height: 42px; min-width: 220px;
+      border: 1px solid var(--borda); border-radius: 999px; background: transparent;
+      cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
+      color: var(--titulo); transition: background .2s, border-color .2s;
+    }
+    .sanfona[aria-expanded="true"] { border-color: var(--azul); }
+    .sanfona .chevron { width: 16px; height: 16px; flex: none; color: var(--azul); transition: transform .25s; }
+    .sanfona[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .conteudo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .conteudo.aberto { grid-template-rows: 1fr; }
+    .conteudo > div { overflow: hidden; }
+    .conteudo.aberto .lista { padding-top: 12px; }
+    .lista { list-style: none; margin: 0; padding: 6px 0 12px; display: grid; gap: 10px; }
+    .pessoa {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px;
+      padding: 12px 12px 12px 14px; box-shadow: var(--sombra);
+    }
+    .avatar {
+      flex: none; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--avatar-fundo); color: var(--avatar-texto);
+      display: grid; place-items: center; font-weight: 700; font-size: 16px;
+    }
+    .info { flex: 1; min-width: 0; }
+    .nome { font-weight: 700; font-size: 16px; color: var(--texto); }
+    .detalhe { font-size: 14px; color: var(--suave); margin-top: 2px; }
+    .aguardando { color: var(--vermelho); font-style: italic; }
+    [data-tema="escuro"] .aguardando { color: #D4D9E2; }
+    .btn-whats {
+      flex: none; display: inline-flex; align-items: center; gap: 6px;
+      background: var(--verde); color: #FFFFFF; text-decoration: none; border: 1.5px solid #02663F;
+      font-weight: 700; font-size: 14px; padding: 10px 14px; border-radius: 12px; min-height: 44px;
+    }
+    .btn-whats svg { width: 18px; height: 18px; }
+    .vazio { color: var(--suave); font-style: italic; padding: 8px 4px; text-align: center; }
+    .erro {
+      background: var(--vermelho); color: #FFFFFF; padding: 14px 16px;
+      border-radius: 14px; margin-bottom: 20px; font-size: 15px;
+    }
+    .junto { white-space: nowrap; }
+    .rodape { text-align: center; font-size: 12px; color: var(--suave); margin-top: 28px; }
+
+    /* ============ Telas internas (Reuniões, Ensaios) ============ */
+    .cab-secao { text-align: center; padding: 4px 0 14px; }
+    .cab-secao h2 { margin: 0; font-size: 26px; font-weight: 700; color: var(--titulo); letter-spacing: -.3px; }
+    .cab-secao .sub { margin-top: 4px; font-size: 14px; color: var(--suave); }
+
+    .controles {
+      position: sticky; top: 0; z-index: 5; background: var(--fundo);
+      padding: 8px 0 12px; margin: 0 -2px 4px;
+    }
+    .linha-busca { display: flex; gap: 8px; margin-bottom: 8px; }
+    .busca {
+      flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+      height: 44px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 12px;
+      background: var(--cartao); color: var(--suave);
+    }
+    .busca svg { width: 18px; height: 18px; flex: none; }
+    .busca input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+      font: inherit; font-size: 16px; color: var(--texto);
+    }
+    .busca input::placeholder { color: var(--suave); }
+    .btn-filtro {
+      position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px;
+      height: 44px; padding: 0 14px; border: 1px solid var(--borda); border-radius: 12px;
+      background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn-filtro svg { width: 18px; height: 18px; color: var(--azul); }
+    .btn-filtro.ativo { border-color: var(--azul); }
+    .btn-filtro .badge {
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: var(--azul); color: #FFFFFF; font-size: 12px; display: inline-grid; place-items: center;
+    }
+
+    .abas {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 4px; border-radius: 14px; border: 1px solid var(--borda); background: var(--fundo);
+    }
+    .aba {
+      min-height: 42px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--suave);
+      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px;
+      transition: background .2s, color .2s;
+    }
+    .aba.ativa { background: var(--azul-escuro); color: #FFFFFF; }
+    [data-tema="escuro"] .aba.ativa { background: var(--azul); color: #0B121D; }
+    [data-tema="escuro"] .aba.ativa .cont { background: rgba(11, 18, 29, .18); }
+    .aba .cont {
+      min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; font-size: 12px;
+      display: inline-grid; place-items: center; background: rgba(10, 145, 204, .15);
+    }
+    .aba.ativa .cont { background: rgba(255, 255, 255, .22); }
+
+    .linha-seletores { display: flex; gap: 8px; margin-top: 8px; }
+    .linha-seletores:not(:has(button:not([hidden]))) { display: none; }
+    .btn-ano { flex: none !important; width: auto !important; padding: 0 12px !important; gap: 6px !important; }
+    .btn-ano .val { color: var(--titulo) !important; font-weight: 600; }
+    .linha-seletores:has(#btnAno:not([hidden])) #btnSetores .rot { display: none; } /* 3 botões: sem a palavra "Setores:" */
+    .btn-dist { padding: 0 !important; width: 46px !important; justify-content: center; }
+    .btn-dist .rot-dist { display: none; font-weight: 600; }
+    /* Sozinho na linha (Todos e Reuniões): botão largo com texto */
+    .linha-seletores:not(:has(#btnSetores:not([hidden]))) .btn-dist { flex: 1 !important; width: auto !important; padding: 0 14px !important; gap: 8px !important; }
+    .linha-seletores:not(:has(#btnSetores:not([hidden]))) .btn-dist .rot-dist { display: inline; }
+    .btn-dist.ativo { background: var(--azul-escuro) !important; border-color: var(--azul-escuro) !important; color: #FFFFFF !important; }
+    .btn-dist.ativo svg { color: #FFFFFF !important; }
+    [data-tema="escuro"] .btn-dist.ativo { background: var(--azul) !important; border-color: var(--azul) !important; }
+    [data-tema="escuro"] .btn-dist.ativo svg { color: #0B121D !important; }
+    .btn-dist.girando svg { animation: girar 1s linear infinite; }
+    .distancia { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--verde); }
+    [data-tema="escuro"] .distancia { color: #5FD49B; }
+    .distancia svg { width: 14px; height: 14px; flex: none; }
+    .btn-discreto.relatorio { flex-basis: 100%; background: var(--vermelho); border: 1.5px solid #9E252A; }
+    .rodape-card { padding: 4px 16px 16px; }
+    .rodape-card .btn-discreto { width: 100%; min-height: 46px; font-size: 16px; gap: 8px; }
+    .rodape-card .btn-discreto svg { width: 19px; height: 19px; }
+    .btn-setores {
+      display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 0; flex: 1; min-width: 0;
+      min-height: 46px; padding: 0 14px; border: 1px solid var(--borda); border-radius: 12px;
+      background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; cursor: pointer; text-align: left;
+    }
+    .btn-setores.ativo { border-color: var(--azul); }
+    .btn-setores svg { width: 18px; height: 18px; flex: none; color: var(--azul); }
+    .btn-setores .rot { font-weight: 600; flex: none; }
+    .btn-setores .val { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--suave); }
+    .lista-setores { display: grid; gap: 2px; }
+    .linha-setor {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 6px;
+      border: 0; border-bottom: 1px solid var(--borda); background: none; color: var(--texto);
+      font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+    }
+    .linha-setor:last-child { border-bottom: 0; }
+    .linha-setor .marca {
+      flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borda);
+      display: grid; place-items: center; color: transparent;
+    }
+    .linha-setor .marca svg { width: 15px; height: 15px; }
+    .linha-setor[aria-pressed="true"] .marca { background: var(--azul-escuro); border-color: var(--azul-escuro); color: #FFFFFF; }
+    [data-tema="escuro"] .linha-setor[aria-pressed="true"] .marca { background: var(--azul); border-color: var(--azul); color: #0B121D; }
+    .linha-setor .nome-setor { flex: 1; }
+    .linha-setor .qtd { font-size: 13px; color: var(--suave); }
+    .linha-setor.todos { font-weight: 600; }
+
+    .lista-eventos { display: grid; gap: 12px; }
+    .evento {
+      background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px;
+      box-shadow: var(--sombra); overflow: hidden;
+    }
+    .evento .corpo { padding: 16px 16px 4px; }
+    .evento h3 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--titulo); }
+    .topo-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .topo-card h3 { flex: 1; min-width: 0; }
+    .situacao {
+      flex: none; max-width: 52%; margin-top: 2px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; line-height: 1.3; text-align: center; color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .situacao svg { width: 12px; height: 12px; flex: none; }
+    .situacao.contagem { font-variant-numeric: tabular-nums; }
+    .situacao.verde { background: var(--verde); }
+    .situacao.vermelho { background: var(--vermelho); }
+    .situacao.laranja { background: #E07B00; }
+    .situacao.cinza { background: rgba(3, 61, 96, .1); color: var(--titulo); }
+    [data-tema="escuro"] .situacao.cinza { background: rgba(212, 217, 226, .16); color: #FFFFFF; }
+    .evento .subtitulo { margin-top: 1px; font-size: 14px; color: var(--suave); }
+    .evento .quando { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--texto); }
+    .evento .quando svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--azul); }
+    .evento .quando span { flex: 1; min-width: 0; }
+    .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .etiqueta {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: rgba(3, 61, 96, .08); color: var(--titulo);
+    }
+    [data-tema="escuro"] .etiqueta { background: rgba(212, 217, 226, .14); }
+    .etiqueta.hoje { background: var(--vermelho); color: #FFFFFF; text-transform: uppercase; letter-spacing: .5px; }
+    .etiqueta.contagem {
+      background: rgba(202, 52, 56, .1); color: var(--vermelho); font-variant-numeric: tabular-nums;
+    }
+    [data-tema="escuro"] .etiqueta.contagem { background: rgba(202, 52, 56, .3); color: #FFFFFF; }
+    .etiqueta svg { width: 13px; height: 13px; }
+    .etiqueta.dias { background: rgba(10, 145, 204, .12); color: var(--azul-escuro); }
+    [data-tema="escuro"] .etiqueta.dias { background: rgba(103, 140, 231, .2); color: #FFFFFF; }
+
+    .btn-detalhes {
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      margin-top: 12px; padding: 12px; border: 0; border-top: 1px solid var(--borda);
+      background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--azul);
+    }
+    .btn-detalhes svg { width: 16px; height: 16px; transition: transform .25s; }
+    .btn-detalhes[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .miolo .btn-detalhes.recolher { width: calc(100% + 32px); margin: 14px -16px -16px; }
+
+    .detalhes { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .detalhes.aberto { grid-template-rows: 1fr; }
+    .detalhes > div { overflow: hidden; }
+    .detalhes .miolo { padding: 0 16px 16px; }
+    .det-item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--borda); }
+    .det-item:first-child { border-top: 0; }
+    .det-item > svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--azul); }
+    .det-item > div { min-width: 0; flex: 1; }
+    .det-rotulo { font-size: 12px; color: var(--suave); margin-bottom: 2px; }
+    .det-valor { font-size: 15px; color: var(--texto); }
+    .det-valor + .det-valor { margin-top: 4px; }
+    .det-valor b { font-weight: 600; color: var(--titulo); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      background: rgba(10, 145, 204, .12); color: var(--titulo);
+    }
+    .botoes-card { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn-discreto {
+      flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 8px 10px; border: 0; border-radius: 999px;
+      color: #FFFFFF; text-decoration: none; cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    .btn-discreto svg { width: 16px; height: 16px; flex: none; color: #FFFFFF; }
+    .btn-discreto.mapa { background: #34A853; border: 1.5px solid #1E7E34; }   /* verde do Google Maps */
+    .btn-discreto.agenda { background: #4285F4; border: 1.5px solid #2A62C9; } /* azul do Google Agenda */
+    .btn-discreto.pendente { opacity: .55; }
+
+    .esqueleto {
+      height: 118px; border-radius: 16px; background: var(--borda);
+      animation: pulsar 1.2s ease-in-out infinite;
+    }
+    @keyframes pulsar { 50% { opacity: .45; } }
+    .vazio-eventos { text-align: center; color: var(--suave); padding: 36px 10px; font-size: 15px; }
+    .vazio-eventos svg { width: 40px; height: 40px; color: var(--cinza); display: block; margin: 0 auto 10px; }
+    .btn-tentar {
+      margin-top: 12px; padding: 10px 18px; border: 1px solid var(--borda); border-radius: 999px;
+      background: none; color: var(--titulo); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .sentinela { height: 1px; }
+
+    /* Painéis que sobem da parte de baixo (aviso e filtros) */
+    .fundo-aviso {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, .5);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10;
+    }
+    .fundo-aviso.aberto { opacity: 1; pointer-events: auto; }
+    .painel {
+      width: 100%; max-width: 480px; background: var(--fundo); color: var(--texto);
+      border-radius: 24px 24px 0 0; padding: 12px 22px calc(24px + env(safe-area-inset-bottom));
+      text-align: center; transform: translateY(100%); transition: transform .25s ease-out;
+    }
+    [data-tema="escuro"] .painel { border-top: 1px solid var(--borda); }
+    .fundo-aviso.aberto .painel { transform: translateY(0); }
+    .alca { width: 42px; height: 5px; border-radius: 3px; background: var(--cinza); margin: 0 auto 18px; }
+    .painel .icone-aviso {
+      width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 12px;
+      background: var(--azul); color: #FFFFFF; display: grid; place-items: center;
+    }
+    .painel .icone-aviso svg { width: 30px; height: 30px; }
+    .painel h3 { margin: 0 0 8px; font-size: 21px; color: var(--titulo); }
+    .painel p { margin: 0 0 22px; font-size: 16px; color: var(--suave); }
+    .btn-ok {
+      width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+      background: var(--azul-escuro); color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+    [data-tema="escuro"] .btn-ok { background: var(--azul); color: #0B121D; }
+
+    .painel.filtros { text-align: left; max-height: 86vh; display: flex; flex-direction: column; padding-bottom: 0; }
+    .filtros-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .filtros-topo h3 { margin: 0; }
+    .btn-limpar {
+      border: 0; background: none; color: var(--azul); font: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; padding: 8px 0;
+    }
+    .filtros-corpo { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+    .grupo-filtro { padding: 12px 0; border-top: 1px solid var(--borda); }
+    .grupo-filtro:first-child { border-top: 0; }
+    .grupo-filtro h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--suave); }
+    .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opcao {
+      min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--borda);
+      background: transparent; color: var(--texto); font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .opcao[aria-pressed="true"] { background: var(--azul-escuro); border-color: var(--azul-escuro); color: #FFFFFF; }
+    [data-tema="escuro"] .opcao[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #0B121D; }
+    [data-tema="escuro"] .btn-filtro .badge { color: #0B121D; }
+    [data-tema="escuro"] .chip { background: rgba(103, 140, 231, .2); }
+    .filtros-rodape { padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
+
+    /* ===== Topo: marca no canto + regional em destaque ===== */
+    .marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-mini { width: 38px; height: auto; flex: none; color: var(--titulo); }
+    .marca-nome { font-size: 17px; font-weight: 700; color: var(--titulo); letter-spacing: -.2px; white-space: nowrap; }
+    .cabecalho { text-align: center; padding: 30px 0 26px; }
+    .regional {
+      display: block; margin: 0; padding: 0; border: 0 !important; background: none !important;
+      font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.4px; color: var(--titulo) !important;
+    }
+    .ano {
+      display: block; margin: 6px 0 0; padding: 0; background: none !important; box-shadow: none !important;
+      font-size: 15px; font-weight: 500; letter-spacing: .3px; color: var(--suave) !important;
+    }
+    /* Ensaios Regionais em vermelho */
+    .btn-acao.regionais, [data-tema="escuro"] .btn-acao.regionais { background: var(--vermelho); }
+    /* ===== Tela "Todos": cores por tipo de evento ===== */
+    :root { --cor-local: #033D60; --cor-regional: #CA3438; --cor-reuniao: #038B59; }
+    [data-tema="escuro"] { --cor-local: #678CE7; }
+    .evento.tipo-reuniao { border-left: 4px solid var(--cor-reuniao); }
+    .evento.tipo-local { border-left: 4px solid var(--cor-local); }
+    .evento.tipo-regional { border-left: 4px solid var(--cor-regional); }
+    .tipo-rotulo {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    }
+    .tipo-rotulo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .tipo-reuniao .tipo-rotulo { color: var(--cor-reuniao); }
+    .tipo-local .tipo-rotulo { color: var(--cor-local); }
+    .tipo-regional .tipo-rotulo { color: var(--cor-regional); }
+
+    /* Listagem / Calendário */
+    .modos {
+      display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px;
+      border: 1px solid var(--borda); border-radius: 999px; background: var(--cartao);
+    }
+    .modo {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 16px;
+      border: 0; border-radius: 999px; background: transparent; color: var(--suave); cursor: pointer;
+      font: inherit; font-size: 14px; font-weight: 600;
+    }
+    .modo svg { width: 16px; height: 16px; }
+    .modo.ativo { background: var(--azul-escuro); color: #FFFFFF; }
+    [data-tema="escuro"] .modo.ativo { background: var(--azul); color: #0B121D; }
+
+    /* Calendário */
+    .calendario { background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 12px 10px 14px; box-shadow: var(--sombra); }
+    .cal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-topo button {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--borda); background: transparent;
+      color: var(--titulo); display: grid; place-items: center; cursor: pointer;
+    }
+    .cal-topo button svg { width: 18px; height: 18px; }
+    .cal-mes { border: 0 !important; width: auto !important; height: auto !important; border-radius: 10px !important; padding: 6px 10px;
+      font: inherit; font-size: 17px; font-weight: 700; color: var(--titulo); }
+    .cal-semana, .cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-semana span { text-align: center; font-size: 12px; font-weight: 600; color: var(--suave); padding: 4px 0; }
+    .cal-dia {
+      position: relative; aspect-ratio: 1 / 1.05; border: 0; border-radius: 10px; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding-top: 7px;
+      font: inherit; font-size: 15px; color: var(--texto); cursor: default;
+    }
+    .cal-dia.vazio { visibility: hidden; }
+    .cal-dia.passado { color: var(--suave); }
+    .cal-dia.com-evento { background: rgba(10, 145, 204, .08); cursor: pointer; font-weight: 600; }
+    [data-tema="escuro"] .cal-dia.com-evento { background: rgba(103, 140, 231, .12); }
+    .cal-dia.hoje { box-shadow: inset 0 0 0 2px var(--azul); }
+    .cal-dia:active.com-evento { transform: scale(.95); }
+    .cal-pontos { display: flex; gap: 3px; }
+    .cal-pontos i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+    .cal-pontos i.p-reuniao { background: var(--cor-reuniao); }
+    .cal-pontos i.p-local { background: var(--cor-local); }
+    .cal-pontos i.p-regional { background: var(--cor-regional); }
+    /* Dias passados: sem caixinha, só as bolinhas (mais apagadas) */
+    .cal-dia.com-evento.passado { background: transparent !important; font-weight: 400; }
+    .cal-dia.passado .cal-pontos { opacity: .55; }
+    .cal-dia.passado .cal-qtd { display: none; }
+    .cal-qtd { position: absolute; top: 3px; right: 5px; font-size: 9px; font-weight: 700; color: var(--suave); }
+    .cal-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--suave); }
+    .cal-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+    .cal-legenda i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .cal-resumo { text-align: center; margin-top: 8px; font-size: 13px; color: var(--suave); }
+    .card-dia .lista-eventos { gap: 10px; }
+    .card-dia .evento { box-shadow: none; }
+
+    /* ===== Suporte ===== */
+    .sanfona.suporte { border-style: dashed; }
+    .sanfona.suporte .chevron { width: 18px; height: 18px; transform: none !important; }
+    .ajuda-lista { display: grid; gap: 10px; }
+    .ajuda-item { background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; box-shadow: var(--sombra); }
+    .ajuda-perg {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 14px; border: 0; background: none;
+      text-align: left; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; color: var(--titulo);
+    }
+    .ajuda-perg .ic {
+      flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #FFFFFF;
+    }
+    .ajuda-perg .ic svg { width: 19px; height: 19px; }
+    [data-tema="escuro"] .ajuda-perg .ic { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+    .ajuda-perg .tx { flex: 1; }
+    .ajuda-perg .sa { flex: none; width: 18px; height: 18px; color: var(--azul); transition: transform .25s; }
+    .ajuda-item.aberto .ajuda-perg .sa { transform: rotate(180deg); }
+    .ajuda-resp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .ajuda-item.aberto .ajuda-resp { grid-template-rows: 1fr; }
+    .ajuda-resp > div { overflow: hidden; }
+    .ajuda-texto { padding: 0 16px 16px 62px; font-size: 15px; line-height: 1.5; color: var(--texto); }
+    .ajuda-texto p { margin: 0 0 8px; }
+    .ajuda-texto ul, .ajuda-texto ol { margin: 0 0 8px; padding-left: 18px; }
+    .ajuda-texto li { margin-bottom: 4px; }
+    .ajuda-texto b { color: var(--titulo); }
+    .ajuda-texto .ex { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #FFFFFF; vertical-align: 1px; }
+    .ajuda-texto .ex.cinza { background: #9AA3AF; } .ajuda-texto .ex.laranja { background: #E07B00; }
+    .ajuda-texto .ex.verde { background: var(--verde); } .ajuda-texto .ex.vermelho { background: var(--vermelho); }
+    .ajuda-texto .ex.maps { background: #34A853; } .ajuda-texto .ex.agenda { background: #4285F4; }
+    .ajuda-texto .bola { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 1px; }
+    .ajuda-texto .btn-tentar { margin-top: 4px; }
+
+    /* Card de anciães / secretários */
+    .fundo-aviso.centro { flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; }
+    .card-pessoas {
+      width: 100%; max-width: 440px; max-height: 68vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--fundo); border: 1px solid var(--borda); border-radius: 22px; padding: 16px 12px 12px;
+      transform: translateY(16px) scale(.97); transition: transform .3s cubic-bezier(.2, .7, .3, 1);
+    }
+    .fundo-aviso.aberto .card-pessoas { transform: none; }
+    .card-pessoas > h3 { margin: 0 0 12px; text-align: center; font-size: 18px; font-weight: 700; color: var(--titulo); }
+    .card-pessoas .lista { padding: 0; gap: 8px; }
+    .card-pessoas .pessoa { padding: 10px; gap: 10px; box-shadow: none; }
+    .card-pessoas .avatar { width: 40px; height: 40px; font-size: 14px; }
+    .card-pessoas .nome { font-size: 15px; }
+    .card-pessoas .detalhe { font-size: 13px; }
+    .card-pessoas .btn-whats { padding: 8px 12px; min-height: 40px; font-size: 13px; gap: 5px; }
+    .card-pessoas .btn-whats svg { width: 16px; height: 16px; }
+    .card-pessoas .surgir { animation-duration: .6s; animation-delay: calc(var(--d) * 110ms + 120ms); }
+    .btn-fechar {
+      margin-top: 14px; min-height: 46px; padding: 0 32px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--borda); background: var(--fundo); color: var(--titulo);
+      font: inherit; font-size: 15px; font-weight: 600;
+      transform: translateY(16px); transition: transform .3s cubic-bezier(.2, .7, .3, 1);
+    }
+    .fundo-aviso.aberto .btn-fechar { transform: none; }
+
+    /* Surgimento dos elementos ao abrir o site */
+    .surgir { opacity: 0; animation: surgir .9s cubic-bezier(.2, .7, .3, 1) forwards; animation-delay: calc(var(--d) * 170ms + 150ms); }
+    @keyframes surgir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .ano.surgir { animation-name: surgirAno; }
+    @keyframes surgirAno { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .surgir { animation: none; opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <div class="topo">
+      <button class="btn-voltar" id="btnVoltar" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        Início
+      </button>
+      <div class="marca surgir" id="marca" style="--d:0">
+        <svg class="logo-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 573 510" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Logo CCB"><path d="M492.8 508.9C476.7 507.7 472.2 504.7 467.9 492.8C466.7 489.6 465.0 486.5 464.1 486.1C463.2 485.6 459.0 485.0 454.8 484.7C445.1 484.0 437.4 480.7 433.4 475.5C431.8 473.5 429.8 470.9 428.9 469.7L427.3 467.7L413.4 471.8C367.7 485.5 335.7 490.1 286.6 490.1C238.8 490.0 207.8 485.6 160.8 472.0C153.2 469.8 146.5 468.0 145.8 468.0C145.1 468.0 143.3 470.0 141.9 472.4C140.4 474.8 137.7 477.9 135.8 479.3C131.9 482.3 122.6 485.0 116.0 485.0C110.0 485.0 107.5 486.9 105.4 493.2C103.3 499.6 97.1 506.1 91.4 507.8C84.9 509.7 22.0 509.5 15.3 507.5C9.4 505.8 4.0 500.5 1.9 494.4C-0.1 488.8 -0.1 411.3 1.9 405.7C5.1 396.4 13.2 391.0 23.5 391.0C29.3 391.0 30.4 391.3 32.7 393.6C35.0 395.9 35.2 396.7 34.6 400.8C33.8 406.6 32.1 408.6 29.2 407.1C26.0 405.4 20.2 405.8 18.2 407.8C16.5 409.5 16.3 412.2 15.7 431.1C15.3 442.8 15.3 460.8 15.7 470.9C16.3 488.4 16.5 489.5 18.6 491.7L20.9 494.0L53.3 494.0C84.8 494.0 85.8 493.9 88.4 491.9C90.1 490.5 91.0 489.0 90.8 487.6C90.5 485.6 89.8 485.5 74.9 484.8C66.3 484.4 57.5 483.7 55.3 483.1C47.2 480.9 41.1 474.8 39.0 466.8C38.3 464.4 38.0 449.7 38.2 426.7C38.5 393.6 38.7 390.2 40.4 387.0C45.8 376.8 55.6 371.9 66.2 374.1C68.9 374.7 77.0 378.8 86.0 384.1C94.4 389.1 105.8 395.4 111.4 398.2C124.6 404.7 126.0 406.1 126.0 411.9C126.0 418.3 125.1 419.4 120.4 418.6C116.5 417.9 91.8 405.1 77.5 396.5C65.3 389.1 61.5 387.6 58.2 389.2C53.3 391.6 52.9 395.1 53.2 431.2L53.5 464.0L56.3 466.7L59.0 469.5L91.4 469.5L123.8 469.5L126.4 467.1C127.8 465.7 129.0 464.1 129.0 463.5C129.0 462.0 122.0 458.2 109.5 453.0C99.2 448.8 73.3 435.6 64.2 430.1C60.6 427.8 58.8 426.0 58.1 423.7C57.0 420.1 58.0 411.8 59.5 411.3C60.1 411.1 66.1 414.2 73.0 418.1C90.5 428.1 113.3 439.4 121.3 442.2C127.2 444.2 128.2 444.3 129.0 443.0C129.6 442.1 130.0 427.0 130.0 406.9C130.0 374.3 130.1 372.1 131.9 369.9C133.4 368.0 134.7 367.6 138.0 367.6C140.3 367.7 142.7 368.3 143.3 368.9C144.2 369.8 144.6 381.2 145.0 409.5L145.5 449.0L148.0 451.4C153.7 457.0 199.1 467.8 237.0 472.6C253.9 474.8 300.7 475.6 319.7 474.1C346.2 472.0 369.1 468.2 394.5 461.9C412.5 457.4 422.6 454.1 425.2 452.0L427.5 450.2L428.0 410.6C428.6 366.0 428.3 367.4 436.0 367.6C443.3 367.8 443.0 366.1 443.0 405.9C443.0 425.5 443.4 442.1 443.9 442.9C445.1 444.7 448.0 444.0 461.0 438.3C471.0 434.0 487.1 425.6 504.5 415.6C508.9 413.1 512.8 411.0 513.2 411.0C513.5 411.0 514.3 413.2 514.9 416.0C516.2 422.1 515.3 424.8 510.6 428.6C506.0 432.5 480.4 445.7 460.6 454.5C451.8 458.4 444.5 462.1 444.3 462.7C444.1 463.3 445.0 465.1 446.4 466.6L448.8 469.5L479.2 469.8C499.6 470.0 510.7 469.8 513.3 469.0C519.8 467.1 520.0 465.7 520.0 429.0C520.0 394.0 519.6 390.9 514.5 389.0C511.2 387.7 508.5 388.9 493.8 397.6C483.0 404.0 458.0 417.3 453.2 419.1C449.8 420.4 447.0 417.1 447.0 411.7C447.0 406.1 448.3 405.0 464.0 396.8C470.9 393.3 482.0 387.1 488.6 383.2C501.4 375.6 507.4 373.0 512.0 373.0C516.9 373.0 523.4 376.0 527.8 380.3C534.7 387.1 535.0 389.0 535.0 429.0C535.0 467.8 534.6 471.1 528.8 476.7C522.6 482.7 517.2 484.3 501.0 484.7C493.0 484.9 485.5 485.3 484.2 485.6C481.2 486.2 481.4 489.4 484.6 491.9C487.2 493.9 488.4 494.0 519.6 494.0L551.9 494.0L554.7 491.6C557.3 489.4 557.5 488.4 558.2 479.8C559.0 467.9 559.0 432.4 558.1 419.8C557.3 407.4 556.5 406.4 547.2 406.7C543.0 406.8 540.2 406.4 539.8 405.7C539.4 405.0 539.0 402.4 539.0 399.9C539.0 390.2 547.1 387.5 559.8 393.0C565.4 395.5 569.7 400.4 571.5 406.4C573.7 413.7 573.7 486.3 571.5 493.6C569.9 499.0 564.5 505.1 559.6 507.0C552.6 509.6 515.9 510.7 492.8 508.9ZM245.0 452.4C217.2 449.5 200.4 446.2 173.0 438.2C150.0 431.6 148.5 430.6 149.6 423.2C149.9 420.6 150.5 418.1 150.7 417.7C151.4 416.6 151.6 416.7 174.5 423.3C255.2 446.8 327.3 445.9 409.3 420.3C415.7 418.3 421.3 416.9 421.6 417.3C421.9 417.6 422.6 419.8 423.1 422.1C424.5 428.3 422.4 430.8 412.4 434.3C386.2 443.6 351.9 450.5 319.1 453.0C300.8 454.4 260.3 454.1 245.0 452.4ZM291.5 347.6C274.1 344.7 260.7 339.8 247.9 331.5C230.8 320.5 220.9 304.3 215.3 278.2C208.2 245.2 216.1 215.1 237.8 191.9C251.4 177.4 265.1 169.2 283.9 164.3C292.9 162.0 294.7 161.9 314.0 162.3C330.8 162.6 336.2 163.1 343.6 164.9C357.3 168.2 357.6 168.6 357.3 186.1C357.2 193.8 356.8 200.5 356.5 201.0C355.4 202.8 351.9 202.0 346.1 198.6C320.7 183.8 294.1 185.0 277.2 201.9C254.0 224.8 255.1 278.8 279.2 304.5C290.0 316.1 303.3 320.7 322.8 319.7C340.1 318.8 351.7 314.7 364.2 305.2C371.7 299.5 373.8 298.8 375.2 301.1C376.0 302.2 374.7 307.0 370.5 319.4C367.3 328.6 363.8 337.2 362.8 338.5C360.9 340.9 352.4 343.4 334.5 346.6C323.1 348.7 301.2 349.2 291.5 347.6ZM118.5 346.4C80.7 339.6 58.4 317.7 49.5 278.3C40.5 238.6 55.5 199.5 88.3 177.1C111.1 161.6 144.2 157.1 177.9 165.0C191.4 168.2 191.1 167.6 191.3 185.4C191.6 204.5 191.8 204.3 177.8 197.3C165.3 191.1 158.8 189.1 149.0 188.4C139.5 187.6 130.2 189.7 120.8 194.7C101.5 204.8 91.9 231.4 96.0 263.6C98.3 282.5 103.7 295.0 113.6 304.7C124.5 315.4 136.2 320.0 152.6 320.0C169.7 320.0 184.9 314.8 199.5 304.1C210.6 295.9 212.2 298.1 206.6 313.7C204.7 319.1 202.6 325.7 201.9 328.4C200.3 334.5 195.9 339.7 190.1 342.2C187.6 343.2 180.5 345.0 174.2 346.1C160.2 348.4 131.0 348.6 118.5 346.4ZM393.8 346.3C384.7 346.0 382.0 345.6 382.0 344.6C382.0 343.8 383.3 340.4 385.0 336.9C389.4 327.4 389.8 319.5 389.5 248.0C389.3 190.3 389.1 184.0 387.5 179.5C386.6 176.8 384.9 173.2 383.8 171.7C380.6 167.3 381.8 166.3 391.7 165.4C407.7 164.0 463.8 164.3 470.5 165.9C494.4 171.3 507.1 187.2 505.8 209.8C505.1 221.5 501.6 228.3 491.8 237.5C487.4 241.5 484.2 245.0 484.7 245.3C485.1 245.5 488.6 246.8 492.5 248.0C506.2 252.5 516.4 259.9 520.9 268.8C523.8 274.6 526.0 284.3 526.0 292.1C526.0 318.2 510.5 337.0 482.9 344.1C475.1 346.2 471.9 346.3 440.0 346.5C421.0 346.6 400.2 346.5 393.8 346.3ZM462.9 319.4C468.7 316.3 472.6 311.4 475.5 303.7C476.9 300.0 477.2 297.1 476.8 289.7C475.7 269.4 467.1 261.1 445.3 259.4C432.1 258.4 432.8 256.5 433.2 291.0L433.5 319.2L436.0 321.2C438.2 323.0 439.5 323.2 448.1 322.8C456.2 322.4 458.4 321.9 462.9 319.4ZM452.5 235.6C460.6 230.8 464.7 221.4 463.8 209.6C462.6 195.3 455.5 188.0 442.9 188.0C432.9 188.0 433.0 187.7 433.0 213.8C433.0 227.4 433.4 235.9 434.1 237.2C435.1 239.0 435.9 239.2 441.6 238.7C446.0 238.4 449.3 237.4 452.5 235.6ZM132.0 140.0C130.1 138.1 130.0 136.7 130.0 102.8C130.0 83.4 129.6 66.9 129.1 66.1C128.3 64.9 126.8 65.2 119.8 68.0C109.2 72.2 92.4 80.6 74.1 90.9C66.2 95.4 59.4 98.8 59.1 98.5C58.9 98.2 58.4 95.3 58.2 92.0C57.6 84.1 58.8 82.4 69.9 76.0C79.6 70.5 113.8 53.8 123.2 50.0C129.8 47.3 130.5 45.4 126.4 42.1C123.8 40.1 122.6 40.0 92.1 40.0C57.2 40.0 56.3 40.2 54.3 46.0C52.8 50.5 52.5 108.8 54.1 114.3C55.3 118.9 58.9 121.5 62.7 120.5C64.3 120.2 71.8 116.2 79.5 111.8C97.9 101.1 122.1 88.8 123.7 89.4C124.3 89.7 125.4 91.7 126.1 94.0C127.1 97.4 127.1 98.6 125.7 101.4C124.4 104.2 122.1 105.8 111.8 111.0C105.0 114.5 93.4 120.9 86.0 125.4C78.6 129.8 70.9 134.0 69.0 134.7C57.7 138.7 44.5 133.0 40.3 122.2C38.7 117.9 38.5 113.9 38.5 79.5C38.5 42.1 38.5 41.4 40.7 37.3C43.1 32.8 47.6 28.9 52.5 27.0C54.2 26.3 63.1 25.6 72.5 25.3C81.8 25.0 89.9 24.4 90.4 23.9C91.9 22.5 89.8 17.7 87.0 16.3C83.9 14.8 24.6 14.5 20.6 16.0C15.7 17.8 15.6 18.8 15.7 60.4L15.7 99.4L18.4 101.6C19.8 102.9 21.6 103.8 22.3 103.5C22.9 103.3 25.6 102.9 28.2 102.6C32.7 102.1 32.9 102.2 33.9 105.2C35.6 110.0 35.2 112.9 32.5 115.5C30.4 117.7 29.2 118.0 23.5 118.0C13.1 118.0 6.8 114.1 2.6 105.1C0.6 100.7 0.5 98.8 0.2 62.7C-0.1 22.6 0.3 16.8 4.3 10.8C7.0 6.8 12.0 3.4 17.4 1.8C23.6 -0.1 84.9 0.0 91.3 1.9C97.9 3.8 102.2 8.2 105.0 15.7C108.1 24.4 109.2 25.1 119.5 25.5C130.6 25.9 136.1 28.5 140.8 35.5C142.7 38.3 144.7 40.8 145.4 41.2C146.1 41.6 150.7 40.6 155.6 38.9C213.4 19.5 293.2 13.8 356.5 24.6C379.1 28.4 400.9 33.5 415.1 38.1C421.1 40.1 425.6 41.0 427.1 40.6C428.4 40.3 430.6 38.2 432.0 35.9C436.1 29.0 440.6 26.8 451.6 25.9C462.2 25.1 465.1 23.8 466.9 18.8C471.9 5.5 475.4 2.4 487.7 0.8C498.8 -0.6 553.5 0.3 558.0 2.0C563.5 4.1 566.8 6.8 569.7 11.8L572.5 16.5L572.8 56.5C573.2 103.0 573.0 105.1 566.6 111.5C559.9 118.1 549.4 120.8 543.0 117.5C539.6 115.8 538.7 113.3 539.2 106.9L539.5 102.5L546.9 102.5C553.8 102.5 554.4 102.3 556.4 99.7C558.5 96.9 558.5 96.0 558.5 60.2C558.5 33.1 558.2 22.8 557.3 20.7C554.9 15.4 552.1 15.0 519.0 15.0C485.3 15.0 483.0 15.4 483.0 21.0C483.0 22.6 483.4 24.1 483.9 24.5C484.5 24.8 491.8 25.3 500.2 25.6C508.6 25.9 516.9 26.3 518.6 26.6C523.2 27.3 529.6 32.3 532.2 37.2C534.5 41.4 534.5 42.2 534.8 78.2C535.0 101.5 534.7 116.4 534.0 118.8C531.5 128.4 523.5 135.1 514.0 135.8C506.5 136.3 506.0 136.1 482.5 122.7C472.1 116.7 460.3 110.2 456.5 108.3C447.9 104.1 446.6 102.4 447.5 95.9C448.5 88.5 450.0 88.5 466.4 96.8C474.2 100.7 486.6 107.6 494.0 112.1C509.7 121.5 512.4 122.3 516.6 118.7L519.5 116.2L519.5 80.5L519.5 44.8L516.7 42.4L513.9 40.0L481.4 40.0L448.9 40.0L446.4 42.5C445.0 43.9 444.0 45.6 444.3 46.3C444.5 46.9 454.1 51.8 465.6 57.0C487.9 67.2 507.6 77.7 512.4 82.1C515.1 84.5 515.3 85.3 515.2 90.4C515.1 93.5 514.7 96.7 514.3 97.4C513.7 98.5 509.5 96.6 496.5 89.3C468.2 73.5 446.9 64.0 444.4 66.1C443.3 67.0 443.0 73.7 443.0 103.0C443.0 136.3 442.9 138.8 441.2 140.3C438.7 142.6 432.7 142.5 430.7 140.2C429.2 138.5 429.0 134.3 429.0 100.6C429.0 58.4 429.0 58.4 422.3 55.7C412.9 52.0 391.0 46.1 374.0 42.6C343.4 36.4 322.3 34.5 284.5 34.5C251.8 34.6 241.3 35.3 215.0 39.7C188.1 44.1 150.9 54.3 147.4 58.1C145.6 60.1 145.5 62.6 145.0 99.7C144.5 137.3 144.4 139.2 142.6 140.6C139.7 142.7 134.4 142.4 132.0 140.0ZM150.0 88.0C148.9 83.3 148.9 82.6 150.7 80.2C153.0 77.1 159.7 74.4 178.0 69.4C216.9 58.7 253.7 54.3 297.5 55.3C322.1 55.8 344.5 58.2 369.6 63.1C380.9 65.2 419.6 76.5 421.8 78.2C423.1 79.4 423.5 89.7 422.2 91.8C421.5 92.7 420.1 92.6 415.4 91.0C406.2 87.8 378.7 80.4 366.0 77.6C309.9 65.5 250.5 66.6 194.5 80.6C185.3 82.9 156.0 91.3 152.7 92.6C151.6 93.0 150.9 91.7 150.0 88.0Z"/></svg>
+        <span class="marca-nome" id="titulo">Agenda Musical</span>
+      </div>
+      <div class="topo-dir">
+      <button class="btn-tema" id="btnAtualizar" type="button" aria-label="Atualizar informações">
+        <svg class="icone-atualizar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+      </button>
+      <button class="btn-tema" id="btnTema" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="icone-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icone-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ================= HOME ================= -->
+    <div id="telaHome">
+      <header class="cabecalho">
+        <div class="regional surgir" id="regional" style="--d:1" hidden></div>
+        <div class="ano surgir" id="ano" style="--d:2"></div>
+      </header>
+
+      <div id="erro"></div>
+
+      <nav class="acoes">
+        <button class="btn-acao todos surgir" style="--d:3" type="button" data-secao="todos">
+          <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></span>
+          <span class="rotulo">Todos<small>Ensaios Locais · Ensaios Regionais · Reuniões</small></span>
+          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn-acao locais surgir" style="--d:4" type="button" data-secao="locais">
+          <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span class="rotulo">Ensaios Locais</span>
+          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn-acao regionais surgir" style="--d:5" type="button" data-secao="regionais">
+          <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span class="rotulo">Ensaios Regionais</span>
+          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn-acao reunioes surgir" style="--d:6" type="button" data-secao="reunioes">
+          <span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></svg></span>
+          <span class="rotulo">Reuniões</span>
+          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </nav>
+
+      <section class="secao surgir" style="--d:7">
+        <button class="sanfona" type="button" data-lista="listaAncioes" data-titulo="Anciães Responsáveis">
+          <span class="texto">Anciães Responsáveis</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="lista" id="listaAncioes" hidden></ul>
+      </section>
+
+      <section class="secao surgir" style="--d:8">
+        <button class="sanfona" type="button" data-lista="listaSecretarios" data-titulo="Secretários da Música">
+          <span class="texto">Secretários da Música</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="lista" id="listaSecretarios" hidden></ul>
+      </section>
+
+      <section class="secao surgir" style="--d:9">
+        <button class="sanfona suporte" type="button" id="btnAjuda">
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>
+          <span class="texto">Suporte · Como usar o site</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- ================= SUPORTE ================= -->
+    <div id="telaAjuda" hidden>
+      <header class="cab-secao">
+        <h2>Como usar o site</h2>
+        <div class="sub">Toque em uma pergunta para ver a resposta</div>
+      </header>
+      <div class="ajuda-lista" id="ajudaLista"></div>
+    </div>
+
+    <!-- ================= TELA INTERNA ================= -->
+    <div id="telaSecao" hidden>
+      <header class="cab-secao">
+        <h2 id="secaoTitulo"></h2>
+        <div class="sub" id="secaoSub"></div>
+        <div class="modos" id="modos" role="tablist" hidden>
+          <button class="modo ativo" type="button" data-modo="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Listagem</button>
+          <button class="modo" type="button" data-modo="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendário</button>
+        </div>
+      </header>
+      <div class="controles">
+        <div class="linha-busca">
+          <label class="busca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="campoBusca" type="search" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
+          </label>
+          <button class="btn-filtro" id="btnFiltro" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filtros <span class="badge" id="badgeFiltro" hidden>0</span>
+          </button>
+        </div>
+        <div class="abas" role="tablist">
+          <button class="aba" type="button" role="tab" data-indice="0"><span class="aba-rotulo"></span> <span class="cont">0</span></button>
+          <button class="aba" type="button" role="tab" data-indice="1"><span class="aba-rotulo"></span> <span class="cont">0</span></button>
+        </div>
+        <div class="linha-seletores">
+        <button class="btn-setores" id="btnSetores" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <span class="rot">Setores:</span>
+          <span class="val" id="setoresValor">Todos</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="btn-setores btn-ano" id="btnAno" type="button" hidden aria-label="Escolher o ano">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span class="val" id="anoValor"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="btn-setores btn-ano btn-dist" id="btnDistancia" type="button" aria-label="Mostrar a distância até as igrejas" title="Distância até as igrejas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+          <span class="rot-dist">Mostrar distância até as igrejas</span>
+        </button>
+        </div>
+      </div>
+      <div class="lista-eventos" id="listaEventos"></div>
+      <div class="calendario" id="calendario" hidden></div>
+      <div class="sentinela" id="sentinela"></div>
+    </div>
+
+    <div class="rodape surgir" id="rodape" style="--d:10">Congregação Cristã no Brasil</div>
+  </div>
+
+  <!-- Card de anciães / secretários -->
+  <div class="fundo-aviso centro" id="fundoDia" aria-hidden="true">
+    <div class="card-pessoas card-dia" role="dialog" aria-modal="true" aria-labelledby="diaTitulo">
+      <h3 id="diaTitulo"></h3>
+      <div class="lista-eventos" id="listaDia"></div>
+    </div>
+    <button class="btn-fechar" type="button" id="btnFecharDia">Fechar</button>
+  </div>
+
+  <div class="fundo-aviso centro" id="fundoPessoas" aria-hidden="true">
+    <div class="card-pessoas" role="dialog" aria-modal="true" aria-labelledby="pessoasTitulo">
+      <h3 id="pessoasTitulo"></h3>
+      <ul class="lista" id="listaModal"></ul>
+    </div>
+    <button class="btn-fechar" type="button" id="btnFecharPessoas">Fechar</button>
+  </div>
+
+  <!-- Aviso -->
+  <div class="fundo-aviso" id="aviso" aria-hidden="true">
+    <div class="painel" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo">
+      <div class="alca"></div>
+      <div class="icone-aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></div>
+      <h3 id="avisoTitulo"></h3>
+      <p id="avisoTexto"></p>
+      <button class="btn-ok" type="button" id="btnOk">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="fundo-aviso" id="fundoFiltros" aria-hidden="true">
+    <div class="painel filtros" role="dialog" aria-modal="true" aria-labelledby="filtrosTitulo">
+      <div class="alca"></div>
+      <div class="filtros-topo">
+        <h3 id="filtrosTitulo">Filtros</h3>
+        <button class="btn-limpar" type="button" id="btnLimpar">Limpar tudo</button>
+      </div>
+      <div class="filtros-corpo" id="filtrosCorpo"></div>
+      <div class="filtros-rodape">
+        <button class="btn-ok" type="button" id="btnAplicar">Mostrar resultados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anos (Ensaios Regionais) -->
+  <div class="fundo-aviso" id="fundoAnos" aria-hidden="true">
+    <div class="painel filtros" role="dialog" aria-modal="true" aria-labelledby="anosTitulo">
+      <div class="alca"></div>
+      <div class="filtros-topo"><h3 id="anosTitulo">Escolha o ano</h3></div>
+      <div class="filtros-corpo"><div class="lista-setores" id="listaAnos"></div></div>
+      <div class="filtros-rodape"><button class="btn-ok" type="button" id="btnAnosFechar">Fechar</button></div>
+    </div>
+  </div>
+
+  <!-- Setores -->
+  <div class="fundo-aviso" id="fundoSetores" aria-hidden="true">
+    <div class="painel filtros" role="dialog" aria-modal="true" aria-labelledby="setoresTitulo">
+      <div class="alca"></div>
+      <div class="filtros-topo">
+        <h3 id="setoresTitulo">Setores</h3>
+      </div>
+      <div class="filtros-corpo"><div class="lista-setores" id="listaSetores"></div></div>
+      <div class="filtros-rodape">
+        <button class="btn-ok" type="button" id="btnSetoresOk">Mostrar ensaios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link do Apps Script (edite só o arquivo config.js) -->
+  <script src="config.js"></script>
+  <script>
+    // Faz o site do GitHub conversar com o Apps Script pelo link /exec (?api=...)
+    (function () {
+      function novaChamada() {
+        var ok = null, falha = null;
+        var proxy = new Proxy({}, {
+          get: function (alvo, nome) {
+            if (nome === 'withSuccessHandler') return function (f) { ok = f; return proxy; };
+            if (nome === 'withFailureHandler') return function (f) { falha = f; return proxy; };
+            return function () {
+              var base = window.API_URL || '';
+              if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(base)) {
+                var e = new Error('Configure o link do Apps Script no arquivo config.js');
+                if (falha) falha(e); return;
+              }
+              fetch(base + (base.indexOf('?') >= 0 ? '&' : '?') + 'api=' + encodeURIComponent(nome) + '&t=' + Date.now())
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (d) { if (d && d.erroApi) throw new Error(d.erroApi); if (ok) ok(d); })
+                .catch(function (e) { if (window.console) console.error(e); if (falha) falha(e); });
+            };
+          }
+        });
+        return proxy;
+      }
+      window.google = { script: {} };
+      Object.defineProperty(window.google.script, 'run', { get: novaChamada });
+    })();
+  </script>
+  <script>
+    var DADOS = { textoVazio: 'Aguardando Informações' };
+    var VAZIO = DADOS.textoVazio || 'Aguardando Informações';
+
+    var NOMES_SECOES = { todos: 'Todos', locais: 'Ensaios Locais', regionais: 'Ensaios Regionais', reunioes: 'Reuniões' };
+    var cacheSecoes = {}; // dados de cada seção, baixados uma única vez
+
+    var ICONES = {
+      calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+      agenda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>',
+      seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+      local: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-5h4v5"/></svg>',
+      area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+      pessoas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></svg>',
+      nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+      pino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+      relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      repetir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+      setor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>',
+      batuta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    };
+
+    var ICONE_WHATS = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+    /* ============================================================
+     * Utilitários
+     * ============================================================ */
+    function el(tag, classe, texto) {
+      var e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto != null) e.textContent = texto;
+      return e;
+    }
+    function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+    function vazio(v) { return !v || v === VAZIO; }
+    function pad(n) { return ('0' + n).slice(-2); }
+    function capitalizar(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+    function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function parseHora(h) { var m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? [+m[1], +m[2]] : null; }
+    function dataDeIso(texto, hora) {
+      var p = texto.split('-'), h = parseHora(hora) || [0, 0];
+      return new Date(+p[0], +p[1] - 1, +p[2], h[0], h[1]);
+    }
+    function mesmoDia(a, b) { return a && b && iso(a) === iso(b); }
+
+    // "Domingo, 10 de janeiro de 2027"
+    function dataPorExtenso(d) {
+      if (!d) return 'Data a definir';
+      var op = { weekday: 'long', day: '2-digit', month: 'long' };
+      if (d.getFullYear() !== new Date().getFullYear()) op.year = 'numeric';
+      return capitalizar(d.toLocaleDateString('pt-BR', op));
+    }
+    function nomeMes(d) { return capitalizar(d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })); }
+
+    /* ============================================================
+     * Home
+     * ============================================================ */
+    function iniciais(nome) {
+      var partes = String(nome).trim().split(/\s+/);
+      var a = partes[0] ? partes[0].charAt(0) : '';
+      var b = partes.length > 1 ? partes[partes.length - 1].charAt(0) : '';
+      return (a + b).toUpperCase();
+    }
+
+    function criarPessoa(pessoa, detalheTexto) {
+      var li = el('li', 'pessoa');
+      li.appendChild(el('div', 'avatar', iniciais(pessoa.nome)));
+      var info = el('div', 'info');
+      info.appendChild(el('div', 'nome', pessoa.nome));
+      if (detalheTexto) info.appendChild(el('div', 'detalhe' + (detalheTexto === VAZIO ? ' aguardando' : ''), detalheTexto));
+      li.appendChild(info);
+      if (pessoa.whatsapp) {
+        var a = el('a', 'btn-whats');
+        a.href = 'https://wa.me/' + pessoa.whatsapp;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('aria-label', 'Conversar com ' + pessoa.nome + ' no WhatsApp');
+        a.innerHTML = ICONE_WHATS + '<span>WhatsApp</span>';
+        li.appendChild(a);
+      }
+      return li;
+    }
+
+    function preencherLista(id, pessoas, detalhe) {
+      var ul = document.getElementById(id);
+      ul.innerHTML = '';
+      if (!pessoas || !pessoas.length) { ul.appendChild(el('li', 'vazio', VAZIO)); return; }
+      pessoas.forEach(function (p) { ul.appendChild(criarPessoa(p, detalhe(p))); });
+    }
+
+    function montarHome() {
+      var rodape = document.getElementById('rodape');
+      rodape.textContent = 'Congregação Cristã no Brasil · ';
+      rodape.appendChild(el('span', 'junto', DADOS.regional && !vazio(DADOS.regional) ? 'Regional ' + DADOS.regional : (DADOS.sigla || '')));
+
+      if (DADOS.erro) {
+        document.getElementById('erro').appendChild(el('div', 'erro', 'Não foi possível carregar a planilha: ' + DADOS.erro));
+        return;
+      }
+      if (DADOS.titulo) document.getElementById('titulo').textContent = DADOS.titulo;
+      document.getElementById('ano').textContent = DADOS.ano ? 'Ano ' + DADOS.ano : '';
+      var reg = document.getElementById('regional');
+      if (DADOS.regional) { reg.textContent = 'Regional ' + DADOS.regional; reg.hidden = false; }
+
+      preencherLista('listaAncioes', DADOS.ancioes, function (p) {
+        return p.setor ? (p.setor === VAZIO ? p.setor : 'Setor: ' + p.setor) : '';
+      });
+      preencherLista('listaSecretarios', DADOS.secretarios, function (p) { return p.cargo || ''; });
+    }
+
+    // Anciães e Secretários: abrem num card por cima da tela, com botão Fechar
+    var fundoPessoas = document.getElementById('fundoPessoas');
+    Array.prototype.forEach.call(document.querySelectorAll('.sanfona[data-lista]'), function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('pessoasTitulo').textContent = btn.getAttribute('data-titulo');
+        var destino = document.getElementById('listaModal');
+        destino.innerHTML = '';
+        Array.prototype.forEach.call(document.getElementById(btn.getAttribute('data-lista')).children, function (li, i) {
+          var copia = li.cloneNode(true);
+          copia.classList.add('surgir');
+          copia.style.setProperty('--d', i);
+          destino.appendChild(copia);
+        });
+        destino.scrollTop = 0;
+        abrirPainel(fundoPessoas);
+      });
+    });
+    document.getElementById('btnFecharPessoas').addEventListener('click', function () { fecharPainel(fundoPessoas); });
+    fundoPessoas.addEventListener('click', function (e) { if (e.target === fundoPessoas) fecharPainel(fundoPessoas); });
+
+    /* ============================================================
+     * Painéis (aviso)
+     * ============================================================ */
+    function abrirPainel(fundo) {
+      fundo.classList.add('aberto');
+      fundo.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('travado');
+    }
+    function fecharPainel(fundo) {
+      fundo.classList.remove('aberto');
+      fundo.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('travado');
+    }
+    var aviso = document.getElementById('aviso');
+    function abrirAviso(titulo, texto) {
+      document.getElementById('avisoTitulo').textContent = titulo;
+      document.getElementById('avisoTexto').textContent = texto || 'Informações ainda não disponíveis. Aguarde a próxima atualização.';
+      abrirPainel(aviso);
+    }
+    document.getElementById('btnOk').addEventListener('click', function () { fecharPainel(aviso); });
+    aviso.addEventListener('click', function (e) { if (e.target === aviso) fecharPainel(aviso); });
+
+    /* ============================================================
+     * Salvar na agenda
+     * iPhone/iPad: abre o arquivo .ics (Calendário do iPhone).
+     * Android e computador: abre o Google Agenda já preenchido.
+     * ============================================================ */
+    function ehIOS() {
+      var ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function carimbo(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+    function diaCompacto(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+
+    // Link do Google Agenda na web (usado no computador e como reserva)
+    function linkGoogleAgenda(ev, desc) {
+      var datas;
+      if (ev.comHora) {
+        datas = carimbo(ev.inicio) + '/' + carimbo(new Date(ev.inicio.getTime() + ev.duracao * 60000));
+      } else {
+        var amanha = new Date(ev.inicio.getFullYear(), ev.inicio.getMonth(), ev.inicio.getDate() + 1);
+        datas = diaCompacto(ev.inicio) + '/' + diaCompacto(amanha);
+      }
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent(ev.titulo) +
+        '&dates=' + datas +
+        (DADOS.fuso ? '&ctz=' + encodeURIComponent(DADOS.fuso) : '') +
+        '&details=' + encodeURIComponent(desc) +
+        '&location=' + encodeURIComponent(ev.local || '');
+    }
+
+    // ev = { titulo, inicio (Date), comHora, duracao (min), local, descricao, mapa }
+    // Devolve { href, alvo }
+    function linkAgenda(ev) {
+      var desc = ev.descricao + (ev.mapa ? '\n\nLocalização: ' + ev.mapa : '');
+      var web = linkGoogleAgenda(ev, desc);
+
+      // iPhone/iPad: arquivo de evento -> abre o Calendário do iPhone com "Adicionar"
+      if (ehIOS() && DADOS.urlApp) {
+        return {
+          alvo: '_blank',
+          href: DADOS.urlApp + '?ics=1&t=' + encodeURIComponent(ev.titulo) +
+            '&d=' + iso(ev.inicio) +
+            (ev.comHora ? '&h=' + pad(ev.inicio.getHours()) + ':' + pad(ev.inicio.getMinutes()) : '') +
+            '&dur=' + ev.duracao +
+            '&l=' + encodeURIComponent(ev.local || '') +
+            '&desc=' + encodeURIComponent(desc) +
+            (ev.mapa ? '&u=' + encodeURIComponent(ev.mapa) : '')
+        };
+      }
+
+      // Android e computador: Google Agenda já preenchido
+      return { alvo: '_blank', href: web };
+    }
+
+    function botoesCard(mapa, ev) {
+      var linha = el('div', 'botoes-card');
+
+      if (mapa && /^https?:\/\//i.test(mapa)) {
+        var a = el('a', 'btn-discreto mapa');
+        a.href = mapa; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = ICONES.pino;
+        a.appendChild(document.createTextNode('Localização'));
+        linha.appendChild(a);
+      } else {
+        var b = el('button', 'btn-discreto mapa pendente');
+        b.type = 'button';
+        b.innerHTML = ICONES.pino;
+        b.appendChild(document.createTextNode('Localização'));
+        b.addEventListener('click', function () {
+          abrirAviso('Aguardando endereço', 'A localização desta igreja ainda não foi cadastrada. Assim que for, este botão abrirá o Google Maps.');
+        });
+        linha.appendChild(b);
+      }
+
+      if (ev && ev.inicio) {
+        var c = el('a', 'btn-discreto agenda');
+        var la = linkAgenda(ev);
+        c.href = la.href; c.target = la.alvo; c.rel = 'noopener';
+        c.innerHTML = ICONES.agenda;
+        c.appendChild(document.createTextNode('Lembrar-me'));
+        linha.appendChild(c);
+      } else {
+        var d = el('button', 'btn-discreto agenda pendente');
+        d.type = 'button';
+        d.innerHTML = ICONES.agenda;
+        d.appendChild(document.createTextNode('Lembrar-me'));
+        d.addEventListener('click', function () {
+          abrirAviso('Data a definir', 'Este compromisso ainda não tem data definida. Assim que tiver, você poderá salvá-lo na agenda.');
+        });
+        linha.appendChild(d);
+      }
+      return linha;
+    }
+
+    /* ============================================================
+     * Peças dos cards
+     * ============================================================ */
+    function itemDetalhe(icone, rotulo, conteudo) {
+      var item = el('div', 'det-item');
+      item.innerHTML = icone;
+      var bloco = el('div');
+      bloco.appendChild(el('div', 'det-rotulo', rotulo));
+      (Array.isArray(conteudo) ? conteudo : [conteudo]).forEach(function (c) { bloco.appendChild(c); });
+      item.appendChild(bloco);
+      return item;
+    }
+    function valorTexto(v) {
+      return el('div', 'det-valor' + (vazio(v) ? ' aguardando' : ''), vazio(v) ? VAZIO : v);
+    }
+    // "Encarregado Local: Nome"
+    function linhaRotulada(rotulo, valor) {
+      var d = el('div', 'det-valor');
+      d.appendChild(el('b', null, rotulo + ': '));
+      d.appendChild(el('span', vazio(valor) ? 'aguardando' : null, vazio(valor) ? VAZIO : valor));
+      return d;
+    }
+    function chipsDe(lista) {
+      if (!lista || !lista.length) return valorTexto('');
+      var c = el('div', 'chips');
+      lista.forEach(function (p) { c.appendChild(el('span', 'chip', p)); });
+      return c;
+    }
+
+    // Selo no canto do card com o tempo que falta:
+    //   24 horas ou mais  -> "Faltam X dias" (cinza; laranja quando faltam menos de 7 dias)
+    //   menos de 24 horas -> contagem regressiva com relógio (verde)
+    function seloTempo(item) {
+      if (!item._inicio) return null;
+      var agora = new Date();
+      var falta = item._inicio.getTime() - agora.getTime();
+
+      if (!item._comHora) { // sem horário: só dá para contar dias
+        if (mesmoDia(item._inicio, agora)) return el('span', 'situacao verde', 'Hoje');
+        if (falta < 0) return null;
+      } else if (falta <= 0) {
+        return null;
+      } else if (falta < 24 * 3600000) {
+        var t = el('span', 'situacao verde contagem');
+        t.innerHTML = ICONES.relogio;
+        var s = el('span');
+        s.setAttribute('data-contagem', String(item._inicio.getTime()));
+        s.textContent = textoContagem(falta);
+        t.appendChild(s);
+        return t;
+      }
+      var hoje0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+      var dia0 = new Date(item._inicio.getFullYear(), item._inicio.getMonth(), item._inicio.getDate());
+      var dias = Math.max(1, Math.round((dia0 - hoje0) / 86400000));
+      return el('span', 'situacao ' + (dias < 7 ? 'laranja' : 'cinza'), dias === 1 ? 'Falta 1 dia' : 'Faltam ' + dias + ' dias');
+    }
+    function textoContagem(ms) {
+      if (ms <= 0) return 'Começou';
+      var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      return 'Em ' + pad(h) + ':' + pad(m) + ':' + pad(s % 60);
+    }
+    setInterval(function () {
+      var agora = Date.now();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-contagem]'), function (e) {
+        e.textContent = textoContagem(+e.getAttribute('data-contagem') - agora);
+      });
+    }, 1000);
+
+    function montarCard(opcoes) {
+      // opcoes: { passado, titulo, subtitulo, quando, etiquetas, detalhes: [nós], botoes }
+      var card = el('article', 'evento' + (opcoes.passado ? ' passado' : ''));
+      var corpo = el('div', 'corpo');
+      if (opcoes.selo) {
+        var topo = el('div', 'topo-card');
+        topo.appendChild(el('h3', null, opcoes.titulo));
+        topo.appendChild(opcoes.selo);
+        corpo.appendChild(topo);
+      } else {
+        corpo.appendChild(el('h3', null, opcoes.titulo));
+      }
+      if (opcoes.subtitulo) corpo.appendChild(el('div', 'subtitulo', opcoes.subtitulo));
+      var quando = el('div', 'quando');
+      quando.innerHTML = ICONES.calendario;
+      quando.appendChild(el('span', null, opcoes.quando));
+      corpo.appendChild(quando);
+      if (opcoes.etiquetas) corpo.appendChild(opcoes.etiquetas);
+      card.appendChild(corpo);
+
+      // Card sem "Ver detalhes": mostra direto o botão do rodapé (ex.: Relatório)
+      if (opcoes.rodape) {
+        var rod = el('div', 'rodape-card');
+        rod.appendChild(opcoes.rodape);
+        card.appendChild(rod);
+        return card;
+      }
+
+      var btn = el('button', 'btn-detalhes');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.appendChild(el('span', null, 'Ver detalhes'));
+      btn.insertAdjacentHTML('beforeend', ICONES.seta);
+      card.appendChild(btn);
+
+      var det = el('div', 'detalhes');
+      var envolve = el('div');
+      var miolo = el('div', 'miolo');
+      opcoes.detalhes.forEach(function (n) { miolo.appendChild(n); });
+      if (opcoes.botoes) miolo.appendChild(opcoes.botoes);
+      // Botão de recolher fica embaixo, depois de Maps e Agenda
+      var fechar = el('button', 'btn-detalhes recolher');
+      fechar.type = 'button';
+      fechar.setAttribute('aria-expanded', 'true');
+      fechar.appendChild(el('span', null, 'Ocultar detalhes'));
+      fechar.insertAdjacentHTML('beforeend', ICONES.seta);
+      miolo.appendChild(fechar);
+      envolve.appendChild(miolo);
+      det.appendChild(envolve);
+      card.appendChild(det);
+
+      btn.addEventListener('click', function () {
+        btn.hidden = true;
+        det.classList.add('aberto');
+      });
+      fechar.addEventListener('click', function () {
+        det.classList.remove('aberto');
+        btn.hidden = false;
+        // se o topo do card saiu da tela, volta até ele
+        var topo = card.getBoundingClientRect().top;
+        if (topo < 0) window.scrollBy({ top: topo - 130, behavior: 'smooth' });
+      });
+      return card;
+    }
+
+    function textoQuando(d, comHora) {
+      if (!d) return 'Data a definir';
+      return dataPorExtenso(d) + (comHora ? ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '');
+    }
+
+    /* ============================================================
+     * REUNIÕES
+     * ============================================================ */
+    function prepararReunioes(itens) {
+      var agora = new Date();
+      return itens.map(function (r) {
+        var o = Object.assign({}, r);
+        o.convocados = r.convocados || [];
+        o._comHora = !!parseHora(r.hora);
+        o._inicio = r.data ? dataDeIso(r.data, r.hora) : null;
+        if (o._inicio) {
+          // Fica em "Futuras" até o horário da reunião (sem horário: até 23h59 do dia)
+          var limite = o._comHora ? o._inicio : new Date(o._inicio.getFullYear(), o._inicio.getMonth(), o._inicio.getDate(), 23, 59, 59);
+          o._aba = limite > agora ? 0 : 1;
+        } else {
+          o._aba = 0;
+        }
+        o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
+        o._busca = semAcento([r.tipo, r.localidade, r.abrangencia, o.convocados.join(' '), r.observacoes, r.hora, dataPorExtenso(o._inicio)].join(' '));
+        return o;
+      });
+    }
+
+    function cardReuniao(r) {
+      var detalhes = [
+        itemDetalhe(ICONES.local, 'Local da reunião', valorTexto(r.localidade)),
+        itemDetalhe(ICONES.area, 'Abrangência', valorTexto(r.abrangencia)),
+        itemDetalhe(ICONES.pessoas, 'Convocados', chipsDe(r.convocados)),
+        itemDetalhe(ICONES.nota, 'Observações', el('div', 'det-valor', vazio(r.observacoes) ? 'NDA' : r.observacoes))
+      ];
+      var ev = r._inicio ? {
+        titulo: r.tipo,
+        inicio: r._inicio,
+        comHora: r._comHora,
+        duracao: DURACAO.reuniao,
+        local: vazio(r.localidade) ? '' : 'CCB ' + r.localidade,
+        descricao: [
+          'Convocados: ' + (r.convocados.length ? r.convocados.join(', ') : VAZIO),
+          'Abrangência: ' + (r.abrangencia || VAZIO),
+          'Observações: ' + (vazio(r.observacoes) ? 'NDA' : r.observacoes)
+        ].join('\n'),
+        mapa: r.mapa
+      } : null;
+      return montarCard({
+        passado: r._aba === 1,
+        titulo: r.tipo,
+        quando: textoQuando(r._inicio, r._comHora),
+        selo: r._aba === 0 ? seloTempo(r) : null,
+        detalhes: detalhes,
+        botoes: botoesCard(r.mapa, ev)
+      });
+    }
+
+    /* ============================================================
+     * ENSAIOS LOCAIS — cálculo do próximo ensaio
+     * ============================================================ */
+    var DIAS_SEMANA = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    var NOMES_DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+    function diaIndice(t) {
+      t = semAcento(t);
+      for (var i = 0; i < DIAS_SEMANA.length; i++) if (t.indexOf(DIAS_SEMANA[i]) === 0) return i;
+      return -1;
+    }
+    function posicaoNum(t) {
+      t = semAcento(t);
+      if (t.indexOf('ultim') >= 0) return -1;
+      var m = /(\d)/.exec(t);
+      return m ? +m[1] : 0;
+    }
+    function tipoFrequencia(t) {
+      t = semAcento(t);
+      if (t.indexOf('impar') >= 0) return 'impar';
+      if (t.indexOf('par') >= 0) return 'par';
+      if (t.indexOf('mensal') >= 0) return 'mensal';
+      return '';
+    }
+    function mesPermitido(mes, freq) { // mes: 0 a 11
+      var n = mes + 1;
+      return freq === 'mensal' || (freq === 'par' && n % 2 === 0) || (freq === 'impar' && n % 2 === 1);
+    }
+    // Dia do mês em que cai o "n-ésimo" dia da semana (0 se não existir)
+    function diaNoMes(ano, mes, diaSemana, pos) {
+      var d = 1 + ((diaSemana - new Date(ano, mes, 1).getDay() + 7) % 7);
+      var diasMes = new Date(ano, mes + 1, 0).getDate();
+      if (pos === -1) { while (d + 7 <= diasMes) d += 7; return d; }
+      d += (pos - 1) * 7;
+      return d <= diasMes ? d : 0;
+    }
+    function calcularEnsaio(e, agora) {
+      var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
+      var h = parseHora(e.hora) || [0, 0];
+      var r = { temRegra: dia >= 0 && pos !== 0 && !!freq, desteMes: null, proximo: null };
+      if (!r.temRegra) return r;
+      for (var i = 0; i < 25; i++) {
+        var ano = agora.getFullYear() + Math.floor((agora.getMonth() + i) / 12);
+        var mes = (agora.getMonth() + i) % 12;
+        if (!mesPermitido(mes, freq)) continue;
+        var d = diaNoMes(ano, mes, dia, pos);
+        if (!d) continue;
+        var data = new Date(ano, mes, d, h[0], h[1]);
+        if (i === 0) r.desteMes = data;
+        if (data > agora) { r.proximo = data; break; }
+      }
+      return r;
+    }
+    // "Todo 2º domingo do mês, às 17:00"
+    function textoRegra(e) {
+      var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
+      if (dia < 0 || !pos || !freq) {
+        var f = vazio(e.frequencia) ? '' : e.frequencia;
+        return (f ? f + ' · ' : '') + 'dia a definir';
+      }
+      var ordem = pos === -1 ? 'último' : pos + 'º';
+      var base = ordem + ' ' + NOMES_DIAS[dia];
+      var texto = freq === 'mensal' ? 'Todo ' + base + ' do mês'
+        : capitalizar(base) + (freq === 'par' ? ' dos meses pares (fev, abr, jun, ago, out, dez)' : ' dos meses ímpares (jan, mar, mai, jul, set, nov)');
+      return texto + (parseHora(e.hora) ? ', às ' + e.hora : '');
+    }
+
+    function prepararEnsaios(itens) {
+      var agora = new Date();
+      return itens.map(function (e) {
+        var o = Object.assign({}, e);
+        var c = calcularEnsaio(e, agora);
+        o._comHora = !!parseHora(e.hora);
+        o._inicio = c.proximo;
+        o._aba = 0; // lista única (sem abas)
+        var mesQueVem = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
+        if (!c.temRegra) {
+          o._situacao = { cor: 'cinza', texto: semAcento(e.frequencia).indexOf('esporad') >= 0 ? 'Esporádico' : 'Data a definir' };
+        } else if (c.proximo && c.proximo.getMonth() === agora.getMonth() && c.proximo.getFullYear() === agora.getFullYear()) {
+          o._situacao = { cor: 'verde', texto: 'Ainda neste mês' };
+        } else if (c.proximo && c.proximo.getMonth() === mesQueVem.getMonth() && c.proximo.getFullYear() === mesQueVem.getFullYear()) {
+          o._situacao = { cor: 'laranja', texto: 'No próximo mês' };
+        } else {
+          o._situacao = { cor: 'laranja', texto: c.proximo ? 'Só em ' + c.proximo.toLocaleDateString('pt-BR', { month: 'long' }) : 'Data a definir' };
+        }
+        o._encLocais = [e.encarregado1, e.encarregado2].filter(function (n) { return !vazio(n); });
+        o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
+        o._busca = semAcento([e.comum, e.cidade, e.setor, e.dia, e.posicao, e.frequencia, e.hora,
+          o._encLocais.join(' '), e.suporte, e.regional, e.examinadora].join(' '));
+        return o;
+      });
+    }
+
+    function cardEnsaio(e) {
+      var responsaveis = [];
+      if (e._encLocais.length) responsaveis.push(linhaRotulada(e._encLocais.length > 1 ? 'Encarregados Locais' : 'Encarregado Local', e._encLocais.join(' e ')));
+      if (!vazio(e.suporte)) responsaveis.push(linhaRotulada('Encarregado Suporte', e.suporte));
+      responsaveis.push(linhaRotulada('Encarregado Regional', e.regional));
+      responsaveis.push(linhaRotulada('Examinadora', e.examinadora));
+
+      var detalhes = [
+        itemDetalhe(ICONES.repetir, 'Quando acontece', el('div', 'det-valor', textoRegra(e))),
+        itemDetalhe(ICONES.setor, 'Setor', valorTexto(e.setor)),
+        itemDetalhe(ICONES.pessoas, 'Responsáveis', responsaveis)
+      ];
+      var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
+      var ev = e._inicio ? {
+        titulo: 'Ensaio Local – ' + nomeIgreja,
+        inicio: e._inicio,
+        comHora: e._comHora,
+        duracao: DURACAO.local,
+        local: 'CCB ' + nomeIgreja,
+        descricao: [
+          textoRegra(e),
+          e._encLocais.length ? (e._encLocais.length > 1 ? 'Encarregados Locais: ' : 'Encarregado Local: ') + e._encLocais.join(' e ') : '',
+          !vazio(e.suporte) ? 'Encarregado Suporte: ' + e.suporte : '',
+          'Encarregado Regional: ' + (e.regional || VAZIO),
+          'Examinadora: ' + (e.examinadora || VAZIO)
+        ].filter(String).join('\n'),
+        mapa: e.mapa
+      } : null;
+
+      return montarCard({
+        titulo: e.comum,
+        subtitulo: e.cidade,
+        quando: e._inicio ? (e._ocorrencia ? '' : 'Próximo: ') + textoQuando(e._inicio, e._comHora) : 'Data a definir',
+        selo: e._inicio ? seloTempo(e) : el('span', 'situacao cinza', e._situacao.texto),
+        detalhes: detalhes,
+        botoes: botoesCard(e.mapa, ev)
+      });
+    }
+
+    /* ============================================================
+     * ENSAIOS REGIONAIS (datas fixas, como as reuniões)
+     * ============================================================ */
+    function prepararRegionais(itens) {
+      var agora = new Date();
+      return itens.map(function (e) {
+        var o = Object.assign({}, e);
+        o._comHora = !!parseHora(e.hora);
+        o._inicio = e.data ? dataDeIso(e.data, e.hora) : null;
+        if (o._inicio) {
+          // Fica em "Futuros" até o horário do ensaio (sem horário: até 23h59 do dia)
+          var limite = o._comHora ? o._inicio : new Date(o._inicio.getFullYear(), o._inicio.getMonth(), o._inicio.getDate(), 23, 59, 59);
+          o._aba = limite > agora ? 0 : 1;
+        } else {
+          o._aba = 0;
+        }
+        o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
+        o._diaSemana = o._inicio ? capitalizar(NOMES_DIAS[o._inicio.getDay()]) : 'Data a definir';
+        o._busca = semAcento([e.comum, e.cidade, e.setor, e.regional, e.hora, o._diaSemana, dataPorExtenso(o._inicio)].join(' '));
+        return o;
+      });
+    }
+
+    function cardRegional(e) {
+      var detalhes = [
+        itemDetalhe(ICONES.setor, 'Setor', valorTexto(e.setor)),
+        itemDetalhe(ICONES.area, 'Regional', valorTexto(e.regional))
+      ];
+      var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
+      var ev = e._inicio ? {
+        titulo: 'Ensaio Regional – ' + nomeIgreja,
+        inicio: e._inicio,
+        comHora: e._comHora,
+        duracao: DURACAO.regional,
+        local: 'CCB ' + nomeIgreja,
+        descricao: [
+          'Setor: ' + (e.setor || VAZIO),
+          'Regional: ' + (e.regional || VAZIO)
+        ].join('\n'),
+        mapa: e.mapa
+      } : null;
+      // Ensaio já realizado: no lugar de "Ver detalhes", o botão "Relatório"
+      if (e._aba === 1) {
+        return montarCard({
+          passado: true,
+          titulo: e.comum,
+          subtitulo: e.cidade,
+          quando: textoQuando(e._inicio, e._comHora),
+          detalhes: [],
+          rodape: botaoRelatorio(e)
+        });
+      }
+      return montarCard({
+        titulo: e.comum,
+        subtitulo: e.cidade,
+        quando: textoQuando(e._inicio, e._comHora),
+        selo: seloTempo(e),
+        detalhes: detalhes,
+        botoes: botoesCard(e.mapa, ev)
+      });
+    }
+
+    // Botão vermelho "Relatório" (se ainda não chegou, avisa ao tocar)
+    function botaoRelatorio(e) {
+      if (e.relatorio && /^https?:\/\//i.test(e.relatorio)) {
+        var a = el('a', 'btn-discreto relatorio');
+        a.href = e.relatorio; a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = ICONES.nota;
+        a.appendChild(document.createTextNode('Relatório'));
+        return a;
+      }
+      var b = el('button', 'btn-discreto relatorio pendente');
+      b.type = 'button';
+      b.innerHTML = ICONES.nota;
+      b.appendChild(document.createTextNode('Relatório'));
+      b.addEventListener('click', function () {
+        abrirAviso('Relatório ainda não disponível', 'O relatório deste ensaio ainda não foi publicado. Assim que estiver na pasta, o botão é liberado automaticamente.');
+      });
+      return b;
+    }
+
+
+    /* ============================================================
+     * TODOS (reuniões + ensaios locais + ensaios regionais)
+     * ============================================================ */
+    var TIPOS = {
+      reuniao: { rotulo: 'Reunião', ordem: 0 },
+      local: { rotulo: 'Ensaio Local', ordem: 1 },
+      regional: { rotulo: 'Ensaio Regional', ordem: 2 }
+    };
+    var MUSICOS = 'Músicos e organistas';
+
+    function diaDaSemana(o, textoPlanilha) {
+      if (o._inicio) return capitalizar(NOMES_DIAS[o._inicio.getDay()]);
+      return vazio(textoPlanilha) ? 'Data a definir' : textoPlanilha;
+    }
+
+    function prepararTodos(d) {
+      var r = prepararReunioes(d.reunioes || []).map(function (o) {
+        o._tipo = 'reuniao'; o._diaSemana = diaDaSemana(o); return o;
+      });
+      var l = prepararEnsaios(d.ensaiosLocais || []).map(function (o) {
+        o._tipo = 'local'; o._aba = 0; o._diaSemana = diaDaSemana(o, o.dia); return o;
+      });
+      var g = prepararRegionais(d.ensaiosRegionais || []).map(function (o) {
+        o._tipo = 'regional'; return o;
+      });
+      return r.concat(l, g).map(function (o) {
+        o._busca += ' ' + semAcento(TIPOS[o._tipo].rotulo);
+        return o;
+      });
+    }
+
+    // "Músicos e organistas": reuniões que convocam músicos/organistas e
+    // todo evento sem convocação definida (ensaios locais e regionais)
+    function convocadosTodos(it) {
+      if (it._tipo !== 'reuniao' || !it.convocados.length) return [MUSICOS];
+      var lista = [];
+      it.convocados.forEach(function (c) {
+        var v = /music|organist/.test(semAcento(c)) ? MUSICOS : c;
+        if (lista.indexOf(v) < 0) lista.push(v);
+      });
+      return lista;
+    }
+
+    function decorarTipo(card, tipo) {
+      card.classList.add('tipo-' + tipo);
+      var corpo = card.querySelector('.corpo');
+      corpo.insertBefore(el('div', 'tipo-rotulo', TIPOS[tipo].rotulo), corpo.firstChild);
+      return card;
+    }
+    function cardTodos(it) {
+      var fn = it._tipo === 'reuniao' ? cardReuniao : it._tipo === 'local' ? cardEnsaio : cardRegional;
+      return decorarTipo(fn(it), it._tipo);
+    }
+
+    /* ---------- Calendário ---------- */
+    function ocorrenciasNoMes(e, ano, mes) {
+      var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
+      if (dia < 0 || !pos || !freq || !mesPermitido(mes, freq)) return [];
+      var d = diaNoMes(ano, mes, dia, pos);
+      if (!d) return [];
+      var h = parseHora(e.hora) || [0, 0];
+      return [new Date(ano, mes, d, h[0], h[1])];
+    }
+
+    function eventosDoMes(ano, mes) {
+      var mapa = {};
+      filtrados(estado.filtros).forEach(function (it) {
+        var datas = it._tipo === 'local' ? ocorrenciasNoMes(it, ano, mes)
+          : (it._inicio && it._inicio.getFullYear() === ano && it._inicio.getMonth() === mes ? [it._inicio] : []);
+        datas.forEach(function (dt) {
+          (mapa[dt.getDate()] = mapa[dt.getDate()] || []).push({ item: it, data: dt });
+        });
+      });
+      return mapa;
+    }
+
+    var SETA_ESQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    var SETA_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+
+    function renderCalendario() {
+      var box = document.getElementById('calendario');
+      box.innerHTML = '';
+      var ref = estado.mesCal, ano = ref.getFullYear(), mes = ref.getMonth();
+      var agora = new Date(), hoje0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+      var mapa = eventosDoMes(ano, mes);
+
+      var topo = el('div', 'cal-topo');
+      var ant = el('button'); ant.type = 'button'; ant.innerHTML = SETA_ESQ; ant.setAttribute('aria-label', 'Mês anterior');
+      var tit = el('button', 'cal-mes', nomeMes(ref)); tit.type = 'button'; tit.setAttribute('aria-label', 'Voltar para o mês atual');
+      var prox = el('button'); prox.type = 'button'; prox.innerHTML = SETA_DIR; prox.setAttribute('aria-label', 'Próximo mês');
+      ant.addEventListener('click', function () { estado.mesCal = new Date(ano, mes - 1, 1); renderCalendario(); });
+      prox.addEventListener('click', function () { estado.mesCal = new Date(ano, mes + 1, 1); renderCalendario(); });
+      tit.addEventListener('click', function () { estado.mesCal = new Date(agora.getFullYear(), agora.getMonth(), 1); renderCalendario(); });
+      topo.appendChild(ant); topo.appendChild(tit); topo.appendChild(prox);
+      box.appendChild(topo);
+
+      var semana = el('div', 'cal-semana');
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach(function (l) { semana.appendChild(el('span', null, l)); });
+      box.appendChild(semana);
+
+      var grade = el('div', 'cal-grade');
+      var inicio = new Date(ano, mes, 1).getDay();
+      var diasMes = new Date(ano, mes + 1, 0).getDate();
+      for (var v = 0; v < inicio; v++) grade.appendChild(el('span', 'cal-dia vazio'));
+      var total = 0;
+      for (var d = 1; d <= diasMes; d++) {
+        (function (dia) {
+          var data = new Date(ano, mes, dia);
+          var evs = mapa[dia] || [];
+          total += evs.length;
+          var b = el('button', 'cal-dia');
+          b.type = 'button';
+          if (data < hoje0) b.classList.add('passado');
+          if (data.getTime() === hoje0.getTime()) b.classList.add('hoje');
+          b.appendChild(el('span', null, String(dia)));
+          if (evs.length) {
+            b.classList.add('com-evento');
+            var pontos = el('span', 'cal-pontos');
+            ['reuniao', 'local', 'regional'].forEach(function (t) {
+              if (evs.some(function (x) { return x.item._tipo === t; })) pontos.appendChild(el('i', 'p-' + t));
+            });
+            b.appendChild(pontos);
+            if (evs.length > 1) b.appendChild(el('span', 'cal-qtd', String(evs.length)));
+            b.setAttribute('aria-label', dataPorExtenso(data) + ': ' + evs.length + (evs.length === 1 ? ' evento' : ' eventos'));
+            b.addEventListener('click', function () { abrirDia(data, evs); });
+          } else {
+            b.disabled = true;
+          }
+          grade.appendChild(b);
+        })(d);
+      }
+      box.appendChild(grade);
+
+      var legenda = el('div', 'cal-legenda');
+      var tipoTela = SECOES[estado.secao].tipo;
+      [['reuniao', 'Reuniões', '--cor-reuniao'], ['local', 'Ensaios Locais', '--cor-local'], ['regional', 'Ensaios Regionais', '--cor-regional']].filter(function (x) {
+        return !tipoTela || x[0] === tipoTela;
+      }).forEach(function (x) {
+        var s = el('span');
+        var i = el('i'); i.style.background = 'var(' + x[2] + ')';
+        s.appendChild(i); s.appendChild(document.createTextNode(x[1]));
+        legenda.appendChild(s);
+      });
+      box.appendChild(legenda);
+      box.appendChild(el('div', 'cal-resumo', total === 0 ? 'Nenhum evento neste mês' + (temFiltroAtivo() ? ' com esses filtros.' : '.')
+        : total === 1 ? '1 evento neste mês' : total + ' eventos neste mês'));
+    }
+
+    // Card suspenso com os eventos do dia: 1º Reuniões, 2º Ensaios Locais, 3º Ensaios Regionais
+    var fundoDia = document.getElementById('fundoDia');
+    function abrirDia(data, evs) {
+      document.getElementById('diaTitulo').textContent = dataPorExtenso(data);
+      var lista = document.getElementById('listaDia');
+      lista.innerHTML = '';
+      var agora = new Date();
+      evs.slice().sort(function (a, b) {
+        return (TIPOS[a.item._tipo].ordem - TIPOS[b.item._tipo].ordem) || (a.data - b.data) ||
+          semAcento(a.item.comum || a.item.tipo).localeCompare(semAcento(b.item.comum || b.item.tipo));
+      }).forEach(function (x, i) {
+        var c = Object.assign({}, x.item, { _inicio: x.data, _ordem: x.data.getTime(), _ocorrencia: true });
+        var limite = c._comHora ? x.data : new Date(x.data.getFullYear(), x.data.getMonth(), x.data.getDate(), 23, 59, 59);
+        c._aba = limite > agora ? 0 : 1;
+        var card = marcarDistancia(estado.secao === 'todos' ? cardTodos(c) : SECOES[estado.secao].card(c), c);
+        card.classList.add('surgir');
+        card.style.setProperty('--d', i);
+        lista.appendChild(card);
+      });
+      lista.parentNode.scrollTop = 0;
+      abrirPainel(fundoDia);
+    }
+    document.getElementById('btnFecharDia').addEventListener('click', function () { fecharPainel(fundoDia); });
+    fundoDia.addEventListener('click', function (e) { if (e.target === fundoDia) fecharPainel(fundoDia); });
+
+    /* ---------- Listagem / Calendário ---------- */
+    function aplicarModo() {
+      var cfg = SECOES[estado.secao];
+      var cal = estado.modo === 'calendario';
+      Array.prototype.forEach.call(document.querySelectorAll('.modo'), function (b) {
+        b.classList.toggle('ativo', b.getAttribute('data-modo') === estado.modo);
+      });
+      document.getElementById('listaEventos').hidden = cal;
+      document.getElementById('sentinela').hidden = cal;
+      document.getElementById('calendario').hidden = !cal;
+      document.querySelector('.abas').hidden = cal || !!cfg.semAbas;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.modo'), function (b) {
+      b.addEventListener('click', function () {
+        if (!estado.secao || !cacheSecoes[estado.secao]) return;
+        estado.modo = b.getAttribute('data-modo');
+        aplicarModo();
+        if (estado.modo === 'calendario') renderCalendario(); else renderizarAba();
+      });
+    });
+
+    /* ============================================================
+     * Configuração de cada seção
+     * ============================================================ */
+    // Duração ao salvar na agenda: reunião 3h, ensaio local 1h30, ensaio regional 2h10 (ajuste no Code.gs)
+    var DURACAO = { reuniao: DADOS.duracaoReuniao || 180, local: DADOS.duracaoLocal || 90, regional: DADOS.duracaoRegional || 130 };
+    var ORDEM_DIA = function (v) { var i = diaIndice(v); return i < 0 ? 99 : (i + 6) % 7; }; // segunda primeiro
+    var POR_HORA = function (v) { return parseHora(v) ? v : 'zz'; };
+
+    var SECOES = {
+      todos: {
+        funcao: 'obterTodos', campo: null, modos: true,
+        sub: 'Ensaios Locais · Ensaios Regionais · Reuniões',
+        abas: ['Passados', 'Próximos'], abaInicial: 1,
+        busca: 'Buscar evento ou igreja',
+        vazio: ['Nenhum evento passado.', 'Nenhum próximo evento cadastrado.'],
+        preparar: prepararTodos, card: cardTodos,
+        ordenar: function (lista, aba) {
+          return lista.sort(function (a, b) {
+            return (aba === 0 ? b._ordem - a._ordem : a._ordem - b._ordem) ||
+              (TIPOS[a._tipo].ordem - TIPOS[b._tipo].ordem) ||
+              semAcento(a.comum || a.tipo).localeCompare(semAcento(b.comum || b.tipo));
+          });
+        },
+        mapaAba: [1, 0], // Passados = 1, Futuros = 0
+        filtros: [
+          { id: 'tipo', rotulo: 'Tipo de evento', valores: function (it) { return [TIPOS[it._tipo].rotulo]; },
+            ordem: function (v) { return ['Reunião', 'Ensaio Local', 'Ensaio Regional'].indexOf(v); } },
+          { id: 'conv', rotulo: 'Convocados', valores: convocadosTodos,
+            ordem: function (v) { return v === MUSICOS ? ' ' : semAcento(v); } },
+          { id: 'mes', rotulo: 'Mês', valores: function (it) { return [it._inicio ? nomeMes(it._inicio) : 'Data a definir']; },
+            ordem: function (v, it) { return it._inicio ? iso(it._inicio).slice(0, 7) : '9999'; } },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (it) { return [it._diaSemana]; }, ordem: ORDEM_DIA },
+          { id: 'hora', rotulo: 'Horário', valores: function (it) { return [it.hora || 'Sem horário']; }, ordem: POR_HORA },
+          { id: 'setor', rotulo: 'Setor (ensaios)', valores: function (it) { return it._tipo === 'reuniao' ? [] : [it.setor]; } },
+          { id: 'cidade', rotulo: 'Cidade (ensaios)', valores: function (it) { return it._tipo === 'reuniao' ? [] : [it.cidade]; } },
+          { id: 'local', rotulo: 'Local da reunião', valores: function (it) { return it._tipo === 'reuniao' ? [it.localidade] : []; } },
+          { id: 'abr', rotulo: 'Abrangência (reuniões)', valores: function (it) { return it._tipo === 'reuniao' ? [it.abrangencia] : []; } },
+          { id: 'freq', rotulo: 'Frequência (ensaios locais)', valores: function (it) { return it._tipo === 'local' ? [it.frequencia] : []; } },
+          { id: 'regional', rotulo: 'Encarregado Regional (ensaios locais)', valores: function (it) { return it._tipo === 'local' ? [it.regional] : []; } },
+          { id: 'exam', rotulo: 'Examinadora (ensaios locais)', valores: function (it) { return it._tipo === 'local' ? [it.examinadora] : []; } }
+        ]
+      },
+      reunioes: {
+        funcao: 'obterReunioes', campo: 'reunioes', modos: true, tipo: 'reuniao',
+        sub: 'Toque em "Ver detalhes" para saber mais',
+        abas: ['Passadas', 'Próximas'], abaInicial: 1,
+        busca: 'Buscar reunião ou local',
+        vazio: ['Nenhuma reunião passada.', 'Nenhuma próxima reunião cadastrada.'],
+        preparar: prepararReunioes, card: cardReuniao,
+        // ordem dentro de cada aba: passadas da mais recente; futuras da mais próxima
+        ordenar: function (lista, aba) {
+          return lista.sort(function (a, b) { return aba === 0 ? b._ordem - a._ordem : a._ordem - b._ordem; });
+        },
+        mapaAba: [1, 0], // aba visual -> _aba (Passadas = 1, Futuras = 0)
+        filtros: [
+          { id: 'tipo', rotulo: 'Tipo de reunião', valores: function (r) { return [r.tipo]; } },
+          { id: 'mes', rotulo: 'Mês', valores: function (r) { return [r._inicio ? nomeMes(r._inicio) : 'Data a definir']; },
+            ordem: function (v, r) { return r._inicio ? iso(r._inicio).slice(0, 7) : '9999'; } },
+          { id: 'hora', rotulo: 'Horário', valores: function (r) { return [r.hora || 'Sem horário']; }, ordem: POR_HORA },
+          { id: 'local', rotulo: 'Local da reunião', valores: function (r) { return [r.localidade]; } },
+          { id: 'abr', rotulo: 'Abrangência', valores: function (r) { return [r.abrangencia]; } },
+          { id: 'conv', rotulo: 'Convocados', valores: function (r) { return r.convocados.length ? r.convocados : [VAZIO]; } }
+        ]
+      },
+      regionais: {
+        funcao: 'obterEnsaiosRegionais', campo: 'ensaios', modos: true, tipo: 'regional',
+        sub: 'Toque em "Ver detalhes" para saber mais',
+        abas: ['Passados', 'Próximos'], abaInicial: 1,
+        busca: 'Buscar igreja ou cidade',
+        vazio: ['Nenhum ensaio regional passado.', 'Nenhum próximo ensaio regional neste ano.'],
+        preparar: prepararRegionais, card: cardRegional,
+        ordenar: function (lista, aba) {
+          return lista.sort(function (a, b) {
+            return (aba === 0 ? b._ordem - a._ordem : a._ordem - b._ordem) ||
+              semAcento(a.comum + a.cidade).localeCompare(semAcento(b.comum + b.cidade));
+          });
+        },
+        mapaAba: [1, 0], // Passados = 1, Futuros = 0
+        porAno: true,
+        seletor: { id: 'setor', rotulo: 'Setores', valores: function (e) { return [e.setor]; } },
+        filtros: [
+          { id: 'mes', rotulo: 'Mês', valores: function (e) { return [e._inicio ? nomeMes(e._inicio) : 'Data a definir']; },
+            ordem: function (v, e) { return e._inicio ? iso(e._inicio).slice(0, 7) : '9999'; } },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e._diaSemana]; }, ordem: ORDEM_DIA },
+          { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
+          { id: 'cidade', rotulo: 'Cidade', valores: function (e) { return [e.cidade]; } },
+          { id: 'comum', rotulo: 'Comum congregação', valores: function (e) { return [e.comum]; } },
+          { id: 'regional', rotulo: 'Regional', valores: function (e) { return [e.regional]; } }
+        ]
+      },
+      locais: {
+        funcao: 'obterEnsaiosLocais', campo: 'ensaios', modos: true, tipo: 'local',
+        sub: 'Sempre com a data do próximo ensaio',
+        semAbas: true, abas: ['', ''], abaInicial: 0,
+        busca: 'Buscar igreja ou cidade',
+        vazio: ['Nenhum ensaio encontrado.', ''],
+        preparar: prepararEnsaios, card: cardEnsaio,
+        ordenar: function (lista) {
+          return lista.sort(function (a, b) {
+            return (a._ordem - b._ordem) || semAcento(a.comum + a.cidade).localeCompare(semAcento(b.comum + b.cidade));
+          });
+        },
+        mapaAba: [0, 1],
+        seletor: { id: 'setor', rotulo: 'Setores', valores: function (e) { return [e.setor]; } },
+        filtros: [
+          { id: 'situacao', rotulo: 'Quando', valores: function (e) {
+              var t = e._situacao.texto;
+              return [/^Só em|No próximo/.test(t) ? 'Nos próximos meses' : t];
+            },
+            ordem: function (v) { return ['Ainda neste mês', 'Nos próximos meses', 'Esporádico', 'Data a definir'].indexOf(v); } },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e.dia]; }, ordem: ORDEM_DIA },
+          { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
+          { id: 'semana', rotulo: 'Semana do mês', valores: function (e) { return [e.posicao]; },
+            ordem: function (v) { var p = posicaoNum(v); return p === -1 ? 5 : (p || 9); } },
+          { id: 'freq', rotulo: 'Frequência', valores: function (e) { return [e.frequencia]; } },
+          { id: 'cidade', rotulo: 'Cidade', valores: function (e) { return [e.cidade]; } },
+          { id: 'regional', rotulo: 'Encarregado Regional', valores: function (e) { return [e.regional]; } },
+          { id: 'exam', rotulo: 'Examinadora', valores: function (e) { return [e.examinadora]; } }
+        ]
+      }
+    };
+
+    /* ============================================================
+     * Tela interna: abrir, buscar, filtrar, abas, Infinite Scroll
+     * ============================================================ */
+    var POR_PAGINA = 8;
+    var estado = { secao: null, aba: 0, todos: [], listas: [[], []], mostrados: 0, busca: '', filtros: {}, modo: 'lista', mesCal: new Date() };
+
+    function mostrarTela(secao) {
+      var cfg = SECOES[secao];
+      estado.secao = secao;
+      estado.busca = '';
+      estado.filtros = estado.filtrosSalvos && estado.filtrosSalvos[secao] || {};
+      document.getElementById('telaHome').hidden = true;
+      document.getElementById('telaSecao').hidden = false;
+      document.getElementById('telaAjuda').hidden = true;
+      document.getElementById('btnVoltar').hidden = false;
+      document.getElementById('marca').hidden = true;
+      document.getElementById('secaoTitulo').textContent = NOMES_SECOES[secao];
+      document.getElementById('secaoSub').textContent = cfg.sub || '';
+      var campo = document.getElementById('campoBusca');
+      campo.value = '';
+      campo.placeholder = cfg.busca || 'Buscar';
+      Array.prototype.forEach.call(document.querySelectorAll('.aba'), function (b, i) {
+        b.querySelector('.aba-rotulo').textContent = cfg.abas[i];
+      });
+      estado.aba = cfg.abaInicial;
+      document.querySelector('.abas').hidden = !!cfg.semAbas;
+      document.getElementById('modos').hidden = !cfg.modos;
+      estado.modo = 'lista';
+      var hojeRef = new Date();
+      estado.mesCal = new Date(hojeRef.getFullYear(), hojeRef.getMonth(), 1);
+      estado.anosSalvos = estado.anosSalvos || {};
+      estado.ano = estado.anosSalvos[secao]; // undefined = ainda não escolhido
+      document.getElementById('btnAno').hidden = !cfg.porAno;
+      aplicarModo();
+      atualizarBadge();
+      window.scrollTo(0, 0);
+    }
+
+
+    /* ============================================================
+     * SUPORTE: tela "Como usar o site"
+     * ============================================================ */
+    var AJUDA = [
+      { cor: '#0A91CC', ic: ICONES.calendario, p: 'O que tem na página inicial?', r:
+        '<ul><li><b>Todos:</b> todos os eventos juntos (ensaios locais, ensaios regionais e reuniões).</li>' +
+        '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
+        '<li><b>Anciães Responsáveis</b> e <b>Secretários da Música:</b> a lista de quem cuida da parte musical. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
+      { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', r:
+        '<p>Toque em <b>Ver detalhes</b> no card do evento. Aparecem o setor, os responsáveis, os convocados e os botões.</p>' +
+        '<p>Para fechar, toque em <b>Ocultar detalhes</b>, no fim do card.</p>' },
+      { cor: '#E07B00', ic: ICONES.relogio, p: 'O que significam as etiquetas coloridas?', r:
+        '<ul><li><span class="ex cinza">Faltam 30 dias</span> faltam 7 dias ou mais.</li>' +
+        '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
+        '<li><span class="ex verde">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
+        '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa.</li></ul>' },
+      { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', r:
+        '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. O Google Maps abre com o endereço da igreja.</p>' +
+        '<p>Se aparecer <b>“Aguardando endereço”</b>, a localização ainda não foi cadastrada.</p>' },
+      { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>', p: 'Como vejo a distância até a igreja?', r:
+        '<p>Dentro de qualquer tela de eventos, toque no botão com o <b>alvo</b> (ao lado de Setores) e permita a localização. Cada card passa a mostrar algo como <b>“a 4,2 km de você”</b>.</p>' +
+        '<p>Para esconder, toque no botão de novo. A sua localização não é enviada para ninguém: a conta é feita no seu celular.</p>' },
+      { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', r:
+        '<p>Abra os detalhes do evento e toque em <span class="ex agenda">Lembrar-me</span>. O evento já vai com nome, data, horário e local.</p>' +
+        '<ul><li><b>iPhone:</b> abre o Calendário. Toque em <b>Adicionar</b>.</li>' +
+        '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' },
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', r:
+        '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
+        '<li><b>Filtros:</b> escolha dia da semana, horário, mês, cidade e outros. Dá para marcar várias opções.</li>' +
+        '<li><b>Setores:</b> nos ensaios, escolha um ou mais setores.</li></ul>' +
+        '<p>Para ver tudo de novo, abra <b>Filtros</b> e toque em <b>Limpar tudo</b>.</p>' },
+      { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', r:
+        '<p>No topo de cada tela, toque em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
+        '<ul><li><span class="bola" style="background:var(--cor-reuniao)"></span> Reunião</li>' +
+        '<li><span class="bola" style="background:var(--cor-local)"></span> Ensaio Local</li>' +
+        '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li></ul>' +
+        '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
+      { cor: '#CA3438', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', r:
+        '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex vermelho">Relatório</span>.</p>' +
+        '<p>Se o botão estiver mais claro, o relatório ainda não foi publicado.</p>' +
+        '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> (ao lado de Setores) e escolha.</p>' },
+      { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'O que são “Passados” e “Próximos”?', r:
+        '<p><b>Próximos</b> mostra o que ainda vai acontecer, do mais perto para o mais longe. <b>Passados</b> mostra o que já aconteceu.</p>' +
+        '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', p: 'Como vejo as informações mais recentes?', r:
+        '<p>Toque no botão redondo com a <b>seta circular</b>, no canto superior direito. O site busca tudo de novo e mostra “Informações atualizadas”.</p>' +
+        '<p>A sua busca e os filtros escolhidos continuam como estavam.</p>' },
+      { cor: '#033D60', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>', p: 'Como deixo a tela escura?', r:
+        '<p>Toque no botão redondo do canto superior direito (lua / sol). O site lembra a sua escolha.</p>' },
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>', p: 'Como coloco o site na tela do celular?', r:
+        '<ul><li><b>iPhone (Safari):</b> toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</li>' +
+        '<li><b>Android (Chrome):</b> toque nos <b>três pontinhos</b> e depois em <b>Adicionar à tela inicial</b>.</li></ul>' +
+        '<p>Assim a agenda fica com um ícone, como um aplicativo.</p>' },
+      { cor: '#038B59', ic: ICONE_WHATS, p: 'Achei uma informação errada. O que faço?', r:
+        '<p>Fale com um dos <b>Secretários da Música</b> pelo WhatsApp. As informações do site são atualizadas por eles.</p>' +
+        '<button class="btn-tentar" type="button" data-abrir="secretarios">Ver Secretários da Música</button>' }
+    ];
+
+    function montarAjuda() {
+      var lista = document.getElementById('ajudaLista');
+      if (lista.childNodes.length) return;
+      AJUDA.forEach(function (a, i) {
+        var item = el('div', 'ajuda-item surgir');
+        item.style.setProperty('--d', i);
+        var b = el('button', 'ajuda-perg');
+        b.type = 'button';
+        var ic = el('span', 'ic'); ic.style.background = a.cor; ic.innerHTML = a.ic;
+        b.appendChild(ic);
+        b.appendChild(el('span', 'tx', a.p));
+        b.insertAdjacentHTML('beforeend', ICONES.seta.replace('<svg ', '<svg class="sa" '));
+        var resp = el('div', 'ajuda-resp');
+        var envolve = el('div');
+        var tx = el('div', 'ajuda-texto');
+        tx.innerHTML = a.r; // texto fixo escrito aqui no código
+        envolve.appendChild(tx);
+        resp.appendChild(envolve);
+        item.appendChild(b);
+        item.appendChild(resp);
+        b.addEventListener('click', function () { item.classList.toggle('aberto'); });
+        lista.appendChild(item);
+      });
+      var botaoSec = lista.querySelector('[data-abrir="secretarios"]');
+      // Abre o card dos secretários por cima da tela de suporte (ao fechar, continua no suporte)
+      if (botaoSec) botaoSec.addEventListener('click', function () {
+        document.querySelector('.sanfona[data-lista="listaSecretarios"]').click();
+      });
+    }
+
+    function abrirAjuda() {
+      montarAjuda();
+      estado.secao = null;
+      document.getElementById('telaHome').hidden = true;
+      document.getElementById('telaSecao').hidden = true;
+      document.getElementById('telaAjuda').hidden = false;
+      document.getElementById('btnVoltar').hidden = false;
+      document.getElementById('marca').hidden = true;
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('btnAjuda').addEventListener('click', abrirAjuda);
+
+    function voltarHome() {
+      estado.secao = null;
+      document.getElementById('telaAjuda').hidden = true;
+      document.getElementById('telaSecao').hidden = true;
+      document.getElementById('telaHome').hidden = false;
+      document.getElementById('btnVoltar').hidden = true;
+      document.getElementById('marca').hidden = false;
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('btnVoltar').addEventListener('click', voltarHome);
+
+    function abrirSecao(secao) {
+      var cfg = SECOES[secao];
+      if (!cfg) { abrirAviso(NOMES_SECOES[secao]); return; }
+      mostrarTela(secao);
+      if (secao === 'todos' && !cacheSecoes.todos && cacheSecoes.reunioes && cacheSecoes.locais && cacheSecoes.regionais) {
+        cacheSecoes.todos = { reunioes: cacheSecoes.reunioes.reunioes, ensaiosLocais: cacheSecoes.locais.ensaios, ensaiosRegionais: cacheSecoes.regionais.ensaios };
+      }
+      if (cacheSecoes[secao]) { prepararSecao(); return; } // já baixado: instantâneo
+
+      mostrarCarregando();
+      google.script.run
+        .withSuccessHandler(function (dados) {
+          cacheSecoes[secao] = dados;
+          if (dados && dados.fuso) DADOS.fuso = dados.fuso;
+          if (secao === 'todos' && dados) { // aproveita para as outras telas
+            cacheSecoes.reunioes = cacheSecoes.reunioes || { reunioes: dados.reunioes || [] };
+            cacheSecoes.locais = cacheSecoes.locais || { ensaios: dados.ensaiosLocais || [] };
+            cacheSecoes.regionais = cacheSecoes.regionais || { ensaios: dados.ensaiosRegionais || [] };
+          }
+          if (estado.secao === secao) prepararSecao();
+        })
+        .withFailureHandler(function () {
+          if (estado.secao === secao) mostrarErro(secao);
+        })[cfg.funcao]();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-acao'), function (btn) {
+      btn.addEventListener('click', function () { abrirSecao(btn.getAttribute('data-secao')); });
+    });
+
+    function mostrarCarregando() {
+      var lista = document.getElementById('listaEventos');
+      lista.innerHTML = '';
+      for (var i = 0; i < 3; i++) lista.appendChild(el('div', 'esqueleto'));
+      Array.prototype.forEach.call(document.querySelectorAll('.aba .cont'), function (c) { c.textContent = '·'; });
+      marcarAba();
+    }
+
+    function mostrarErro(secao) {
+      var lista = document.getElementById('listaEventos');
+      lista.innerHTML = '';
+      var box = el('div', 'vazio-eventos', 'Não foi possível carregar as informações. Verifique sua internet.');
+      var btn = el('button', 'btn-tentar', 'Tentar novamente');
+      btn.type = 'button';
+      btn.addEventListener('click', function () { abrirSecao(secao); });
+      box.appendChild(document.createElement('br'));
+      box.appendChild(btn);
+      lista.appendChild(box);
+    }
+
+    // Calcula datas uma vez e aplica busca/filtros
+    function prepararSecao() {
+      var cfg = SECOES[estado.secao];
+      var dados = cacheSecoes[estado.secao] || {};
+      var itens = cfg.campo ? dados[cfg.campo] || [] : dados;
+      estado.todos = cfg.preparar(itens);
+      if (cfg.porAno) iniciarAno();
+      if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário
+      aplicar();
+    }
+
+    function passaFiltros(item, filtros, cfg) {
+      var grupos = cfg.seletor ? cfg.filtros.concat([cfg.seletor]) : cfg.filtros;
+      for (var g = 0; g < grupos.length; g++) {
+        var grupo = grupos[g], sel = filtros[grupo.id];
+        if (!sel || !Object.keys(sel).length) continue;
+        var vals = grupo.valores(item).map(function (v) { return vazio(v) ? VAZIO : v; });
+        if (!vals.some(function (v) { return sel[v]; })) return false;
+      }
+      return true;
+    }
+    function passaBusca(item) {
+      if (!estado.busca) return true;
+      return estado.busca.split(/\s+/).every(function (p) { return item._busca.indexOf(p) >= 0; });
+    }
+    function passaAno(it, cfg) {
+      if (!cfg.porAno || estado.ano == null) return true;
+      return !!it._inicio && it._inicio.getFullYear() === estado.ano;
+    }
+    // Itens do ano escolhido (nas telas com seletor de ano); nas outras, todos
+    function doAnoEscolhido() {
+      var cfg = SECOES[estado.secao];
+      return estado.todos.filter(function (it) { return passaAno(it, cfg); });
+    }
+    function filtrados(filtros) {
+      var cfg = SECOES[estado.secao];
+      return estado.todos.filter(function (it) { return passaAno(it, cfg) && passaBusca(it) && passaFiltros(it, filtros, cfg); });
+    }
+
+    function aplicar() {
+      var cfg = SECOES[estado.secao];
+      var lista = filtrados(estado.filtros);
+      estado.listas = [0, 1].map(function (abaVisual) {
+        var alvo = cfg.mapaAba[abaVisual];
+        return cfg.ordenar(lista.filter(function (it) { return it._aba === alvo; }), abaVisual);
+      });
+      var conts = document.querySelectorAll('.aba .cont');
+      conts[0].textContent = estado.listas[0].length;
+      conts[1].textContent = estado.listas[1].length;
+      if (estado.modo === 'calendario') renderCalendario(); else renderizarAba();
+    }
+
+    function marcarAba() {
+      Array.prototype.forEach.call(document.querySelectorAll('.aba'), function (b, i) {
+        b.classList.toggle('ativa', i === estado.aba);
+        b.setAttribute('aria-selected', String(i === estado.aba));
+      });
+    }
+
+    function temFiltroAtivo() { return contarFiltros(estado.filtros) > 0 || !!estado.busca; }
+
+    function renderizarAba() {
+      var cfg = SECOES[estado.secao];
+      marcarAba();
+      var lista = document.getElementById('listaEventos');
+      lista.innerHTML = '';
+      estado.mostrados = 0;
+      if (!estado.listas[estado.aba].length) {
+        var box = el('div', 'vazio-eventos');
+        box.innerHTML = ICONES.calendario;
+        box.appendChild(document.createTextNode(temFiltroAtivo() ? 'Nenhum resultado com essa busca ou filtros.' : cfg.vazio[estado.aba]));
+        if (temFiltroAtivo()) {
+          var b = el('button', 'btn-tentar', 'Limpar busca e filtros');
+          b.type = 'button';
+          b.addEventListener('click', limparTudo);
+          box.appendChild(document.createElement('br'));
+          box.appendChild(b);
+        }
+        lista.appendChild(box);
+        return;
+      }
+      carregarMais();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.aba'), function (b, i) {
+      b.addEventListener('click', function () {
+        if (!estado.secao || !cacheSecoes[estado.secao]) return;
+        estado.aba = i;
+        renderizarAba();
+      });
+    });
+
+    // Infinite Scroll: mostra de 8 em 8 conforme a pessoa rola a tela
+    function carregarMais() {
+      var cfg = SECOES[estado.secao];
+      var lista = document.getElementById('listaEventos');
+      var itens = estado.listas[estado.aba];
+      var fim = Math.min(estado.mostrados + POR_PAGINA, itens.length);
+      for (var i = estado.mostrados; i < fim; i++) lista.appendChild(marcarDistancia(cfg.card(itens[i]), itens[i]));
+      estado.mostrados = fim;
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entradas) {
+        if (entradas[0].isIntersecting && estado.secao && cacheSecoes[estado.secao] &&
+            estado.mostrados < estado.listas[estado.aba].length) carregarMais();
+      }, { rootMargin: '400px' }).observe(document.getElementById('sentinela'));
+    } else {
+      POR_PAGINA = 100000;
+    }
+
+    // Busca
+    var esperaBusca;
+    document.getElementById('campoBusca').addEventListener('input', function (e) {
+      clearTimeout(esperaBusca);
+      var v = e.target.value;
+      esperaBusca = setTimeout(function () {
+        estado.busca = semAcento(v);
+        if (estado.secao && cacheSecoes[estado.secao]) aplicar();
+      }, 150);
+    });
+
+    function limparTudo() {
+      estado.busca = '';
+      document.getElementById('campoBusca').value = '';
+      estado.filtros = {};
+      salvarFiltros();
+      atualizarBadge();
+      aplicar();
+    }
+
+    /* ---------- Painel de filtros ---------- */
+    var fundoFiltros = document.getElementById('fundoFiltros');
+    var rascunho = {};
+
+    function contarFiltros(f) {
+      return Object.keys(f).reduce(function (s, k) { return s + Object.keys(f[k] || {}).length; }, 0);
+    }
+    function copiarFiltros(f) {
+      var c = {};
+      Object.keys(f).forEach(function (k) { c[k] = Object.assign({}, f[k]); });
+      return c;
+    }
+    function salvarFiltros() {
+      estado.filtrosSalvos = estado.filtrosSalvos || {};
+      estado.filtrosSalvos[estado.secao] = estado.filtros;
+    }
+    function idSeletor() { var c = SECOES[estado.secao]; return c && c.seletor ? c.seletor.id : null; }
+    function atualizarBadge() {
+      var semSeletor = copiarFiltros(estado.filtros);
+      if (idSeletor()) delete semSeletor[idSeletor()];
+      var n = contarFiltros(semSeletor);
+      atualizarBotaoSetores();
+      var badge = document.getElementById('badgeFiltro');
+      badge.textContent = n;
+      badge.hidden = !n;
+      document.getElementById('btnFiltro').classList.toggle('ativo', n > 0);
+    }
+    function atualizarBotaoAplicar() {
+      var n = estado.todos.length ? filtrados(rascunho).length : 0;
+      document.getElementById('btnAplicar').textContent = n === 1 ? 'Mostrar 1 resultado' : 'Mostrar ' + n + ' resultados';
+    }
+
+    function abrirFiltros() {
+      if (!estado.secao || !cacheSecoes[estado.secao]) return;
+      var cfg = SECOES[estado.secao];
+      rascunho = copiarFiltros(estado.filtros);
+      var corpo = document.getElementById('filtrosCorpo');
+      corpo.innerHTML = '';
+
+      cfg.filtros.forEach(function (grupo) {
+        // Opções que existem nos dados
+        var opcoes = {};
+        doAnoEscolhido().forEach(function (it) {
+          grupo.valores(it).forEach(function (v) {
+            v = vazio(v) ? VAZIO : v;
+            if (!(v in opcoes)) opcoes[v] = grupo.ordem ? grupo.ordem(v, it) : semAcento(v);
+          });
+        });
+        var nomes = Object.keys(opcoes);
+        if (nomes.length < 2 && !(rascunho[grupo.id] && Object.keys(rascunho[grupo.id]).length)) return; // nada a filtrar
+        nomes.sort(function (a, b) {
+          var x = opcoes[a], y = opcoes[b];
+          if (a === VAZIO) return 1; if (b === VAZIO) return -1;
+          return typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR');
+        });
+
+        var bloco = el('div', 'grupo-filtro');
+        bloco.appendChild(el('h4', null, grupo.rotulo));
+        var lista = el('div', 'opcoes');
+        nomes.forEach(function (nome) {
+          var b = el('button', 'opcao', nome);
+          b.type = 'button';
+          var marcado = !!(rascunho[grupo.id] && rascunho[grupo.id][nome]);
+          b.setAttribute('aria-pressed', String(marcado));
+          b.addEventListener('click', function () {
+            rascunho[grupo.id] = rascunho[grupo.id] || {};
+            if (rascunho[grupo.id][nome]) delete rascunho[grupo.id][nome];
+            else rascunho[grupo.id][nome] = true;
+            b.setAttribute('aria-pressed', String(!!rascunho[grupo.id][nome]));
+            atualizarBotaoAplicar();
+          });
+          lista.appendChild(b);
+        });
+        bloco.appendChild(lista);
+        corpo.appendChild(bloco);
+      });
+
+      atualizarBotaoAplicar();
+      corpo.scrollTop = 0;
+      abrirPainel(fundoFiltros);
+    }
+    document.getElementById('btnFiltro').addEventListener('click', abrirFiltros);
+    document.getElementById('btnLimpar').addEventListener('click', function () {
+      var manter = idSeletor() && rascunho[idSeletor()];
+      rascunho = {};
+      if (manter) rascunho[idSeletor()] = manter; // os setores têm botão próprio
+      Array.prototype.forEach.call(document.querySelectorAll('#filtrosCorpo .opcao'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      atualizarBotaoAplicar();
+    });
+    document.getElementById('btnAplicar').addEventListener('click', function () {
+      estado.filtros = rascunho;
+      salvarFiltros();
+      atualizarBadge();
+      fecharPainel(fundoFiltros);
+      aplicar();
+      window.scrollTo(0, 0);
+    });
+    fundoFiltros.addEventListener('click', function (e) { if (e.target === fundoFiltros) fecharPainel(fundoFiltros); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { fecharPainel(fundoAnos); fecharPainel(fundoDia); fecharPainel(fundoPessoas); fecharPainel(aviso); fecharPainel(fundoFiltros); fecharPainel(fundoSetores); }
+    });
+
+    /* ---------- Botão e lista de setores ---------- */
+    var fundoSetores = document.getElementById('fundoSetores');
+    var setoresRascunho = {};
+    var MARCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+    function atualizarBotaoSetores() {
+      var btn = document.getElementById('btnSetores');
+      var id = idSeletor();
+      btn.hidden = !id;
+      if (!id) return;
+      var nomes = Object.keys(estado.filtros[id] || {});
+      document.getElementById('setoresValor').textContent = !nomes.length ? 'Todos'
+        : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
+      btn.classList.toggle('ativo', nomes.length > 0);
+    }
+
+    function contagemSetores() {
+      var cfg = SECOES[estado.secao], id = cfg.seletor.id, cont = {};
+      var outros = copiarFiltros(estado.filtros);
+      delete outros[id];
+      filtrados(outros).forEach(function (it) {
+        cfg.seletor.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; cont[v] = (cont[v] || 0) + 1; });
+      });
+      doAnoEscolhido().forEach(function (it) {
+        cfg.seletor.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; if (!(v in cont)) cont[v] = 0; });
+      });
+      return cont;
+    }
+
+    function desenharSetores() {
+      var cont = contagemSetores();
+      var nomes = Object.keys(cont).sort(function (a, b) {
+        if (a === VAZIO) return 1; if (b === VAZIO) return -1;
+        return a.localeCompare(b, 'pt-BR');
+      });
+      var lista = document.getElementById('listaSetores');
+      lista.innerHTML = '';
+      var nenhum = !Object.keys(setoresRascunho).length;
+
+      function linha(texto, qtd, marcado, classe, aoTocar) {
+        var b = el('button', 'linha-setor' + (classe ? ' ' + classe : ''));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(marcado));
+        var m = el('span', 'marca'); m.innerHTML = MARCA;
+        b.appendChild(m);
+        b.appendChild(el('span', 'nome-setor', texto));
+        if (qtd != null) b.appendChild(el('span', 'qtd', qtd === 1 ? '1 ensaio' : qtd + ' ensaios'));
+        b.addEventListener('click', aoTocar);
+        lista.appendChild(b);
+      }
+      var total = nomes.reduce(function (s, n) { return s + cont[n]; }, 0);
+      linha('Todos os setores', total, nenhum, 'todos', function () { setoresRascunho = {}; desenharSetores(); });
+      nomes.forEach(function (n) {
+        linha(n, cont[n], !!setoresRascunho[n], '', function () {
+          if (setoresRascunho[n]) delete setoresRascunho[n]; else setoresRascunho[n] = true;
+          desenharSetores();
+        });
+      });
+      var qtd = Object.keys(setoresRascunho).length
+        ? nomes.filter(function (n) { return setoresRascunho[n]; }).reduce(function (s, n) { return s + cont[n]; }, 0)
+        : total;
+      document.getElementById('btnSetoresOk').textContent = qtd === 1 ? 'Mostrar 1 ensaio' : 'Mostrar ' + qtd + ' ensaios';
+    }
+
+    document.getElementById('btnSetores').addEventListener('click', function () {
+      if (!estado.secao || !cacheSecoes[estado.secao] || !idSeletor()) return;
+      setoresRascunho = Object.assign({}, estado.filtros[idSeletor()] || {});
+      desenharSetores();
+      abrirPainel(fundoSetores);
+    });
+    document.getElementById('btnSetoresOk').addEventListener('click', function () {
+      estado.filtros = copiarFiltros(estado.filtros);
+      if (Object.keys(setoresRascunho).length) estado.filtros[idSeletor()] = setoresRascunho;
+      else delete estado.filtros[idSeletor()];
+      salvarFiltros();
+      atualizarBadge();
+      fecharPainel(fundoSetores);
+      aplicar();
+      window.scrollTo(0, 0);
+    });
+    fundoSetores.addEventListener('click', function (e) { if (e.target === fundoSetores) fecharPainel(fundoSetores); });
+
+    /* ---------- Seletor de ano (Ensaios Regionais) ---------- */
+    var fundoAnos = document.getElementById('fundoAnos');
+    function anosDisponiveis() {
+      var anos = {};
+      anos[new Date().getFullYear()] = 0; // o ano atual sempre aparece na lista
+      estado.todos.forEach(function (it) { if (it._inicio) anos[it._inicio.getFullYear()] = (anos[it._inicio.getFullYear()] || 0) + 1; });
+      return anos;
+    }
+    function iniciarAno() {
+      if (estado.ano === undefined) estado.ano = new Date().getFullYear(); // sempre abre no ano atual
+      atualizarBotaoAno();
+    }
+    function atualizarBotaoAno() {
+      document.getElementById('anoValor').textContent = estado.ano == null ? 'Todos' : String(estado.ano);
+    }
+    function escolherAno(ano) {
+      estado.ano = ano;
+      estado.anosSalvos[estado.secao] = ano;
+      atualizarBotaoAno();
+      // Mantém só os filtros que existem no novo ano
+      var cfg = SECOES[estado.secao];
+      var grupos = cfg.seletor ? cfg.filtros.concat([cfg.seletor]) : cfg.filtros;
+      var itensAno = doAnoEscolhido();
+      grupos.forEach(function (g) {
+        var sel = estado.filtros[g.id];
+        if (!sel) return;
+        var existe = {};
+        itensAno.forEach(function (it) { g.valores(it).forEach(function (v) { existe[vazio(v) ? VAZIO : v] = true; }); });
+        Object.keys(sel).forEach(function (v) { if (!existe[v]) delete sel[v]; });
+        if (!Object.keys(sel).length) delete estado.filtros[g.id];
+      });
+      salvarFiltros();
+      atualizarBadge();
+      var agora = new Date();
+      if (ano != null) estado.mesCal = ano === agora.getFullYear() ? new Date(ano, agora.getMonth(), 1) : new Date(ano, 0, 1);
+      fecharPainel(fundoAnos);
+      aplicar();
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('btnAno').addEventListener('click', function () {
+      if (!estado.secao || !cacheSecoes[estado.secao]) return;
+      var anos = anosDisponiveis();
+      var lista = document.getElementById('listaAnos');
+      lista.innerHTML = '';
+      var linha = function (texto, qtd, marcado, valor) {
+        var b = el('button', 'linha-setor' + (valor == null ? ' todos' : ''));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(marcado));
+        var m = el('span', 'marca'); m.innerHTML = MARCA;
+        b.appendChild(m);
+        b.appendChild(el('span', 'nome-setor', texto));
+        b.appendChild(el('span', 'qtd', qtd === 1 ? '1 ensaio' : qtd + ' ensaios'));
+        b.addEventListener('click', function () { escolherAno(valor); });
+        lista.appendChild(b);
+      };
+      var total = Object.keys(anos).reduce(function (s, a) { return s + anos[a]; }, 0);
+      linha('Todos os anos', total, estado.ano == null, null);
+      Object.keys(anos).map(Number).sort(function (a, b) { return b - a; }).forEach(function (a) {
+        linha(String(a), anos[a], estado.ano === a, a);
+      });
+      abrirPainel(fundoAnos);
+    });
+    document.getElementById('btnAnosFechar').addEventListener('click', function () { fecharPainel(fundoAnos); });
+    fundoAnos.addEventListener('click', function (e) { if (e.target === fundoAnos) fecharPainel(fundoAnos); });
+
+    /* ---------- Botão Atualizar: busca tudo de novo na planilha ---------- */
+    var tempoToast;
+    function mostrarToast(texto) {
+      var t = document.getElementById('toast');
+      t.textContent = texto;
+      t.classList.add('visivel');
+      clearTimeout(tempoToast);
+      tempoToast = setTimeout(function () { t.classList.remove('visivel'); }, 2500);
+    }
+    var atualizando = false;
+    document.getElementById('btnAtualizar').addEventListener('click', function () {
+      if (atualizando) return;
+      atualizando = true;
+      var btn = this;
+      btn.classList.add('girando');
+      var pendentes = 1;
+      var falhou = false;
+      var terminar = function () {
+        if (--pendentes > 0) return;
+        atualizando = false;
+        btn.classList.remove('girando');
+        mostrarToast(falhou ? 'Não foi possível atualizar. Verifique a internet.' : 'Informações atualizadas');
+      };
+      // Esquece o que já tinha sido baixado: as telas buscam de novo
+      var secao = estado.secao;
+      cacheSecoes = {};
+
+      // Página inicial (ano, regional, anciães, secretários)
+      google.script.run
+        .withSuccessHandler(function (info) {
+          if (info && !info.erro) {
+            Object.keys(info).forEach(function (k) { DADOS[k] = info[k]; });
+            document.getElementById('erro').innerHTML = '';
+            montarHome();
+          }
+          terminar();
+        })
+        .withFailureHandler(function () { falhou = true; terminar(); })
+        .obterInfoSite();
+
+      // Tela aberta: busca de novo mantendo busca, filtros, ano e modo
+      if (secao && SECOES[secao]) {
+        pendentes++;
+        mostrarCarregando();
+        google.script.run
+          .withSuccessHandler(function (dados) {
+            cacheSecoes[secao] = dados;
+            if (secao === 'todos' && dados) {
+              cacheSecoes.reunioes = { reunioes: dados.reunioes || [] };
+              cacheSecoes.locais = { ensaios: dados.ensaiosLocais || [] };
+              cacheSecoes.regionais = { ensaios: dados.ensaiosRegionais || [] };
+            }
+            if (estado.secao === secao) prepararSecao();
+            terminar();
+          })
+          .withFailureHandler(function () {
+            falhou = true;
+            if (estado.secao === secao) mostrarErro(secao);
+            terminar();
+          })[SECOES[secao].funcao]();
+      }
+    });
+
+    /* ---------- Distância até a igreja ---------- */
+    function distanciaKm(a, b) {
+      var R = 6371, rad = Math.PI / 180;
+      var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+      var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+    function textoDistancia(km) {
+      if (km < 1) return 'a ' + Math.max(50, Math.round(km * 1000 / 50) * 50) + ' m de você';
+      if (km < 100) return 'a ' + km.toFixed(1).replace('.', ',') + ' km de você';
+      return 'a ' + Math.round(km) + ' km de você';
+    }
+    function marcarDistancia(card, item) {
+      if (!estado.posicao || item.lat == null || item.lng == null || !card) return card;
+      var d = el('div', 'distancia');
+      d.innerHTML = ICONES.pino;
+      d.appendChild(el('span', null, textoDistancia(distanciaKm(estado.posicao, { lat: item.lat, lng: item.lng }))));
+      var corpo = card.querySelector('.corpo');
+      var depoisDe = corpo.querySelector('.subtitulo') || corpo.querySelector('.topo-card') || corpo.querySelector('h3');
+      corpo.insertBefore(d, depoisDe ? depoisDe.nextSibling : corpo.firstChild);
+      return card;
+    }
+    function atualizarTelaDistancia() {
+      var bd = document.getElementById('btnDistancia');
+      bd.classList.toggle('ativo', !!estado.posicao);
+      bd.querySelector('.rot-dist').textContent = estado.posicao ? 'Mostrando a distância até as igrejas' : 'Mostrar distância até as igrejas';
+      if (estado.secao && cacheSecoes[estado.secao]) aplicar();
+    }
+    function pegarLocalizacao(silencioso) {
+      var btn = document.getElementById('btnDistancia');
+      if (!navigator.geolocation) { if (!silencioso) mostrarToast('Este navegador não informa a localização.'); return; }
+      btn.classList.add('girando');
+      navigator.geolocation.getCurrentPosition(function (p) {
+        btn.classList.remove('girando');
+        estado.posicao = { lat: p.coords.latitude, lng: p.coords.longitude };
+        try { localStorage.setItem('agenda_distancia', '1'); } catch (e) {}
+        atualizarTelaDistancia();
+        if (!silencioso) mostrarToast('Mostrando a distância até as igrejas');
+      }, function () {
+        btn.classList.remove('girando');
+        if (!silencioso) mostrarToast('Não foi possível pegar sua localização.');
+      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+    }
+    document.getElementById('btnDistancia').addEventListener('click', function () {
+      if (estado.posicao) { // desliga
+        estado.posicao = null;
+        try { localStorage.removeItem('agenda_distancia'); } catch (e) {}
+        atualizarTelaDistancia();
+        mostrarToast('Distância escondida');
+        return;
+      }
+      pegarLocalizacao(false);
+    });
+    // Se a pessoa já tinha ligado e o celular já permite, liga sozinho
+    (function () {
+      var ligado = false;
+      try { ligado = localStorage.getItem('agenda_distancia') === '1'; } catch (e) {}
+      if (!ligado || !navigator.permissions || !navigator.geolocation) return;
+      navigator.permissions.query({ name: 'geolocation' }).then(function (r) {
+        if (r.state === 'granted') pegarLocalizacao(true);
+      }).catch(function () {});
+    })();
+
+    /* ---------- Tema claro/escuro ---------- */
+    document.getElementById('btnTema').addEventListener('click', function () {
+      var raiz = document.documentElement;
+      var novo = raiz.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
+      raiz.setAttribute('data-tema', novo);
+      try { localStorage.setItem('agenda_tema', novo); } catch (e) {}
+    });
+
+    montarHome();
+
+    // Busca os dados da página inicial no Apps Script
+    function carregarInicio() {
+      google.script.run
+        .withSuccessHandler(function (info) {
+          Object.keys(info || {}).forEach(function (k) { DADOS[k] = info[k]; });
+          delete DADOS.erro;
+          document.getElementById('erro').innerHTML = '';
+          DURACAO = { reuniao: DADOS.duracaoReuniao || 180, local: DADOS.duracaoLocal || 90, regional: DADOS.duracaoRegional || 130 };
+          montarHome();
+        })
+        .withFailureHandler(function (e) {
+          DADOS.erro = e && e.message ? e.message : 'verifique a internet';
+          document.getElementById('erro').innerHTML = '';
+          montarHome();
+        })
+        .obterInfoSite();
+    }
+    carregarInicio();
+
+    // Permite instalar como aplicativo e abrir mais rápido
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>
