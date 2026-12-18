@@ -693,7 +693,7 @@
         <div class="linha-seletores">
         <button class="btn-setores" id="btnSetores" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          <span class="rot">Setores:</span>
+          <span class="rot" id="setoresRotulo">Setores:</span>
           <span class="val" id="setoresValor">Todos</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
@@ -1402,7 +1402,6 @@
 
     function cardRegional(e) {
       var detalhes = [
-        itemDetalhe(ICONES.setor, 'Setor', valorTexto(e.setor)),
         itemDetalhe(ICONES.area, 'Regional', valorTexto(e.regional))
       ];
       var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
@@ -1412,10 +1411,7 @@
         comHora: e._comHora,
         duracao: DURACAO.regional,
         local: 'CCB ' + nomeIgreja,
-        descricao: [
-          'Setor: ' + (e.setor || VAZIO),
-          'Regional: ' + (e.regional || VAZIO)
-        ].join('\n'),
+        descricao: 'Regional: ' + (e.regional || VAZIO),
         mapa: e.mapa
       } : null;
       // Ensaio já realizado: no lugar de "Ver detalhes", o botão "Relatório"
@@ -1686,7 +1682,8 @@
             ordem: function (v, it) { return it._inicio ? iso(it._inicio).slice(0, 7) : '9999'; } },
           { id: 'dia', rotulo: 'Dia da semana', valores: function (it) { return [it._diaSemana]; }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (it) { return [it.hora || 'Sem horário']; }, ordem: POR_HORA },
-          { id: 'setor', rotulo: 'Setor (ensaios)', valores: function (it) { return it._tipo === 'reuniao' ? [] : [it.setor]; } },
+          { id: 'setor', rotulo: 'Setor (ensaios locais)', valores: function (it) { return it._tipo === 'local' ? [it.setor] : []; } },
+          { id: 'regiao', rotulo: 'Região (ensaios regionais)', valores: function (it) { return it._tipo === 'regional' ? [it.regional] : []; } },
           { id: 'cidade', rotulo: 'Cidade (ensaios)', valores: function (it) { return it._tipo === 'reuniao' ? [] : [it.cidade]; } },
           { id: 'local', rotulo: 'Local da reunião', valores: function (it) { return it._tipo === 'reuniao' ? [it.localidade] : []; } },
           { id: 'abr', rotulo: 'Abrangência (reuniões)', valores: function (it) { return it._tipo === 'reuniao' ? [it.abrangencia] : []; } },
@@ -1732,15 +1729,16 @@
         },
         mapaAba: [1, 0], // Passados = 1, Futuros = 0
         porAno: true,
-        seletor: { id: 'setor', rotulo: 'Setores', valores: function (e) { return [e.setor]; } },
+        // Botão "Região" (coluna regional_ministerial), no lugar do de Setores
+        seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
+          valores: function (e) { return [e.regional]; } },
         filtros: [
           { id: 'mes', rotulo: 'Mês', valores: function (e) { return [e._inicio ? nomeMes(e._inicio) : 'Data a definir']; },
             ordem: function (v, e) { return e._inicio ? iso(e._inicio).slice(0, 7) : '9999'; } },
           { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e._diaSemana]; }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'cidade', rotulo: 'Cidade', valores: function (e) { return [e.cidade]; } },
-          { id: 'comum', rotulo: 'Comum congregação', valores: function (e) { return [e.comum]; } },
-          { id: 'regional', rotulo: 'Regional', valores: function (e) { return [e.regional]; } }
+          { id: 'comum', rotulo: 'Comum congregação', valores: function (e) { return [e.comum]; } }
         ]
       },
       locais: {
@@ -1756,7 +1754,8 @@
           });
         },
         mapaAba: [0, 1],
-        seletor: { id: 'setor', rotulo: 'Setores', valores: function (e) { return [e.setor]; } },
+        seletor: { id: 'setor', rotulo: 'Setores', titulo: 'Setores', todos: 'Todos os setores', todosCurto: 'Todos',
+          valores: function (e) { return [e.setor]; } },
         filtros: [
           { id: 'situacao', rotulo: 'Quando', valores: function (e) {
               var t = e._situacao.texto;
@@ -1840,7 +1839,7 @@
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
         '<li><b>Filtros:</b> escolha dia da semana, horário, mês, cidade e outros. Dá para marcar várias opções.</li>' +
-        '<li><b>Setores:</b> nos ensaios, escolha um ou mais setores.</li></ul>' +
+        '<li><b>Setores:</b> nos ensaios locais, escolha um ou mais setores.</li></ul>' +
         '<p>Para ver tudo de novo, abra <b>Filtros</b> e toque em <b>Limpar tudo</b>.</p>' },
       { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', r:
         '<p>No topo de cada tela, toque em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
@@ -1851,7 +1850,7 @@
       { cor: '#CA3438', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', r:
         '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex vermelho">Relatório</span>.</p>' +
         '<p>Se o botão estiver mais claro, o relatório ainda não foi publicado.</p>' +
-        '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> (ao lado de Setores) e escolha.</p>' },
+        '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
       { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'O que são “Passados” e “Próximos”?', r:
         '<p><b>Próximos</b> mostra o que ainda vai acontecer, do mais perto para o mais longe. <b>Passados</b> mostra o que já aconteceu.</p>' +
         '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
@@ -2213,8 +2212,11 @@
       var id = idSeletor();
       btn.hidden = !id;
       if (!id) return;
+      var sel = SECOES[estado.secao].seletor;
+      document.getElementById('setoresRotulo').textContent = sel.rotulo + ':';
+      document.getElementById('setoresTitulo').textContent = sel.titulo;
       var nomes = Object.keys(estado.filtros[id] || {});
-      document.getElementById('setoresValor').textContent = !nomes.length ? 'Todos'
+      document.getElementById('setoresValor').textContent = !nomes.length ? sel.todosCurto
         : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
       btn.classList.toggle('ativo', nomes.length > 0);
     }
@@ -2254,7 +2256,7 @@
         lista.appendChild(b);
       }
       var total = nomes.reduce(function (s, n) { return s + cont[n]; }, 0);
-      linha('Todos os setores', total, nenhum, 'todos', function () { setoresRascunho = {}; desenharSetores(); });
+      linha(SECOES[estado.secao].seletor.todos, total, nenhum, 'todos', function () { setoresRascunho = {}; desenharSetores(); });
       nomes.forEach(function (n) {
         linha(n, cont[n], !!setoresRascunho[n], '', function () {
           if (setoresRascunho[n]) delete setoresRascunho[n]; else setoresRascunho[n] = true;
