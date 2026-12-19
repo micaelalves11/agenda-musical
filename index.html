@@ -221,7 +221,7 @@
     .cab-secao .sub { margin-top: 4px; font-size: 14px; color: var(--suave); }
 
     .controles {
-      background: var(--fundo); padding: 0 0 12px; margin: 0 -2px 4px;
+      background: var(--fundo); padding: 0 0 10px; margin: 0 -2px 2px;
     }
     .linha-busca { display: flex; gap: 8px; margin: 8px -2px; }
     .busca {
@@ -266,7 +266,7 @@
     }
     .aba.ativa .cont { background: rgba(255, 255, 255, .22); }
 
-    .linha-seletores { display: flex; gap: 8px; margin: -8px 0 12px; }
+    .linha-seletores { display: flex; gap: 8px; margin: 0 0 12px; }
     /* Fixos ao rolar (abaixo da barra de cima):
        Todos, Regionais e Reuniões: Passados/Próximos
        Ensaios Locais: botão Setores
@@ -274,8 +274,9 @@
     #telaSecao:not([data-secao="locais"]) .controles { position: sticky; top: var(--altura-topo, 64px); z-index: 5; padding-top: 4px; }
     #telaSecao[data-secao="locais"] .linha-seletores {
       position: sticky; top: var(--altura-topo, 64px); z-index: 5;
-      background: var(--fundo); margin: -8px -2px 0; padding: 4px 2px 12px;
+      background: var(--fundo); margin: 0 -2px; padding: 4px 2px 12px;
     }
+    #telaSecao[data-secao="locais"] .controles:not(:has(.abas:not([hidden]))) { display: none; }
     .btn-funil { position: relative; }
     .btn-funil.surge { animation: surgeFunil .2s ease-out; }
     @keyframes surgeFunil { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
