@@ -258,7 +258,7 @@
     /* Sozinho na linha (Todos e Reuniões): botão largo com texto */
     /* Relatório: verde = disponível; vermelho com círculo cortado = ainda não disponível */
     .btn-discreto.relatorio { flex-basis: 100%; background: var(--verde); border: 1.5px solid #02663F; }
-    .btn-discreto.relatorio.pendente { opacity: 1; background: var(--vermelho); border-color: #9E252A; }
+    .btn-discreto.relatorio.pendente { opacity: .5; background: var(--vermelho); border-color: #9E252A; }
     .rodape-card { padding: 4px 16px 16px; }
     .rodape-card .btn-discreto { width: 100%; min-height: 46px; font-size: 16px; gap: 8px; }
     .rodape-card .btn-discreto svg { width: 19px; height: 19px; }
@@ -517,8 +517,8 @@
     /* Ensaios Regionais em vermelho */
     .btn-acao.regionais, [data-tema="escuro"] .btn-acao.regionais { background: var(--vermelho); }
     /* ===== Tela "Todos": cores por tipo de evento ===== */
-    :root { --cor-local: #033D60; --cor-regional: #CA3438; --cor-reuniao: #038B59; }
-    [data-tema="escuro"] { --cor-local: #678CE7; }
+    :root { --cor-local: #033D60; --cor-regional: #CA3438; --cor-reuniao: #038B59; --cor-feriado: #E0A100; }
+    [data-tema="escuro"] { --cor-local: #678CE7; --cor-feriado: #F5C542; }
     .evento.tipo-reuniao { border-left: 4px solid var(--cor-reuniao); }
     .evento.tipo-local { border-left: 4px solid var(--cor-local); }
     .evento.tipo-regional { border-left: 4px solid var(--cor-regional); }
@@ -573,6 +573,16 @@
     .cal-pontos i.p-reuniao { background: var(--cor-reuniao); }
     .cal-pontos i.p-local { background: var(--cor-local); }
     .cal-pontos i.p-regional { background: var(--cor-regional); }
+    /* Feriados (nacionais e de MG): bolinha amarela e número na mesma cor */
+    .cal-pontos i.p-feriado { background: var(--cor-feriado); }
+    .cal-dia.feriado { cursor: pointer; }
+    .cal-dia.feriado > span:first-child { color: #A87800; font-weight: 700; }
+    [data-tema="escuro"] .cal-dia.feriado > span:first-child { color: var(--cor-feriado); }
+    .aviso-feriado { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(224, 161, 0, .14); color: #7A5700; font-size: 14px; line-height: 1.35; }
+    .aviso-feriado b { display: block; font-size: 15px; }
+    .aviso-feriado i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor-feriado); flex: none; }
+    [data-tema="escuro"] .aviso-feriado { background: rgba(245, 197, 66, .14); color: #F5D78A; }
     /* Dias passados: sem caixinha, só as bolinhas (mais apagadas) */
     .cal-dia.com-evento.passado { background: transparent !important; font-weight: 400; }
     .cal-dia.passado .cal-pontos { opacity: .55; }
@@ -1671,6 +1681,34 @@
     var SETA_ESQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
     var SETA_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
+    /* ---------- Feriados nacionais e de Minas Gerais (calculados, sem planilha) ---------- */
+    function pascoa(ano) { // algoritmo de Meeus/Jones/Butcher
+      var a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+      var f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      var mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(ano, mes - 1, dia);
+    }
+    var cacheFeriados = {};
+    function feriadosDoAno(ano) {
+      if (cacheFeriados[ano]) return cacheFeriados[ano];
+      var lista = {};
+      function add(m, d, nome, tipo) { lista[ano + '-' + pad(m) + '-' + pad(d)] = { nome: nome, tipo: tipo || 'Feriado nacional' }; }
+      add(1, 1, 'Confraternização Universal');
+      add(4, 21, 'Tiradentes', 'Feriado nacional · Data Magna de Minas Gerais');
+      add(5, 1, 'Dia do Trabalho');
+      add(9, 7, 'Independência do Brasil');
+      add(10, 12, 'Nossa Senhora Aparecida');
+      add(11, 2, 'Finados');
+      add(11, 15, 'Proclamação da República');
+      add(11, 20, 'Dia Nacional de Zumbi e da Consciência Negra');
+      add(12, 25, 'Natal');
+      var sexta = pascoa(ano); sexta.setDate(sexta.getDate() - 2);
+      add(sexta.getMonth() + 1, sexta.getDate(), 'Sexta-feira Santa');
+      return (cacheFeriados[ano] = lista);
+    }
+    function feriadoDe(data) { return feriadosDoAno(data.getFullYear())[iso(data)] || null; }
+
     function renderCalendario() {
       var box = document.getElementById('calendario');
       box.innerHTML = '';
@@ -1696,7 +1734,7 @@
       var inicio = new Date(ano, mes, 1).getDay();
       var diasMes = new Date(ano, mes + 1, 0).getDate();
       for (var v = 0; v < inicio; v++) grade.appendChild(el('span', 'cal-dia vazio'));
-      var total = 0;
+      var total = 0, temFeriado = false;
       for (var d = 1; d <= diasMes; d++) {
         (function (dia) {
           var data = new Date(ano, mes, dia);
@@ -1707,16 +1745,20 @@
           if (data < hoje0) b.classList.add('passado');
           if (data.getTime() === hoje0.getTime()) b.classList.add('hoje');
           b.appendChild(el('span', null, String(dia)));
-          if (evs.length) {
-            b.classList.add('com-evento');
+          var fer = feriadoDe(data);
+          if (fer) { b.classList.add('feriado'); temFeriado = true; }
+          if (evs.length || fer) {
+            if (evs.length) b.classList.add('com-evento');
             var pontos = el('span', 'cal-pontos');
             ['reuniao', 'local', 'regional'].forEach(function (t) {
               if (evs.some(function (x) { return x.item._tipo === t; })) pontos.appendChild(el('i', 'p-' + t));
             });
+            if (fer) pontos.appendChild(el('i', 'p-feriado'));
             b.appendChild(pontos);
             if (evs.length > 1) b.appendChild(el('span', 'cal-qtd', String(evs.length)));
-            b.setAttribute('aria-label', dataPorExtenso(data) + ': ' + evs.length + (evs.length === 1 ? ' evento' : ' eventos'));
-            b.addEventListener('click', function () { abrirDia(data, evs); });
+            b.setAttribute('aria-label', dataPorExtenso(data) + ': ' + (fer ? fer.nome + (evs.length ? ', ' : '') : '') +
+              (evs.length ? evs.length + (evs.length === 1 ? ' evento' : ' eventos') : ''));
+            b.addEventListener('click', function () { abrirDia(data, evs, fer); });
           } else {
             b.disabled = true;
           }
@@ -1735,6 +1777,11 @@
         s.appendChild(i); s.appendChild(document.createTextNode(x[1]));
         legenda.appendChild(s);
       });
+      if (temFeriado) {
+        var sf = el('span'), iff = el('i'); iff.style.background = 'var(--cor-feriado)';
+        sf.appendChild(iff); sf.appendChild(document.createTextNode('Feriados'));
+        legenda.appendChild(sf);
+      }
       box.appendChild(legenda);
       box.appendChild(el('div', 'cal-resumo', total === 0 ? 'Nenhum evento neste mês' + (temFiltroAtivo() ? ' com esses filtros.' : '.')
         : total === 1 ? '1 evento neste mês' : total + ' eventos neste mês'));
@@ -1742,10 +1789,19 @@
 
     // Card suspenso com os eventos do dia: 1º Reuniões, 2º Ensaios Locais, 3º Ensaios Regionais
     var fundoDia = document.getElementById('fundoDia');
-    function abrirDia(data, evs) {
+    function abrirDia(data, evs, feriado) {
       document.getElementById('diaTitulo').textContent = dataPorExtenso(data);
       var lista = document.getElementById('listaDia');
       lista.innerHTML = '';
+      if (feriado) {
+        var av = el('div', 'aviso-feriado');
+        av.appendChild(el('i'));
+        var tx = el('div');
+        tx.appendChild(el('b', null, feriado.nome));
+        tx.appendChild(document.createTextNode(feriado.tipo + (evs.length ? '' : ' · nenhum evento neste dia')));
+        av.appendChild(tx);
+        lista.appendChild(av);
+      }
       var agora = new Date();
       evs.slice().sort(function (a, b) {
         return (TIPOS[a.item._tipo].ordem - TIPOS[b.item._tipo].ordem) || (a.data - b.data) ||
