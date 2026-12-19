@@ -77,9 +77,11 @@
     }
 
     /* Barra superior */
+    /* Barra de cima fixa (voltar, sino, atualizar, tema) */
     .topo {
       display: flex; justify-content: space-between; align-items: center; min-height: 44px;
-      padding-top: env(safe-area-inset-top);
+      position: sticky; top: 0; z-index: 7; background: var(--fundo);
+      margin: -12px -18px 0; padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
     }
     .topo-dir { display: flex; gap: 8px; }
     .icone-atualizar { transition: transform .3s; }
@@ -219,10 +221,9 @@
     .cab-secao .sub { margin-top: 4px; font-size: 14px; color: var(--suave); }
 
     .controles {
-      position: sticky; top: 0; z-index: 5; background: var(--fundo);
-      padding: 8px 0 12px; margin: 0 -2px 4px;
+      background: var(--fundo); padding: 0 0 12px; margin: 0 -2px 4px;
     }
-    .linha-busca { display: flex; gap: 8px; margin-bottom: 8px; }
+    .linha-busca { display: flex; gap: 8px; margin: 8px -2px; }
     .busca {
       flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
       height: 44px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 12px;
@@ -265,7 +266,22 @@
     }
     .aba.ativa .cont { background: rgba(255, 255, 255, .22); }
 
-    .linha-seletores { display: flex; gap: 8px; margin-top: 8px; }
+    .linha-seletores { display: flex; gap: 8px; margin: -8px 0 12px; }
+    /* Fixos ao rolar (abaixo da barra de cima):
+       Todos, Regionais e Reuniões: Passados/Próximos
+       Ensaios Locais: botão Setores
+       A busca rola junto; quando some, aparece o funil na barra de cima */
+    #telaSecao:not([data-secao="locais"]) .controles { position: sticky; top: var(--altura-topo, 64px); z-index: 5; padding-top: 4px; }
+    #telaSecao[data-secao="locais"] .linha-seletores {
+      position: sticky; top: var(--altura-topo, 64px); z-index: 5;
+      background: var(--fundo); margin: -8px -2px 0; padding: 4px 2px 12px;
+    }
+    .btn-funil { position: relative; }
+    .btn-funil.surge { animation: surgeFunil .2s ease-out; }
+    @keyframes surgeFunil { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    .funil-qtd { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+      background: var(--azul-escuro); color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; box-sizing: border-box; }
+    [data-tema="escuro"] .funil-qtd { background: var(--azul); color: #0B121D; }
     .linha-seletores:not(:has(button:not([hidden]))) { display: none; }
     .btn-ano { flex: none !important; width: auto !important; padding: 0 12px !important; gap: 6px !important; }
     .btn-ano .val { color: var(--titulo) !important; font-weight: 600; }
@@ -696,6 +712,10 @@
         <span class="marca-nome" id="titulo">Agenda Musical</span>
       </div>
       <div class="topo-dir">
+      <button class="btn-tema btn-funil" id="btnFiltroTopo" type="button" aria-label="Filtros" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>
+        <span class="funil-qtd" id="funilQtd" hidden></span>
+      </button>
       <button class="btn-tema btn-dicas" id="btnDicas" type="button" aria-label="Dicas de uso" hidden>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>
         <span class="dicas-qtd" id="dicasQtd"></span>
@@ -786,7 +806,6 @@
           <button class="modo" type="button" data-modo="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendário</button>
         </div>
       </header>
-      <div class="controles">
         <div class="linha-busca">
           <label class="busca">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -797,10 +816,12 @@
             Filtros <span class="badge" id="badgeFiltro" hidden>0</span>
           </button>
         </div>
+      <div class="controles">
         <div class="abas" role="tablist">
           <button class="aba" type="button" role="tab" data-indice="0"><span class="aba-rotulo"></span> <span class="cont">0</span></button>
           <button class="aba" type="button" role="tab" data-indice="1"><span class="aba-rotulo"></span> <span class="cont">0</span></button>
         </div>
+      </div>
         <div class="linha-seletores">
         <button class="btn-setores" id="btnSetores" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -814,7 +835,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         </div>
-      </div>
       <div class="lista-eventos" id="listaEventos"></div>
       <div class="calendario" id="calendario" hidden></div>
       <div class="sentinela" id="sentinela"></div>
@@ -2011,6 +2031,31 @@
     var POR_PAGINA = 8;
     var estado = { secao: null, aba: 0, todos: [], listas: [[], []], mostrados: 0, busca: '', filtros: {}, modo: 'lista', mesCal: new Date() };
 
+    /* A busca/abas grudam logo abaixo da barra de cima */
+    function medirTopo() {
+      var t = document.querySelector('.topo');
+      if (t) document.documentElement.style.setProperty('--altura-topo', t.offsetHeight + 'px');
+    }
+    // Funil na barra de cima: aparece quando a busca/Filtros saem da tela ao rolar
+    var buscaVisivel = true;
+    function atualizarFunil() {
+      var b = document.getElementById('btnFiltroTopo');
+      var mostrar = !buscaVisivel && !document.getElementById('telaSecao').hidden;
+      if (mostrar && b.hidden) { b.classList.remove('surge'); void b.offsetWidth; b.classList.add('surge'); }
+      b.hidden = !mostrar;
+    }
+    function verificarBusca() {
+      var lb = document.querySelector('.linha-busca'), t = document.querySelector('.topo');
+      buscaVisivel = !lb.offsetParent || lb.getBoundingClientRect().bottom > t.offsetHeight;
+      atualizarFunil();
+    }
+    window.addEventListener('scroll', verificarBusca, { passive: true });
+    window.addEventListener('resize', verificarBusca);
+    document.getElementById('btnFiltroTopo').addEventListener('click', function () { document.getElementById('btnFiltro').click(); });
+    window.addEventListener('resize', medirTopo);
+    window.addEventListener('load', medirTopo);
+    setTimeout(medirTopo, 0);
+
     /* ---------- Dicas rápidas (sino) ---------- */
     var DICAS = [
       { cor: '#033D60', ic: ICONES.seta, t: 'Ver detalhes', x: 'Toque em "Ver detalhes" em qualquer evento para ver horário, local, encarregados e observações.' },
@@ -2052,11 +2097,13 @@
       estado.filtros = estado.filtrosSalvos && estado.filtrosSalvos[secao] || {};
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = false;
+      document.getElementById('telaSecao').setAttribute('data-secao', secao);
       document.getElementById('telaAjuda').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
       document.getElementById('btnDicas').hidden = false;
       atualizarSino();
+      setTimeout(verificarBusca, 0);
       document.getElementById('secaoTitulo').textContent = NOMES_SECOES[secao];
       document.getElementById('secaoSub').textContent = cfg.sub || '';
       var campo = document.getElementById('campoBusca');
@@ -2172,6 +2219,7 @@
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaAjuda').hidden = false;
       document.getElementById('btnDicas').hidden = true;
+      document.getElementById('btnFiltroTopo').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
       window.scrollTo(0, 0);
@@ -2184,6 +2232,7 @@
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaHome').hidden = false;
       document.getElementById('btnDicas').hidden = true;
+      document.getElementById('btnFiltroTopo').hidden = true;
       document.getElementById('btnVoltar').hidden = true;
       document.getElementById('marca').hidden = false;
       window.scrollTo(0, 0);
@@ -2428,6 +2477,8 @@
       badge.textContent = n;
       badge.hidden = !n;
       document.getElementById('btnFiltro').classList.toggle('ativo', n > 0);
+      var fq = document.getElementById('funilQtd');
+      fq.textContent = n; fq.hidden = !n;
     }
     function atualizarBotaoAplicar() {
       var n = estado.todos.length ? filtrados(rascunho).length : 0;
