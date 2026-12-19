@@ -98,6 +98,20 @@
       display: grid; place-items: center; cursor: pointer;
     }
     .btn-tema svg { width: 22px; height: 22px; }
+    /* Sino de dicas: laranja, pulsando enquanto há dicas não vistas */
+    .btn-dicas { position: relative; color: #E07B00; }
+    .btn-dicas.nova { border-color: #E07B00; animation: pulsoDica 1.8s ease-out infinite; }
+    @keyframes pulsoDica { 0% { box-shadow: 0 0 0 0 rgba(224, 123, 0, .45); } 100% { box-shadow: 0 0 0 12px rgba(224, 123, 0, 0); } }
+    .dicas-qtd { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+      background: #E07B00; color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; box-sizing: border-box; }
+    .btn-dicas:not(.nova) .dicas-qtd { display: none; }
+    .painel-dicas h3 { margin-bottom: 14px; }
+    .lista-dicas { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; text-align: left; }
+    .dica { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--cartao); }
+    .dica .ic { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #FFFFFF; }
+    .dica .ic svg { width: 20px; height: 20px; }
+    .dica b { display: block; font-size: 15px; color: var(--titulo); margin-bottom: 2px; }
+    .dica span { font-size: 14px; color: var(--suave); line-height: 1.4; }
     .icone-sol { display: none; }
     [data-tema="escuro"] .icone-sol { display: block; }
     [data-tema="escuro"] .icone-lua { display: none; }
@@ -503,7 +517,17 @@
 
     /* ===== Topo: marca no canto + regional em destaque ===== */
     .marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo-mini { width: 38px; height: auto; flex: none; color: var(--titulo); }
+    .logo-mini { width: 40px; height: 40px; flex: none; }
+    /* Logo: calendário com a sigla CCB (cores mudam no tema escuro) */
+    .logo-mini .lg-pagina { fill: #FFFFFF; stroke: #033D60; }
+    .logo-mini .lg-topo, .logo-mini .lg-aro { fill: #033D60; }
+    .logo-mini .lg-dia { fill: #D4D9E2; }
+    .logo-mini .lg-hoje { fill: #0A91CC; }
+    [data-tema="escuro"] .logo-mini .lg-pagina { fill: #1E2025; stroke: #678CE7; }
+    [data-tema="escuro"] .logo-mini .lg-topo { fill: #2F4A8A; }
+    [data-tema="escuro"] .logo-mini .lg-aro { fill: #678CE7; }
+    [data-tema="escuro"] .logo-mini .lg-dia { fill: #2E3037; }
+    [data-tema="escuro"] .logo-mini .lg-hoje { fill: #678CE7; }
     .marca-nome { font-size: 17px; font-weight: 700; color: var(--titulo); letter-spacing: -.2px; white-space: nowrap; }
     .cabecalho { text-align: center; padding: 30px 0 26px; }
     .regional {
@@ -668,10 +692,14 @@
         Início
       </button>
       <div class="marca surgir" id="marca" style="--d:0">
-        <svg class="logo-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 573 510" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Logo CCB"><path d="M492.8 508.9C476.7 507.7 472.2 504.7 467.9 492.8C466.7 489.6 465.0 486.5 464.1 486.1C463.2 485.6 459.0 485.0 454.8 484.7C445.1 484.0 437.4 480.7 433.4 475.5C431.8 473.5 429.8 470.9 428.9 469.7L427.3 467.7L413.4 471.8C367.7 485.5 335.7 490.1 286.6 490.1C238.8 490.0 207.8 485.6 160.8 472.0C153.2 469.8 146.5 468.0 145.8 468.0C145.1 468.0 143.3 470.0 141.9 472.4C140.4 474.8 137.7 477.9 135.8 479.3C131.9 482.3 122.6 485.0 116.0 485.0C110.0 485.0 107.5 486.9 105.4 493.2C103.3 499.6 97.1 506.1 91.4 507.8C84.9 509.7 22.0 509.5 15.3 507.5C9.4 505.8 4.0 500.5 1.9 494.4C-0.1 488.8 -0.1 411.3 1.9 405.7C5.1 396.4 13.2 391.0 23.5 391.0C29.3 391.0 30.4 391.3 32.7 393.6C35.0 395.9 35.2 396.7 34.6 400.8C33.8 406.6 32.1 408.6 29.2 407.1C26.0 405.4 20.2 405.8 18.2 407.8C16.5 409.5 16.3 412.2 15.7 431.1C15.3 442.8 15.3 460.8 15.7 470.9C16.3 488.4 16.5 489.5 18.6 491.7L20.9 494.0L53.3 494.0C84.8 494.0 85.8 493.9 88.4 491.9C90.1 490.5 91.0 489.0 90.8 487.6C90.5 485.6 89.8 485.5 74.9 484.8C66.3 484.4 57.5 483.7 55.3 483.1C47.2 480.9 41.1 474.8 39.0 466.8C38.3 464.4 38.0 449.7 38.2 426.7C38.5 393.6 38.7 390.2 40.4 387.0C45.8 376.8 55.6 371.9 66.2 374.1C68.9 374.7 77.0 378.8 86.0 384.1C94.4 389.1 105.8 395.4 111.4 398.2C124.6 404.7 126.0 406.1 126.0 411.9C126.0 418.3 125.1 419.4 120.4 418.6C116.5 417.9 91.8 405.1 77.5 396.5C65.3 389.1 61.5 387.6 58.2 389.2C53.3 391.6 52.9 395.1 53.2 431.2L53.5 464.0L56.3 466.7L59.0 469.5L91.4 469.5L123.8 469.5L126.4 467.1C127.8 465.7 129.0 464.1 129.0 463.5C129.0 462.0 122.0 458.2 109.5 453.0C99.2 448.8 73.3 435.6 64.2 430.1C60.6 427.8 58.8 426.0 58.1 423.7C57.0 420.1 58.0 411.8 59.5 411.3C60.1 411.1 66.1 414.2 73.0 418.1C90.5 428.1 113.3 439.4 121.3 442.2C127.2 444.2 128.2 444.3 129.0 443.0C129.6 442.1 130.0 427.0 130.0 406.9C130.0 374.3 130.1 372.1 131.9 369.9C133.4 368.0 134.7 367.6 138.0 367.6C140.3 367.7 142.7 368.3 143.3 368.9C144.2 369.8 144.6 381.2 145.0 409.5L145.5 449.0L148.0 451.4C153.7 457.0 199.1 467.8 237.0 472.6C253.9 474.8 300.7 475.6 319.7 474.1C346.2 472.0 369.1 468.2 394.5 461.9C412.5 457.4 422.6 454.1 425.2 452.0L427.5 450.2L428.0 410.6C428.6 366.0 428.3 367.4 436.0 367.6C443.3 367.8 443.0 366.1 443.0 405.9C443.0 425.5 443.4 442.1 443.9 442.9C445.1 444.7 448.0 444.0 461.0 438.3C471.0 434.0 487.1 425.6 504.5 415.6C508.9 413.1 512.8 411.0 513.2 411.0C513.5 411.0 514.3 413.2 514.9 416.0C516.2 422.1 515.3 424.8 510.6 428.6C506.0 432.5 480.4 445.7 460.6 454.5C451.8 458.4 444.5 462.1 444.3 462.7C444.1 463.3 445.0 465.1 446.4 466.6L448.8 469.5L479.2 469.8C499.6 470.0 510.7 469.8 513.3 469.0C519.8 467.1 520.0 465.7 520.0 429.0C520.0 394.0 519.6 390.9 514.5 389.0C511.2 387.7 508.5 388.9 493.8 397.6C483.0 404.0 458.0 417.3 453.2 419.1C449.8 420.4 447.0 417.1 447.0 411.7C447.0 406.1 448.3 405.0 464.0 396.8C470.9 393.3 482.0 387.1 488.6 383.2C501.4 375.6 507.4 373.0 512.0 373.0C516.9 373.0 523.4 376.0 527.8 380.3C534.7 387.1 535.0 389.0 535.0 429.0C535.0 467.8 534.6 471.1 528.8 476.7C522.6 482.7 517.2 484.3 501.0 484.7C493.0 484.9 485.5 485.3 484.2 485.6C481.2 486.2 481.4 489.4 484.6 491.9C487.2 493.9 488.4 494.0 519.6 494.0L551.9 494.0L554.7 491.6C557.3 489.4 557.5 488.4 558.2 479.8C559.0 467.9 559.0 432.4 558.1 419.8C557.3 407.4 556.5 406.4 547.2 406.7C543.0 406.8 540.2 406.4 539.8 405.7C539.4 405.0 539.0 402.4 539.0 399.9C539.0 390.2 547.1 387.5 559.8 393.0C565.4 395.5 569.7 400.4 571.5 406.4C573.7 413.7 573.7 486.3 571.5 493.6C569.9 499.0 564.5 505.1 559.6 507.0C552.6 509.6 515.9 510.7 492.8 508.9ZM245.0 452.4C217.2 449.5 200.4 446.2 173.0 438.2C150.0 431.6 148.5 430.6 149.6 423.2C149.9 420.6 150.5 418.1 150.7 417.7C151.4 416.6 151.6 416.7 174.5 423.3C255.2 446.8 327.3 445.9 409.3 420.3C415.7 418.3 421.3 416.9 421.6 417.3C421.9 417.6 422.6 419.8 423.1 422.1C424.5 428.3 422.4 430.8 412.4 434.3C386.2 443.6 351.9 450.5 319.1 453.0C300.8 454.4 260.3 454.1 245.0 452.4ZM291.5 347.6C274.1 344.7 260.7 339.8 247.9 331.5C230.8 320.5 220.9 304.3 215.3 278.2C208.2 245.2 216.1 215.1 237.8 191.9C251.4 177.4 265.1 169.2 283.9 164.3C292.9 162.0 294.7 161.9 314.0 162.3C330.8 162.6 336.2 163.1 343.6 164.9C357.3 168.2 357.6 168.6 357.3 186.1C357.2 193.8 356.8 200.5 356.5 201.0C355.4 202.8 351.9 202.0 346.1 198.6C320.7 183.8 294.1 185.0 277.2 201.9C254.0 224.8 255.1 278.8 279.2 304.5C290.0 316.1 303.3 320.7 322.8 319.7C340.1 318.8 351.7 314.7 364.2 305.2C371.7 299.5 373.8 298.8 375.2 301.1C376.0 302.2 374.7 307.0 370.5 319.4C367.3 328.6 363.8 337.2 362.8 338.5C360.9 340.9 352.4 343.4 334.5 346.6C323.1 348.7 301.2 349.2 291.5 347.6ZM118.5 346.4C80.7 339.6 58.4 317.7 49.5 278.3C40.5 238.6 55.5 199.5 88.3 177.1C111.1 161.6 144.2 157.1 177.9 165.0C191.4 168.2 191.1 167.6 191.3 185.4C191.6 204.5 191.8 204.3 177.8 197.3C165.3 191.1 158.8 189.1 149.0 188.4C139.5 187.6 130.2 189.7 120.8 194.7C101.5 204.8 91.9 231.4 96.0 263.6C98.3 282.5 103.7 295.0 113.6 304.7C124.5 315.4 136.2 320.0 152.6 320.0C169.7 320.0 184.9 314.8 199.5 304.1C210.6 295.9 212.2 298.1 206.6 313.7C204.7 319.1 202.6 325.7 201.9 328.4C200.3 334.5 195.9 339.7 190.1 342.2C187.6 343.2 180.5 345.0 174.2 346.1C160.2 348.4 131.0 348.6 118.5 346.4ZM393.8 346.3C384.7 346.0 382.0 345.6 382.0 344.6C382.0 343.8 383.3 340.4 385.0 336.9C389.4 327.4 389.8 319.5 389.5 248.0C389.3 190.3 389.1 184.0 387.5 179.5C386.6 176.8 384.9 173.2 383.8 171.7C380.6 167.3 381.8 166.3 391.7 165.4C407.7 164.0 463.8 164.3 470.5 165.9C494.4 171.3 507.1 187.2 505.8 209.8C505.1 221.5 501.6 228.3 491.8 237.5C487.4 241.5 484.2 245.0 484.7 245.3C485.1 245.5 488.6 246.8 492.5 248.0C506.2 252.5 516.4 259.9 520.9 268.8C523.8 274.6 526.0 284.3 526.0 292.1C526.0 318.2 510.5 337.0 482.9 344.1C475.1 346.2 471.9 346.3 440.0 346.5C421.0 346.6 400.2 346.5 393.8 346.3ZM462.9 319.4C468.7 316.3 472.6 311.4 475.5 303.7C476.9 300.0 477.2 297.1 476.8 289.7C475.7 269.4 467.1 261.1 445.3 259.4C432.1 258.4 432.8 256.5 433.2 291.0L433.5 319.2L436.0 321.2C438.2 323.0 439.5 323.2 448.1 322.8C456.2 322.4 458.4 321.9 462.9 319.4ZM452.5 235.6C460.6 230.8 464.7 221.4 463.8 209.6C462.6 195.3 455.5 188.0 442.9 188.0C432.9 188.0 433.0 187.7 433.0 213.8C433.0 227.4 433.4 235.9 434.1 237.2C435.1 239.0 435.9 239.2 441.6 238.7C446.0 238.4 449.3 237.4 452.5 235.6ZM132.0 140.0C130.1 138.1 130.0 136.7 130.0 102.8C130.0 83.4 129.6 66.9 129.1 66.1C128.3 64.9 126.8 65.2 119.8 68.0C109.2 72.2 92.4 80.6 74.1 90.9C66.2 95.4 59.4 98.8 59.1 98.5C58.9 98.2 58.4 95.3 58.2 92.0C57.6 84.1 58.8 82.4 69.9 76.0C79.6 70.5 113.8 53.8 123.2 50.0C129.8 47.3 130.5 45.4 126.4 42.1C123.8 40.1 122.6 40.0 92.1 40.0C57.2 40.0 56.3 40.2 54.3 46.0C52.8 50.5 52.5 108.8 54.1 114.3C55.3 118.9 58.9 121.5 62.7 120.5C64.3 120.2 71.8 116.2 79.5 111.8C97.9 101.1 122.1 88.8 123.7 89.4C124.3 89.7 125.4 91.7 126.1 94.0C127.1 97.4 127.1 98.6 125.7 101.4C124.4 104.2 122.1 105.8 111.8 111.0C105.0 114.5 93.4 120.9 86.0 125.4C78.6 129.8 70.9 134.0 69.0 134.7C57.7 138.7 44.5 133.0 40.3 122.2C38.7 117.9 38.5 113.9 38.5 79.5C38.5 42.1 38.5 41.4 40.7 37.3C43.1 32.8 47.6 28.9 52.5 27.0C54.2 26.3 63.1 25.6 72.5 25.3C81.8 25.0 89.9 24.4 90.4 23.9C91.9 22.5 89.8 17.7 87.0 16.3C83.9 14.8 24.6 14.5 20.6 16.0C15.7 17.8 15.6 18.8 15.7 60.4L15.7 99.4L18.4 101.6C19.8 102.9 21.6 103.8 22.3 103.5C22.9 103.3 25.6 102.9 28.2 102.6C32.7 102.1 32.9 102.2 33.9 105.2C35.6 110.0 35.2 112.9 32.5 115.5C30.4 117.7 29.2 118.0 23.5 118.0C13.1 118.0 6.8 114.1 2.6 105.1C0.6 100.7 0.5 98.8 0.2 62.7C-0.1 22.6 0.3 16.8 4.3 10.8C7.0 6.8 12.0 3.4 17.4 1.8C23.6 -0.1 84.9 0.0 91.3 1.9C97.9 3.8 102.2 8.2 105.0 15.7C108.1 24.4 109.2 25.1 119.5 25.5C130.6 25.9 136.1 28.5 140.8 35.5C142.7 38.3 144.7 40.8 145.4 41.2C146.1 41.6 150.7 40.6 155.6 38.9C213.4 19.5 293.2 13.8 356.5 24.6C379.1 28.4 400.9 33.5 415.1 38.1C421.1 40.1 425.6 41.0 427.1 40.6C428.4 40.3 430.6 38.2 432.0 35.9C436.1 29.0 440.6 26.8 451.6 25.9C462.2 25.1 465.1 23.8 466.9 18.8C471.9 5.5 475.4 2.4 487.7 0.8C498.8 -0.6 553.5 0.3 558.0 2.0C563.5 4.1 566.8 6.8 569.7 11.8L572.5 16.5L572.8 56.5C573.2 103.0 573.0 105.1 566.6 111.5C559.9 118.1 549.4 120.8 543.0 117.5C539.6 115.8 538.7 113.3 539.2 106.9L539.5 102.5L546.9 102.5C553.8 102.5 554.4 102.3 556.4 99.7C558.5 96.9 558.5 96.0 558.5 60.2C558.5 33.1 558.2 22.8 557.3 20.7C554.9 15.4 552.1 15.0 519.0 15.0C485.3 15.0 483.0 15.4 483.0 21.0C483.0 22.6 483.4 24.1 483.9 24.5C484.5 24.8 491.8 25.3 500.2 25.6C508.6 25.9 516.9 26.3 518.6 26.6C523.2 27.3 529.6 32.3 532.2 37.2C534.5 41.4 534.5 42.2 534.8 78.2C535.0 101.5 534.7 116.4 534.0 118.8C531.5 128.4 523.5 135.1 514.0 135.8C506.5 136.3 506.0 136.1 482.5 122.7C472.1 116.7 460.3 110.2 456.5 108.3C447.9 104.1 446.6 102.4 447.5 95.9C448.5 88.5 450.0 88.5 466.4 96.8C474.2 100.7 486.6 107.6 494.0 112.1C509.7 121.5 512.4 122.3 516.6 118.7L519.5 116.2L519.5 80.5L519.5 44.8L516.7 42.4L513.9 40.0L481.4 40.0L448.9 40.0L446.4 42.5C445.0 43.9 444.0 45.6 444.3 46.3C444.5 46.9 454.1 51.8 465.6 57.0C487.9 67.2 507.6 77.7 512.4 82.1C515.1 84.5 515.3 85.3 515.2 90.4C515.1 93.5 514.7 96.7 514.3 97.4C513.7 98.5 509.5 96.6 496.5 89.3C468.2 73.5 446.9 64.0 444.4 66.1C443.3 67.0 443.0 73.7 443.0 103.0C443.0 136.3 442.9 138.8 441.2 140.3C438.7 142.6 432.7 142.5 430.7 140.2C429.2 138.5 429.0 134.3 429.0 100.6C429.0 58.4 429.0 58.4 422.3 55.7C412.9 52.0 391.0 46.1 374.0 42.6C343.4 36.4 322.3 34.5 284.5 34.5C251.8 34.6 241.3 35.3 215.0 39.7C188.1 44.1 150.9 54.3 147.4 58.1C145.6 60.1 145.5 62.6 145.0 99.7C144.5 137.3 144.4 139.2 142.6 140.6C139.7 142.7 134.4 142.4 132.0 140.0ZM150.0 88.0C148.9 83.3 148.9 82.6 150.7 80.2C153.0 77.1 159.7 74.4 178.0 69.4C216.9 58.7 253.7 54.3 297.5 55.3C322.1 55.8 344.5 58.2 369.6 63.1C380.9 65.2 419.6 76.5 421.8 78.2C423.1 79.4 423.5 89.7 422.2 91.8C421.5 92.7 420.1 92.6 415.4 91.0C406.2 87.8 378.7 80.4 366.0 77.6C309.9 65.5 250.5 66.6 194.5 80.6C185.3 82.9 156.0 91.3 152.7 92.6C151.6 93.0 150.9 91.7 150.0 88.0Z"/></svg>
+        <svg class="logo-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo Agenda Musical CCB"><rect x='6' y='10' width='52' height='48' rx='9' class='lg-pagina' stroke-width='3'/><path d='M7.5 19a7.5 7.5 0 0 1 7.5-7.5h34a7.5 7.5 0 0 1 7.5 7.5v7h-49z' class='lg-topo'/><rect x='17' y='5' width='5' height='9' rx='2.5' class='lg-aro'/><rect x='42' y='5' width='5' height='9' rx='2.5' class='lg-aro'/><text x='32' y='23.8' text-anchor='middle' font-family='Inter,Arial,Helvetica,sans-serif' font-weight='800' font-size='11.5' letter-spacing='.6' fill='#FFFFFF'>CCB</text><rect x='13' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='23.5' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='34' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='44.5' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='13' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='23.5' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='34' y='41.5' width='7' height='6' rx='1.6' class='lg-hoje'/><rect x='44.5' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/></svg>
         <span class="marca-nome" id="titulo">Agenda Musical</span>
       </div>
       <div class="topo-dir">
+      <button class="btn-tema btn-dicas" id="btnDicas" type="button" aria-label="Dicas de uso" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>
+        <span class="dicas-qtd" id="dicasQtd"></span>
+      </button>
       <button class="btn-tema" id="btnAtualizar" type="button" aria-label="Atualizar informações">
         <svg class="icone-atualizar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
       </button>
@@ -820,6 +848,16 @@
       <h3 id="avisoTitulo"></h3>
       <p id="avisoTexto"></p>
       <button class="btn-ok" type="button" id="btnOk">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Dicas rápidas (sino) -->
+  <div class="fundo-aviso" id="fundoDicas" aria-hidden="true">
+    <div class="painel painel-dicas" role="dialog" aria-modal="true" aria-labelledby="dicasTitulo">
+      <div class="alca"></div>
+      <h3 id="dicasTitulo">Dicas rápidas</h3>
+      <div class="lista-dicas" id="listaDicas"></div>
+      <button class="btn-ok" type="button" id="btnDicasOk">Entendi</button>
     </div>
   </div>
 
@@ -1973,6 +2011,40 @@
     var POR_PAGINA = 8;
     var estado = { secao: null, aba: 0, todos: [], listas: [[], []], mostrados: 0, busca: '', filtros: {}, modo: 'lista', mesCal: new Date() };
 
+    /* ---------- Dicas rápidas (sino) ---------- */
+    var DICAS = [
+      { cor: '#033D60', ic: ICONES.seta, t: 'Ver detalhes', x: 'Toque em "Ver detalhes" em qualquer evento para ver horário, local, encarregados e observações.' },
+      { cor: '#34A853', ic: ICONES.pino, t: 'Localização', x: 'Nos detalhes, o botão verde "Localização" abre o endereço da igreja no mapa do celular.' },
+      { cor: '#4285F4', ic: ICONES.agenda, t: 'Lembrar-me', x: 'O botão azul "Lembrar-me" salva o evento na agenda do seu celular, já com data, horário e local.' }
+    ];
+    var CHAVE_DICAS = 'agenda_dicas_vistas_v1';
+    function dicasVistas() { try { return localStorage.getItem(CHAVE_DICAS) === '1'; } catch (e) { return false; } }
+    function atualizarSino() {
+      var b = document.getElementById('btnDicas');
+      var nova = !dicasVistas();
+      b.classList.toggle('nova', nova);
+      document.getElementById('dicasQtd').textContent = nova ? DICAS.length : '';
+      b.setAttribute('aria-label', nova ? 'Dicas de uso: ' + DICAS.length + ' novas' : 'Dicas de uso');
+    }
+    var fundoDicas = document.getElementById('fundoDicas');
+    document.getElementById('btnDicas').addEventListener('click', function () {
+      var lista = document.getElementById('listaDicas');
+      lista.innerHTML = '';
+      DICAS.forEach(function (d, i) {
+        var linha = el('div', 'dica surgir');
+        linha.style.setProperty('--d', i);
+        var ic = el('div', 'ic'); ic.style.background = d.cor; ic.innerHTML = d.ic;
+        var tx = el('div'); tx.appendChild(el('b', null, d.t)); tx.appendChild(el('span', null, d.x));
+        linha.appendChild(ic); linha.appendChild(tx);
+        lista.appendChild(linha);
+      });
+      try { localStorage.setItem(CHAVE_DICAS, '1'); } catch (e) {}
+      atualizarSino();
+      abrirPainel(fundoDicas);
+    });
+    document.getElementById('btnDicasOk').addEventListener('click', function () { fecharPainel(fundoDicas); });
+    fundoDicas.addEventListener('click', function (e) { if (e.target === fundoDicas) fecharPainel(fundoDicas); });
+
     function mostrarTela(secao) {
       var cfg = SECOES[secao];
       estado.secao = secao;
@@ -1983,6 +2055,8 @@
       document.getElementById('telaAjuda').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
+      document.getElementById('btnDicas').hidden = false;
+      atualizarSino();
       document.getElementById('secaoTitulo').textContent = NOMES_SECOES[secao];
       document.getElementById('secaoSub').textContent = cfg.sub || '';
       var campo = document.getElementById('campoBusca');
@@ -2097,6 +2171,7 @@
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaAjuda').hidden = false;
+      document.getElementById('btnDicas').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
       window.scrollTo(0, 0);
@@ -2108,6 +2183,7 @@
       document.getElementById('telaAjuda').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaHome').hidden = false;
+      document.getElementById('btnDicas').hidden = true;
       document.getElementById('btnVoltar').hidden = true;
       document.getElementById('marca').hidden = false;
       window.scrollTo(0, 0);

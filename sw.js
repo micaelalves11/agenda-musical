@@ -1,6 +1,6 @@
 // Guarda a "casca" do site para abrir rápido e permitir instalar como app.
 // Os dados sempre vêm na hora do Apps Script (não ficam guardados aqui).
-var CACHE = 'agenda-musical-v1';
+var CACHE = 'agenda-musical-v2';
 var ARQUIVOS = ['./', './index.html', './config.js', './manifest.json', './icone-192.png', './icone-512.png', './favicon-32.png'];
 
 self.addEventListener('install', function (e) {
