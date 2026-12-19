@@ -256,7 +256,9 @@
     .btn-ano { flex: none !important; width: auto !important; padding: 0 12px !important; gap: 6px !important; }
     .btn-ano .val { color: var(--titulo) !important; font-weight: 600; }
     /* Sozinho na linha (Todos e Reuniões): botão largo com texto */
-    .btn-discreto.relatorio { flex-basis: 100%; background: var(--vermelho); border: 1.5px solid #9E252A; }
+    /* Relatório: verde = disponível; vermelho com círculo cortado = ainda não disponível */
+    .btn-discreto.relatorio { flex-basis: 100%; background: var(--verde); border: 1.5px solid #02663F; }
+    .btn-discreto.relatorio.pendente { opacity: 1; background: var(--vermelho); border-color: #9E252A; }
     .rodape-card { padding: 4px 16px 16px; }
     .rodape-card .btn-discreto { width: 100%; min-height: 46px; font-size: 16px; gap: 8px; }
     .rodape-card .btn-discreto svg { width: 19px; height: 19px; }
@@ -1567,7 +1569,7 @@
       });
     }
 
-    // Botão vermelho "Relatório" (se ainda não chegou, avisa ao tocar)
+    // Botão "Relatório": verde quando disponível; vermelho com ⊘ quando ainda não (avisa ao tocar)
     function botaoRelatorio(e) {
       if (e.relatorio && /^https?:\/\//i.test(e.relatorio)) {
         var a = el('a', 'btn-discreto relatorio');
@@ -1578,7 +1580,8 @@
       }
       var b = el('button', 'btn-discreto relatorio pendente');
       b.type = 'button';
-      b.innerHTML = ICONES.nota;
+      b.setAttribute('aria-label', 'Relatório ainda não disponível');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
       b.appendChild(document.createTextNode('Relatório'));
       b.addEventListener('click', function () {
         abrirAviso('Relatório ainda não disponível', 'O relatório deste ensaio ainda não foi publicado. Assim que estiver na pasta, o botão é liberado automaticamente.');
@@ -1981,9 +1984,9 @@
         '<li><span class="bola" style="background:var(--cor-local)"></span> Ensaio Local</li>' +
         '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
-      { cor: '#CA3438', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', r:
-        '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex vermelho">Relatório</span>.</p>' +
-        '<p>Se o botão estiver mais claro, o relatório ainda não foi publicado.</p>' +
+      { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', r:
+        '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex verde">Relatório</span>.</p>' +
+        '<p>Se o botão estiver <span class="ex vermelho">⊘ Relatório</span>, o relatório ainda não foi publicado.</p>' +
         '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
       { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'O que são “Passados” e “Próximos”?', r:
         '<p><b>Próximos</b> mostra o que ainda vai acontecer, do mais perto para o mais longe. <b>Passados</b> mostra o que já aconteceu.</p>' +
