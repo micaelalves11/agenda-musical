@@ -205,6 +205,76 @@
     .tut-acoes button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid var(--borda); background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .tut-acoes .btn-ok { border: 0; background: var(--azul-escuro); color: #FFFFFF; font-weight: 700; }
     [data-tema="escuro"] .tut-acoes .btn-ok { background: var(--azul); color: #0B121D; }
+    /* Vídeos do Suporte (telas do site desenhadas) */
+    .ajuda-video { display: flex; justify-content: center; margin: 4px 0 6px; }
+    .ajuda-video .tutorial { width: 100%; }
+    .ajuda-video .passos-txt { margin-bottom: 4px; }
+    .cel-tela .m-status { height: 16px; background: #FFFFFF; }
+    .ms-topo { display: flex; align-items: center; gap: 5px; padding: 4px 8px 6px; }
+    .ms-pill { border: 1px solid #D4D9E2; border-radius: 12px; padding: 3px 8px; font-size: 8.5px; font-weight: 600; margin-right: auto; }
+    .ms-redondo { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #D4D9E2; display: grid; place-items: center; }
+    .ms-redondo svg { width: 11px; height: 11px; } .ms-redondo.laranja { color: #E07B00; }
+    .ms-corpo { padding: 0 8px; }
+    .ms-busca { display: flex; gap: 5px; margin-bottom: 7px; }
+    .ms-campo { flex: 1; display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px; border: 1px solid #D4D9E2; border-radius: 8px; font-size: 8px; color: #7A8794; }
+    .ms-campo svg { width: 10px; height: 10px; } .ms-campo b { color: #033D60; }
+    .ms-filtros { height: 24px; padding: 0 8px; border: 1px solid #D4D9E2; border-radius: 8px; font-size: 8.5px; font-weight: 700; display: grid; place-items: center; }
+    .ms-card { border: 1px solid #D4D9E2; border-radius: 10px; padding: 7px 8px; margin-bottom: 7px; }
+    .ms-card-cab { display: flex; justify-content: space-between; align-items: center; }
+    .ms-card-cab b { font-size: 10.5px; }
+    .ms-selo { font-size: 7px; font-weight: 700; background: #EEF1F5; border-radius: 8px; padding: 2px 6px; color: #5B6B7D; }
+    .ms-cid { font-size: 8px; color: #5B6B7D; margin: 1px 0 4px; }
+    .ms-data { display: flex; align-items: center; gap: 4px; font-size: 8px; color: #000; }
+    .ms-data svg { width: 9px; height: 9px; color: #0A91CC; }
+    .ms-ver { margin-top: 6px; padding-top: 6px; border-top: 1px solid #EEF1F5; text-align: center; font-size: 8.5px; font-weight: 700; color: #0A91CC; }
+    .ms-det { margin: 6px 0 4px; padding-top: 6px; border-top: 1px solid #EEF1F5; font-size: 8.5px; }
+    .ms-det div { margin-bottom: 4px; } .ms-det small { display: block; font-size: 7px; color: #5B6B7D; }
+    .ms-btn { display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; border-radius: 7px; color: #FFF; font-size: 8.5px; font-weight: 700; margin-top: 5px; }
+    .ms-btn svg { width: 10px; height: 10px; } .ms-btn.verde { background: #038B59; }
+    .ms-menu { position: absolute; right: 8px; top: 44px; width: 130px; background: #FFF; border: 1px solid #D4D9E2; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.18); padding: 4px; }
+    .ms-menu div { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 6px; font-size: 8px; font-weight: 600; }
+    .ms-menu i { width: 14px; height: 14px; border-radius: 4px; background: rgba(10,145,204,.15); }
+    .ms-toast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #033D60; color: #FFF; font-size: 9px; font-weight: 600; padding: 6px 12px; border-radius: 14px; white-space: nowrap; }
+    .ms-escuro-tudo { position: absolute; inset: 0; background: #141619; color: #FFF; }
+    .ms-escuro-tudo .m-status { background: #141619; }
+    .ms-escuro-tudo .ms-card, .ms-escuro-tudo .ms-campo, .ms-escuro-tudo .ms-filtros, .ms-escuro-tudo .ms-pill, .ms-escuro-tudo .ms-redondo { border-color: #2E3037; background: #1E2025; }
+    .ms-escuro-tudo .ms-data, .ms-escuro-tudo .ms-campo b { color: #FFF; } .ms-escuro-tudo .ms-ver { border-color: #2E3037; color: #678CE7; }
+    .ms-painel { position: absolute; left: 0; right: 0; bottom: 0; background: #FFF; border-radius: 14px 14px 0 0; padding: 10px; }
+    .ms-painel > b { display: block; text-align: center; font-size: 10.5px; margin-bottom: 6px; }
+    .ms-painel small { display: block; font-size: 7.5px; font-weight: 700; color: #5B6B7D; margin: 6px 0 3px; }
+    .ms-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ms-chips span { border: 1px solid #D4D9E2; border-radius: 10px; padding: 3px 7px; font-size: 7.5px; }
+    .ms-chips span.on { background: #033D60; color: #FFF; border-color: #033D60; }
+    .ms-mostrar { margin-top: 10px; height: 24px; border-radius: 8px; background: #033D60; color: #FFF; font-size: 9px; font-weight: 700; display: grid; place-items: center; }
+    .ms-modos, .ms-abas { display: flex; border: 1px solid #D4D9E2; border-radius: 12px; padding: 2px; margin-bottom: 7px; }
+    .ms-modos span, .ms-abas span { flex: 1; text-align: center; font-size: 8.5px; font-weight: 600; padding: 4px 0; border-radius: 10px; color: #5B6B7D; }
+    .ms-modos span.on, .ms-abas span.on { background: #033D60; color: #FFF; }
+    .ms-cal-cab { text-align: center; font-size: 9px; margin-bottom: 4px; }
+    .ms-cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .ms-cal-grade span { height: 22px; font-size: 7.5px; text-align: center; border-radius: 5px; }
+    .ms-cal-grade span.sem { height: 12px; color: #5B6B7D; font-weight: 700; }
+    .ms-cal-grade span.dia { border: 1px solid #EEF1F5; padding-top: 2px; }
+    .ms-cal-grade i { display: flex; justify-content: center; gap: 1px; margin-top: 2px; }
+    .ms-cal-grade i b { width: 4px; height: 4px; border-radius: 50%; }
+    .ms-mapa { position: absolute; inset: 0; background: #E8EFE4; overflow: hidden; }
+    .ms-mapa i { position: absolute; background: #FFFFFF; }
+    .ms-mapa .r1 { left: -10%; right: -10%; top: 46%; height: 10px; transform: rotate(-12deg); }
+    .ms-mapa .r2 { top: -10%; bottom: -10%; left: 38%; width: 9px; transform: rotate(8deg); }
+    .ms-mapa .r3 { left: 10%; right: 30%; top: 25%; height: 6px; transform: rotate(20deg); }
+    .ms-mapa .pino { position: absolute; left: 44%; top: 36%; color: #CA3438; animation: surgeApp .5s ease-out both; }
+    .ms-mapa .pino svg { width: 30px; height: 30px; }
+    .ms-mapa-tag { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); background: #FFF; border-radius: 10px; padding: 6px 10px; font-size: 9px; font-weight: 700; box-shadow: 0 3px 10px rgba(0,0,0,.15); white-space: nowrap; }
+    .ms-agenda { position: absolute; inset: 16px 0 0; background: #F2F2F7; padding: 8px; color: #000; }
+    .ms-agenda-cab { display: flex; justify-content: space-between; align-items: center; font-size: 9px; margin-bottom: 10px; }
+    .ms-agenda-cab span { color: #0A84FF; font-weight: 600; padding: 2px 4px; }
+    .ms-agenda-campo { background: #FFF; border-radius: 8px; padding: 8px; font-size: 9px; margin-bottom: 6px; }
+    .ms-ok { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #0A84FF; font-size: 10px; }
+    .ms-ok svg { width: 40px; height: 40px; animation: surgeApp .5s ease-out both; }
+    .ms-doc { position: absolute; inset: 16px 0 0; background: #FFF; padding: 14px 12px; }
+    .ms-doc b { display: block; font-size: 10px; margin-bottom: 10px; }
+    .ms-doc i { display: block; height: 6px; border-radius: 3px; background: #E3E7ED; margin-bottom: 7px; }
+    .ms-pessoa { display: flex; justify-content: space-between; align-items: center; border: 1px solid #D4D9E2; border-radius: 9px; padding: 6px 8px; margin-bottom: 5px; font-size: 8.5px; font-weight: 600; }
+    .ms-pessoa em { font-style: normal; background: #25A55F; color: #FFF; border-radius: 7px; padding: 3px 7px; font-size: 7.5px; }
     /* Menu de três linhas */
     .btn-menu[aria-expanded="true"] { background: var(--azul-escuro); color: #FFFFFF; border-color: var(--azul-escuro); }
     .menu-fundo { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.25); }
@@ -2361,51 +2431,145 @@
       }
     };
 
-    var tempos = [];
-    function pararTutorial() { tempos.forEach(clearTimeout); tempos = []; }
+    /* --- Motor das animações (passo a passo com "dedo") --- */
+    function criarAnimacao(roteiro) {
+      var timers = [];
+      var box = el('div', 'tutorial');
+      var cel = el('div', 'cel-mock'), tela = el('div', 'cel-tela' + (roteiro.escuro ? ' escura' : ''));
+      roteiro.cenas.forEach(function (html) { var c = el('div', 'cena'); c.innerHTML = html; tela.appendChild(c); });
+      var dedo = el('div', 'dedo'); tela.appendChild(dedo);
+      cel.appendChild(tela); box.appendChild(cel);
+      var ol = el('ol', 'passos-txt');
+      roteiro.passos.forEach(function (p, i) { var li = el('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + p + '</span>'; ol.appendChild(li); });
+      box.appendChild(ol);
+      var cenas = tela.querySelectorAll('.cena'), itens = ol.querySelectorAll('li');
+      function parar() { timers.forEach(clearTimeout); timers = []; }
+      function passo(i) {
+        if (i >= cenas.length) i = 0;
+        Array.prototype.forEach.call(cenas, function (c, k) { c.classList.toggle('ativa', k === i); });
+        Array.prototype.forEach.call(itens, function (li, k) { li.classList.toggle('atual', k === Math.min(i, itens.length - 1)); });
+        tela.querySelectorAll('.realce').forEach(function (a) { a.classList.remove('realce'); });
+        var alvo = i < cenas.length - 1 ? cenas[i].querySelector('.alvo') : null;
+        if (!alvo) { // última cena: o resultado; depois recomeça
+          dedo.classList.remove('visivel');
+          timers.push(setTimeout(function () { passo(0); }, 3200));
+          return;
+        }
+        timers.push(setTimeout(function () {
+          var r = alvo.getBoundingClientRect(), base = tela.getBoundingClientRect();
+          dedo.style.left = (r.left - base.left + r.width / 2) + 'px';
+          dedo.style.top = (r.top - base.top + r.height / 2) + 'px';
+          dedo.classList.add('visivel');
+        }, 500));
+        timers.push(setTimeout(function () { alvo.classList.add('realce'); dedo.classList.add('toque'); }, 1400));
+        timers.push(setTimeout(function () { dedo.classList.remove('toque'); }, 1650));
+        timers.push(setTimeout(function () { passo(i + 1); }, 2400));
+      }
+      return {
+        el: box,
+        iniciar: function () { parar(); dedo.style.left = '50%'; dedo.style.top = '75%'; timers.push(setTimeout(function () { passo(0); }, 50)); },
+        parar: parar
+      };
+    }
+
+    var animInstalar = null;
+    function pararTutorial() { if (animInstalar) animInstalar.parar(); }
     function mostrarTutorial(tipo) {
       pararTutorial();
       var t = TUTORIAIS[tipo], corpo = document.getElementById('instCorpo');
       document.getElementById('instTitulo').textContent = t.titulo;
       corpo.innerHTML = '';
-      var box = el('div', 'tutorial');
-      var cel = el('div', 'cel-mock'), tela = el('div', 'cel-tela');
-      t.cenas.forEach(function (html) { var c = el('div', 'cena'); c.innerHTML = html; tela.appendChild(c); });
-      var dedo = el('div', 'dedo'); tela.appendChild(dedo);
-      cel.appendChild(tela); box.appendChild(cel);
-      var ol = el('ol', 'passos-txt');
-      t.passos.forEach(function (p, i) { var li = el('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + p + '</span>'; ol.appendChild(li); });
-      box.appendChild(ol);
+      animInstalar = criarAnimacao(t);
+      var box = animInstalar.el;
       var acoes = el('div', 'tut-acoes');
       var outro = el('button', null, tipo === 'iphone' ? 'Ver no Android' : 'Ver no iPhone'); outro.type = 'button';
       outro.addEventListener('click', function () { mostrarTutorial(tipo === 'iphone' ? 'android' : 'iphone'); });
       var ok = el('button', 'btn-ok', 'Entendi'); ok.type = 'button'; ok.addEventListener('click', fecharInstalar);
       acoes.appendChild(outro); acoes.appendChild(ok); box.appendChild(acoes);
       corpo.appendChild(box);
+      animInstalar.iniciar();
+    }
 
-      var cenas = tela.querySelectorAll('.cena'), itens = ol.querySelectorAll('li');
-      function passo(i) {
-        Array.prototype.forEach.call(cenas, function (c, k) { c.classList.toggle('ativa', k === i); });
-        Array.prototype.forEach.call(itens, function (li, k) { li.classList.toggle('atual', k === i); });
-        tela.querySelectorAll('.realce').forEach(function (a) { a.classList.remove('realce'); });
-        var alvo = cenas[i].querySelector('.alvo');
-        if (!alvo) { // última cena: app na tela inicial
-          dedo.classList.remove('visivel');
-          tempos.push(setTimeout(function () { passo(0); }, 3200));
-          return;
-        }
-        tempos.push(setTimeout(function () {
-          var r = alvo.getBoundingClientRect(), base = tela.getBoundingClientRect();
-          dedo.style.left = (r.left - base.left + r.width / 2) + 'px';
-          dedo.style.top = (r.top - base.top + r.height / 2) + 'px';
-          dedo.classList.add('visivel');
-        }, 500));
-        tempos.push(setTimeout(function () { alvo.classList.add('realce'); dedo.classList.add('toque'); }, 1400));
-        tempos.push(setTimeout(function () { dedo.classList.remove('toque'); }, 1650));
-        tempos.push(setTimeout(function () { passo(i + 1); }, 2400));
+    /* --- Telas do site desenhadas, para os vídeos do Suporte --- */
+    var MS = {
+      sino: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>',
+      menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+      lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+      cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+      pino: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+      doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>'
+    };
+    function msTopo(alvoMenu) {
+      return '<div class="m-status"></div><div class="ms-topo"><span class="ms-pill">‹ Início</span><span class="ms-redondo laranja">' + MS.sino + '</span><span class="ms-redondo' + (alvoMenu ? ' alvo' : '') + '">' + MS.menu + '</span></div>';
+    }
+    function msCard(o) {
+      o = o || {};
+      return '<div class="ms-card"><div class="ms-card-cab"><b>' + (o.nome || 'Central') + '</b><span class="ms-selo">' + (o.selo || 'Faltam 12 dias') + '</span></div>' +
+        '<div class="ms-cid">' + (o.cidade || 'Resplendor') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Domingo, 03 de janeiro · 09:30') + '</div>' +
+        (o.relatorio ? '<div class="ms-btn verde' + (o.relatorio === 'alvo' ? ' alvo' : '') + '">' + MS.doc + 'Relatório</div>' : '') +
+        (o.aberto ? '<div class="ms-det"><div><small>Setor</small>Setor 3</div><div><small>Encarregado Regional</small>Fulano de Tal</div></div>' +
+          '<div class="ms-btn' + (o.alvoLocal ? ' alvo' : '') + '" style="background:#34A853">' + MS.pino + 'Localização</div>' +
+          '<div class="ms-btn' + (o.alvoAgenda ? ' alvo' : '') + '" style="background:#4285F4">' + MS.sino + 'Lembrar-me</div>'
+          : o.relatorio ? '' : '<div class="ms-ver' + (o.alvoVer ? ' alvo' : '') + '">Ver detalhes ⌄</div>') + '</div>';
+    }
+    function msCardAberto(o) { return msCard(o); }
+    function msBusca(texto, alvoBusca, alvoFiltro) {
+      return '<div class="ms-busca"><span class="ms-campo' + (alvoBusca ? ' alvo' : '') + '">' + MS.lupa + (texto ? '<b>' + texto + '</b>' : 'Buscar igreja ou cidade') + '</span><span class="ms-filtros' + (alvoFiltro ? ' alvo' : '') + '">Filtros</span></div>';
+    }
+    function msMenu(alvo) {
+      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['sup', 'Suporte']];
+      return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
+    }
+    function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
+
+    var ROTEIROS = {
+      detalhes: { passos: ['Toque em <b>Ver detalhes</b> no card do evento.', 'Aparecem o setor, os responsáveis e os botões.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + msCard({ cidade: 'Tarumirim' }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ aberto: 1 }) + '</div>'] },
+      localizacao: { passos: ['Abra os detalhes do evento.', 'Toque no botão verde <b>Localização</b>.', 'O mapa abre com o caminho até a igreja.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoLocal: 1 }) + '</div>',
+          '<div class="ms-mapa"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span class="pino">' + MS.pino + '</span><span class="ms-mapa-tag">Central · Resplendor</span></div>'] },
+      agenda: { passos: ['Abra os detalhes do evento.', 'Toque no botão azul <b>Lembrar-me</b>.', 'Na agenda do celular, toque em <b>Adicionar</b> (ou Salvar).', 'Pronto: o evento fica salvo com aviso.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoAgenda: 1 }) + '</div>',
+          '<div class="m-status"></div><div class="ms-agenda"><div class="ms-agenda-cab"><span>Cancelar</span><b>Novo evento</b><span class="alvo">Adicionar</span></div><div class="ms-agenda-campo">Ensaio Local · Central</div><div class="ms-agenda-campo">Resplendor</div><div class="ms-agenda-campo">Dom, 03 jan · 09:30 – 11:00</div></div>',
+          '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok">' + MS.check + '<b>Evento salvo na agenda</b></div></div>'] },
+      buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Filtros</b>.', 'Escolha as opções e toque em <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 1) + msCard() + msCard({ cidade: 'Tarumirim' }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor', 0, 1) + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Filtros</b><small>Dia da semana</small><div class="ms-chips"><span>Todos</span><span class="on">Domingo 3</span><span>Sábado 2</span></div><small>Horário</small><div class="ms-chips"><span>09:30 2</span><span>19:30 1</span></div><div class="ms-mostrar alvo">Mostrar 3 resultados</div></div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msCard() + '</div>'] },
+      calendario: { passos: ['Toque em <b>Calendário</b>, no topo da tela.', 'Toque num dia com bolinha colorida.', 'Aparecem os eventos daquele dia.'],
+        cenas: [msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span class="on">Listagem</span><span class="alvo">Calendário</span></div>' + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>',
+          msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
+      relatorio: { passos: ['Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + '<div class="ms-abas"><span class="alvo">Passados</span><span class="on">Próximos</span></div>' + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + '<div class="ms-abas"><span class="on">Passados</span><span>Próximos</span></div>' + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
+          '<div class="m-status"></div><div class="ms-doc"><b>Relatório do Ensaio Regional</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
+      atualizar: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Atualizar dados</b>.', 'Aparece “Informações atualizadas”.'],
+        cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('atualizar'),
+          msTopo() + msLista() + '<div class="ms-toast">Informações atualizadas</div>'] },
+      tema: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Tema escuro</b> (ou Tema claro).', 'A tela muda de cor. O site lembra a sua escolha.'],
+        cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('tema'),
+          '<div class="ms-escuro-tudo">' + msTopo() + msLista() + '</div>'] },
+      secretarios: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Secretários da Música</b>.', 'Toque em <b>WhatsApp</b> para falar com um deles.'],
+        cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('sec'),
+          msTopo() + msLista() + '<div class="m-escuro"></div><div class="ms-painel"><b>Secretários da Música</b>' +
+            ['Secretário 1', 'Secretário 2', 'Secretário 3'].map(function (n, i) { return '<div class="ms-pessoa"><span>' + n + '</span><em' + (i === 0 ? ' class="alvo"' : '') + '>WhatsApp</em></div>'; }).join('') + '</div>',
+          '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok" style="color:#038B59">' + MS.check + '<b>Conversa aberta no WhatsApp</b></div></div>'] }
+    };
+    function msCalendario() {
+      var h = '<div class="ms-cal"><div class="ms-cal-cab">‹ <b>Janeiro 2027</b> ›</div><div class="ms-cal-grade">';
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach(function (d) { h += '<span class="sem">' + d + '</span>'; });
+      for (var i = 0; i < 5; i++) h += '<span></span>';
+      for (var d = 1; d <= 31; d++) {
+        var pts = { 3: ['#033D60'], 9: ['#033D60'], 10: ['#038B59'], 17: ['#033D60', '#CA3438'], 24: ['#033D60'], 31: ['#CA3438'] }[d] || [];
+        h += '<span class="dia' + (d === 17 ? ' alvo' : '') + '">' + d + '<i>' + pts.map(function (c) { return '<b style="background:' + c + '"></b>'; }).join('') + '</i></span>';
       }
-      dedo.style.left = '50%'; dedo.style.top = '75%';
-      tempos.push(setTimeout(function () { passo(0); }, 50));
+      return h + '</div></div>';
     }
 
     /* ---------- Menu de três linhas ---------- */
@@ -2528,7 +2692,7 @@
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
         '<p>Nas telas de eventos, o <b>sino</b> no topo traz dicas rápidas de uso. Quando ele pisca com um número, há dicas novas para ver.</p>' },
-      { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', r:
+      { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', anim: 'detalhes', r:
         '<p>Toque em <b>Ver detalhes</b> no card do evento. Aparecem o setor, os responsáveis, os convocados e os botões.</p>' +
         '<p>Para fechar, toque em <b>Ocultar detalhes</b>, no fim do card.</p>' },
       { cor: '#E07B00', ic: ICONES.relogio, p: 'O que significam as etiquetas coloridas?', r:
@@ -2537,15 +2701,15 @@
         '<li><span class="ex verde">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
         '<li><span class="ex laranja">Horário alterado só neste mês</span> o ensaio deste mês mudou de data ou horário. Nos detalhes, a <b>Observação</b> mostra o que mudou. Nos meses seguintes volta ao normal.</li>' +
         '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' },
-      { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', r:
+      { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', anim: 'localizacao', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. O Google Maps abre com o endereço da igreja.</p>' +
         '<p>As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. Em alguns lugares foi usado um <b>endereço bem próximo</b>, porque o Google Maps não encontra o da igreja: chegando lá, a igreja estará à vista.</p>' +
         '<p>Se aparecer <b>“Aguardando endereço”</b>, a localização ainda não foi cadastrada.</p>' },
-      { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', r:
+      { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', anim: 'agenda', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex agenda">Lembrar-me</span>. O evento já vai com nome, data, horário e local.</p>' +
         '<ul><li><b>iPhone:</b> abre o Calendário. Toque em <b>Adicionar</b>.</li>' +
         '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' },
-      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', r:
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
         '<li><b>Filtros:</b> escolha tipo, data, cidade, dia da semana, horário e outros. Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu.</li>' +
         '<li><b>Data:</b> escolha um ou mais <b>meses</b>, ou um <b>período</b> (De / Até).</li>' +
@@ -2553,35 +2717,38 @@
         '<li><b>Todos:</b> o botão azul-claro marca todas as opções de uma vez.</li>' +
         '<li><b>Setores:</b> nos ensaios locais, escolha um ou mais setores.</li></ul>' +
         '<p>Ao rolar a lista, aparece um <b>funil</b> no topo para abrir os filtros sem voltar para cima. Para ver tudo de novo, abra <b>Filtros</b> e toque em <b>Limpar tudo</b>.</p>' },
-      { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', r:
+      { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', anim: 'calendario', r:
         '<p>No topo de cada tela, toque em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
         '<ul><li><span class="bola" style="background:var(--cor-reuniao)"></span> Reunião</li>' +
         '<li><span class="bola" style="background:var(--cor-local)"></span> Ensaio Local</li>' +
         '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li>' +
         '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
-      { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', r:
+      { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', anim: 'relatorio', r:
         '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex verde">Relatório</span>.</p>' +
         '<p>Se o botão estiver <span class="ex vermelho">⊘ Relatório</span>, o relatório ainda não foi publicado.</p>' +
         '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
       { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'O que são “Passados” e “Próximos”?', r:
         '<p><b>Próximos</b> mostra o que ainda vai acontecer, do mais perto para o mais longe. <b>Passados</b> mostra o que já aconteceu.</p>' +
         '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
-      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', p: 'Como vejo as informações mais recentes?', r:
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', p: 'Como vejo as informações mais recentes?', anim: 'atualizar', r:
         '<p>Toque no <b>menu ☰</b>, no canto superior direito, e depois em <b>Atualizar dados</b>. O site busca tudo de novo e mostra “Informações atualizadas”.</p>' +
         '<p>A sua busca e os filtros escolhidos continuam como estavam.</p>' },
-      { cor: '#033D60', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>', p: 'Como deixo a tela escura?', r:
+      { cor: '#033D60', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>', p: 'Como deixo a tela escura?', anim: 'tema', r:
         '<p>Toque no <b>menu ☰</b>, no canto superior direito, e depois em <b>Tema escuro</b> (ou <b>Tema claro</b>). O site lembra a sua escolha.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>', p: 'Como coloco o site na tela do celular?', r:
         '<p>Toque no <b>menu ☰</b> e depois em <b>Instalar o app</b>. Escolha Android ou iPhone e siga o passo a passo animado.</p>' +
+        '<button class="btn-tentar" type="button" data-abrir="instalar">Ver o passo a passo</button>' +
         '<ul><li><b>iPhone:</b> Compartilhar → Ver Mais → Adicionar à Tela de Início → Adicionar.</li>' +
         '<li><b>Android:</b> três pontinhos → Instalar e criar atalho → Instalar.</li></ul>' +
         '<p>Assim a agenda fica com um ícone, como um aplicativo.</p>' },
-      { cor: '#038B59', ic: ICONE_WHATS, p: 'Achei uma informação errada. O que faço?', r:
+      { cor: '#038B59', ic: ICONE_WHATS, p: 'Achei uma informação errada. O que faço?', anim: 'secretarios', r:
         '<p>Fale com um dos <b>Secretários da Música</b> pelo WhatsApp. As informações do site são atualizadas por eles.</p>' +
         '<button class="btn-tentar" type="button" data-abrir="secretarios">Ver Secretários da Música</button>' }
     ];
 
+    var videosAjuda = [];
+    function pararVideosAjuda() { videosAjuda.forEach(function (v) { v.parar(); }); videosAjuda = []; }
     function montarAjuda() {
       var lista = document.getElementById('ajudaLista');
       if (lista.childNodes.length) return;
@@ -2598,13 +2765,27 @@
         var envolve = el('div');
         var tx = el('div', 'ajuda-texto');
         tx.innerHTML = a.r; // texto fixo escrito aqui no código
+        var video = null;
+        if (a.anim) { var lugar = el('div', 'ajuda-video'); envolve.appendChild(lugar); }
         envolve.appendChild(tx);
         resp.appendChild(envolve);
         item.appendChild(b);
         item.appendChild(resp);
-        b.addEventListener('click', function () { item.classList.toggle('aberto'); });
+        b.addEventListener('click', function () {
+          var abrir = !item.classList.contains('aberto');
+          item.classList.toggle('aberto');
+          if (!a.anim) return;
+          if (abrir) {
+            pararVideosAjuda();
+            if (!video) { video = criarAnimacao(ROTEIROS[a.anim]); lugar.appendChild(video.el); }
+            videosAjuda.push(video);
+            video.iniciar();
+          } else if (video) video.parar();
+        });
         lista.appendChild(item);
       });
+      var botaoInst = lista.querySelector('[data-abrir="instalar"]');
+      if (botaoInst) botaoInst.addEventListener('click', function () { pararVideosAjuda(); mostrarEscolha(); abrirPainel(fundoInstalar); });
       var botaoSec = lista.querySelector('[data-abrir="secretarios"]');
       // Abre o card dos secretários por cima da tela de suporte (ao fechar, continua no suporte)
       if (botaoSec) botaoSec.addEventListener('click', function () {
@@ -2627,6 +2808,7 @@
     document.getElementById('btnAjuda').addEventListener('click', abrirAjuda);
 
     function voltarHome() {
+      pararVideosAjuda();
       estado.secao = null;
       document.getElementById('telaAjuda').hidden = true;
       document.getElementById('telaSecao').hidden = true;
