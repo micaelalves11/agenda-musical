@@ -114,6 +114,97 @@
     .dica .ic svg { width: 20px; height: 20px; }
     .dica b { display: block; font-size: 15px; color: var(--titulo); margin-bottom: 2px; }
     .dica span { font-size: 14px; color: var(--suave); line-height: 1.4; }
+    /* ================= Instalar o app ================= */
+    .faixa-instalar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 6;
+      max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px;
+      background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      transform: translateY(140%); transition: transform .35s ease-out; }
+    .faixa-instalar.visivel { transform: none; }
+    .faixa-instalar .logo-mini { width: 44px; height: 44px; }
+    .faixa-instalar .fi-tx { flex: 1; min-width: 0; }
+    .faixa-instalar b { display: block; font-size: 15px; color: var(--titulo); }
+    .faixa-instalar small { font-size: 12.5px; color: var(--suave); }
+    .faixa-instalar .fi-sim { border: 0; border-radius: 12px; padding: 10px 14px; background: var(--azul-escuro); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    [data-tema="escuro"] .faixa-instalar .fi-sim { background: var(--azul); color: #0B121D; }
+    .faixa-instalar .fi-nao { border: 0; background: none; color: var(--suave); font: inherit; font-size: 13px; cursor: pointer; padding: 6px; }
+    .painel-instalar { max-height: 94vh; overflow-y: auto; }
+    .painel-instalar h3 { margin-bottom: 6px; }
+    .passos-txt li span b { color: var(--titulo); }
+    .painel-instalar .sub { color: var(--suave); font-size: 14px; margin: 0 0 16px; }
+    .escolha-cel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .escolha-cel button { position: relative; padding: 18px 10px 14px; border: 1.5px solid var(--borda); border-radius: 16px; background: var(--cartao);
+      color: var(--titulo); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .escolha-cel button svg { width: 34px; height: 34px; color: var(--azul); }
+    .escolha-cel button.sugerido { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(10,145,204,.15); }
+    .escolha-cel button small { font-size: 11.5px; font-weight: 600; color: var(--azul); }
+    .tutorial { display: flex; flex-direction: column; align-items: center; }
+    .cel-mock { position: relative; width: 210px; height: 420px; border-radius: 34px; background: #0E0F11; padding: 9px; box-sizing: border-box;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25); margin-bottom: 14px; }
+    .cel-tela { position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #FFFFFF; font-size: 10px; color: #033D60; }
+    .cena { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+    .cena.ativa { opacity: 1; }
+    .dedo { position: absolute; z-index: 9; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+      background: rgba(255,255,255,.55); border: 2.5px solid rgba(224,123,0,.95); box-shadow: 0 2px 8px rgba(0,0,0,.3);
+      transition: left .7s ease-in-out, top .7s ease-in-out, opacity .3s, transform .15s; opacity: 0; pointer-events: none; }
+    .dedo.visivel { opacity: 1; }
+    .dedo.toque { transform: scale(.75); }
+    .dedo.toque::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(224,123,0,.9); animation: ondaToque .5s ease-out forwards; }
+    @keyframes ondaToque { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+    .alvo.realce { outline: 2.5px solid #E07B00; outline-offset: 1px; border-radius: 8px; }
+    /* peças do celular desenhado */
+    .m-status { height: 18px; }
+    .m-barra { display: flex; align-items: center; gap: 6px; padding: 4px 8px 6px; background: #2B2D31; color: #E6E6E6; }
+    .m-barra .url { flex: 1; height: 20px; border-radius: 10px; background: #4A4C52; display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: #DADADA; }
+    .m-ic { width: 20px; height: 20px; display: grid; place-items: center; }
+    .m-ic svg { width: 15px; height: 15px; }
+    .m-site { padding: 8px 10px; }
+    .m-site .topo-m { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 10px; margin-bottom: 10px; }
+    .m-site .topo-m svg { width: 18px; height: 18px; }
+    .m-site h4 { margin: 0 0 2px; text-align: center; font-size: 11.5px; line-height: 1.2; }
+    .m-site .ano { text-align: center; font-size: 8px; color: #5B6B7D; margin-bottom: 8px; }
+    .m-site .bt { height: 22px; border-radius: 7px; margin-bottom: 5px; color: #FFF; font-weight: 700; font-size: 8.5px; display: flex; align-items: center; padding-left: 8px; }
+    .m-folha { position: absolute; left: 6px; right: 6px; border-radius: 16px; background: #3A3C41; color: #F2F2F2; padding: 8px; box-sizing: border-box; }
+    .m-folha .cab { display: flex; align-items: center; gap: 6px; padding-bottom: 7px; border-bottom: 1px solid #55575C; margin-bottom: 7px; }
+    .m-folha .cab i { width: 26px; height: 26px; border-radius: 6px; background: #FFF; display: grid; place-items: center; }
+    .m-folha .cab i svg { width: 18px; height: 18px; }
+    .m-folha .cab b { font-size: 9px; } .m-folha .cab small { display: block; font-size: 7.5px; color: #B9BBC0; }
+    .m-apps { display: flex; justify-content: space-between; padding: 2px 2px 8px; border-bottom: 1px solid #55575C; margin-bottom: 8px; }
+    .m-apps span { width: 34px; height: 34px; border-radius: 9px; }
+    .m-acoes { display: flex; justify-content: space-between; }
+    .m-acoes div { width: 42px; text-align: center; font-size: 7px; line-height: 1.15; color: #E6E6E6; }
+    .m-acoes div i { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 3px; border-radius: 50%; background: #55585E; }
+    .m-acoes div i svg { width: 14px; height: 14px; }
+    .m-lista { border-radius: 12px; background: #4A4C52; margin-bottom: 7px; }
+    .m-lista div { display: flex; align-items: center; gap: 7px; padding: 7px 9px; font-size: 9px; border-bottom: 1px solid #5A5C62; }
+    .m-lista div:last-child { border-bottom: 0; }
+    .m-lista svg { width: 12px; height: 12px; flex: none; }
+    .m-dialogo-cab { display: flex; align-items: center; gap: 6px; padding: 6px 0 9px; }
+    .m-dialogo-cab .x { width: 22px; height: 22px; border-radius: 50%; background: #3A3C41; display: grid; place-items: center; }
+    .m-dialogo-cab .x svg { width: 10px; height: 10px; }
+    .m-dialogo-cab b { flex: 1; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-dialogo-cab .add { padding: 5px 9px; border-radius: 12px; background: #7FB2F5; color: #FFF; font-weight: 700; font-size: 9px; }
+    .m-menu-and { position: absolute; right: 6px; top: 46px; width: 150px; border-radius: 12px; background: #3A3C41; color: #EDEDED; padding: 4px 0; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+    .m-menu-and div { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 8.5px; }
+    .m-menu-and svg { width: 11px; height: 11px; flex: none; }
+    .m-baixo { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #2B2D31; color: #E6E6E6; display: flex; justify-content: space-around; align-items: center; }
+    .m-baixo svg { width: 14px; height: 14px; }
+    .m-escuro { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+    .m-inicio { position: absolute; inset: 0; background: linear-gradient(160deg, #6a8fb3, #2b4a6b); display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 14px 0; padding: 40px 10px; }
+    .m-inicio .app { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #FFF; font-size: 7px; }
+    .m-inicio .app span { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,.35); }
+    .m-inicio .app.novo span { background: #FFF; display: grid; place-items: center; animation: surgeApp .6s .3s ease-out both; }
+    .m-inicio .app.novo span svg { width: 28px; height: 28px; }
+    @keyframes surgeApp { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+    .m-pronto { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: #038B59; color: #FFF; font-weight: 700; font-size: 11px; padding: 7px 14px; border-radius: 20px; white-space: nowrap; }
+    .passos-txt { list-style: none; margin: 0 0 16px; padding: 0; width: 100%; text-align: left; }
+    .passos-txt li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 12px; font-size: 14px; color: var(--suave); transition: background .2s, color .2s; }
+    .passos-txt li .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--cinza); color: var(--titulo); font-size: 12px; display: grid; place-items: center; }
+    .passos-txt li.atual { background: rgba(224,123,0,.12); color: var(--titulo); }
+    .passos-txt li.atual .n { background: #E07B00; color: #FFF; }
+    .tut-acoes { display: flex; gap: 10px; width: 100%; }
+    .tut-acoes button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid var(--borda); background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .tut-acoes .btn-ok { border: 0; background: var(--azul-escuro); color: #FFFFFF; font-weight: 700; }
+    [data-tema="escuro"] .tut-acoes .btn-ok { background: var(--azul); color: #0B121D; }
     /* Menu de três linhas */
     .btn-menu[aria-expanded="true"] { background: var(--azul-escuro); color: #FFFFFF; border-color: var(--azul-escuro); }
     .menu-fundo { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.25); }
@@ -554,15 +645,7 @@
     .marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo-mini { width: 40px; height: 40px; flex: none; }
     /* Logo: calendário com a sigla CCB (cores mudam no tema escuro) */
-    .logo-mini .lg-pagina { fill: #FFFFFF; stroke: #033D60; }
-    .logo-mini .lg-topo, .logo-mini .lg-aro { fill: #033D60; }
-    .logo-mini .lg-dia { fill: #D4D9E2; }
-    .logo-mini .lg-hoje { fill: #0A91CC; }
-    [data-tema="escuro"] .logo-mini .lg-pagina { fill: #1E2025; stroke: #678CE7; }
-    [data-tema="escuro"] .logo-mini .lg-topo { fill: #2F4A8A; }
-    [data-tema="escuro"] .logo-mini .lg-aro { fill: #678CE7; }
-    [data-tema="escuro"] .logo-mini .lg-dia { fill: #2E3037; }
-    [data-tema="escuro"] .logo-mini .lg-hoje { fill: #678CE7; }
+    [data-tema="escuro"] .logo-mini:not(.lg-fixo) { --lg-pagina: #1E2025; --lg-borda: #678CE7; --lg-topo: #2F4A8A; --lg-aro: #678CE7; --lg-dia: #2E3037; --lg-hoje: #678CE7; }
     .marca-nome { font-size: 17px; font-weight: 700; color: var(--titulo); letter-spacing: -.2px; white-space: nowrap; }
     .cabecalho { text-align: center; padding: 30px 0 26px; }
     .regional {
@@ -727,7 +810,7 @@
         Início
       </button>
       <div class="marca surgir" id="marca" style="--d:0">
-        <svg class="logo-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo Agenda Musical CCB"><rect x='6' y='10' width='52' height='48' rx='9' class='lg-pagina' stroke-width='3'/><path d='M7.5 19a7.5 7.5 0 0 1 7.5-7.5h34a7.5 7.5 0 0 1 7.5 7.5v7h-49z' class='lg-topo'/><rect x='17' y='5' width='5' height='9' rx='2.5' class='lg-aro'/><rect x='42' y='5' width='5' height='9' rx='2.5' class='lg-aro'/><text x='32' y='23.8' text-anchor='middle' font-family='Inter,Arial,Helvetica,sans-serif' font-weight='800' font-size='11.5' letter-spacing='.6' fill='#FFFFFF'>CCB</text><rect x='13' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='23.5' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='34' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='44.5' y='32' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='13' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='23.5' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/><rect x='34' y='41.5' width='7' height='6' rx='1.6' class='lg-hoje'/><rect x='44.5' y='41.5' width='7' height='6' rx='1.6' class='lg-dia'/></svg>
+        <svg class="logo-mini" viewBox="0 0 64 64" role="img" aria-label="Logo Agenda Musical CCB"><use href="#logoSimbolo"/></svg>
         <span class="marca-nome" id="titulo">Agenda Musical</span>
       </div>
       <div class="topo-dir">
@@ -753,6 +836,8 @@
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logoSimbolo" viewBox="0 0 64 64"><rect x='6' y='10' width='52' height='48' rx='9' style='fill:var(--lg-pagina,#FFF);stroke:var(--lg-borda,#033D60)' stroke-width='3'/><path d='M7.5 19a7.5 7.5 0 0 1 7.5-7.5h34a7.5 7.5 0 0 1 7.5 7.5v7h-49z' style='fill:var(--lg-topo,#033D60)'/><rect x='17' y='5' width='5' height='9' rx='2.5' style='fill:var(--lg-aro,#033D60)'/><rect x='42' y='5' width='5' height='9' rx='2.5' style='fill:var(--lg-aro,#033D60)'/><text x='32' y='23.8' text-anchor='middle' font-family='Inter,Arial,Helvetica,sans-serif' font-weight='800' font-size='11.5' letter-spacing='.6' fill='#FFFFFF'>CCB</text><rect x='13' y='32' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='23.5' y='32' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='34' y='32' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='44.5' y='32' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='13' y='41.5' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='23.5' y='41.5' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/><rect x='34' y='41.5' width='7' height='6' rx='1.6' style='fill:var(--lg-hoje,#0A91CC)'/><rect x='44.5' y='41.5' width='7' height='6' rx='1.6' style='fill:var(--lg-dia,#D4D9E2)'/></symbol></svg>
+
     <!-- Menu (três linhas) -->
     <div class="menu-fundo" id="menuFundo" hidden></div>
     <nav class="menu-topo" id="menuTopo" hidden aria-label="Menu">
@@ -772,6 +857,10 @@
       <button type="button" class="menu-item" data-acao="secretarios">
         <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <span class="mt">Secretários da Música</span>
+      </button>
+      <button type="button" class="menu-item" data-acao="instalar" id="menuInstalar">
+        <span class="mi" style="--c:#E07B00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg></span>
+        <span class="mt">Instalar o app<small>Abrir direto da tela do celular</small></span>
       </button>
       <div class="menu-sep"></div>
       <button type="button" class="menu-item" data-acao="suporte">
@@ -917,6 +1006,23 @@
       <h3 id="avisoTitulo"></h3>
       <p id="avisoTexto"></p>
       <button class="btn-ok" type="button" id="btnOk">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Instalar o app -->
+  <div class="faixa-instalar" id="faixaInstalar" role="dialog" aria-label="Instalar o app" hidden>
+    <svg class="logo-mini" viewBox="0 0 64 64" aria-hidden="true"><use href="#logoSimbolo"/></svg>
+    <div class="fi-tx"><b>Instale o app da Agenda</b><small>Abra mais rápido, direto da tela do celular</small></div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <button class="fi-sim" type="button" id="faixaSim">Instalar</button>
+      <button class="fi-nao" type="button" id="faixaNao">Agora não</button>
+    </div>
+  </div>
+  <div class="fundo-aviso" id="fundoInstalar" aria-hidden="true">
+    <div class="painel painel-instalar" role="dialog" aria-modal="true" aria-labelledby="instTitulo">
+      <div class="alca"></div>
+      <h3 id="instTitulo">Instalar o app</h3>
+      <div id="instCorpo"></div>
     </div>
   </div>
 
@@ -2105,6 +2211,193 @@
     window.addEventListener('load', medirTopo);
     setTimeout(medirTopo, 0);
 
+    /* ================= Instalar o app ================= */
+    var CHAVE_INSTALAR = 'agenda_instalar_dispensado_v1';
+    var pedidoInstalar = null; // Android/Chrome: janela oficial "Instalar app"
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedidoInstalar = e; });
+    function jaInstalado() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function tipoCelular() {
+      var ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iphone';
+      if (/Android/i.test(ua)) return 'android';
+      return '';
+    }
+    window.addEventListener('appinstalled', function () { esconderFaixa(); atualizarMenuInstalar(); });
+    function atualizarMenuInstalar() { document.getElementById('menuInstalar').hidden = jaInstalado(); }
+    atualizarMenuInstalar();
+
+    var faixa = document.getElementById('faixaInstalar');
+    function esconderFaixa() { faixa.classList.remove('visivel'); setTimeout(function () { faixa.hidden = true; }, 400); }
+    function talvezMostrarFaixa() {
+      var dispensado = false;
+      try { dispensado = localStorage.getItem(CHAVE_INSTALAR) === '1'; } catch (e) {}
+      if (jaInstalado() || dispensado || document.getElementById('telaHome').hidden) return;
+      faixa.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { faixa.classList.add('visivel'); }); });
+    }
+    setTimeout(talvezMostrarFaixa, 1800);
+    document.getElementById('faixaNao').addEventListener('click', function () {
+      try { localStorage.setItem(CHAVE_INSTALAR, '1'); } catch (e) {}
+      esconderFaixa();
+    });
+    document.getElementById('faixaSim').addEventListener('click', function () { esconderFaixa(); iniciarInstalacao(); });
+
+    var fundoInstalar = document.getElementById('fundoInstalar');
+    fundoInstalar.addEventListener('click', function (e) { if (e.target === fundoInstalar) fecharInstalar(); });
+    function fecharInstalar() { pararTutorial(); fecharPainel(fundoInstalar); }
+
+    function iniciarInstalacao() {
+      // Android com a janela oficial disponível: instala com um toque
+      if (pedidoInstalar) {
+        var p = pedidoInstalar; pedidoInstalar = null;
+        p.prompt();
+        p.userChoice.then(function (r) { if (r && r.outcome === 'accepted') mostrarToast('App instalado!'); }).catch(function () {});
+        return;
+      }
+      mostrarEscolha();
+      abrirPainel(fundoInstalar);
+    }
+
+    var IC_CEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+    function mostrarEscolha() {
+      pararTutorial();
+      var corpo = document.getElementById('instCorpo');
+      document.getElementById('instTitulo').textContent = 'Instalar o app';
+      corpo.innerHTML = '<p class="sub">Qual é o seu celular? Vamos mostrar o passo a passo.</p>';
+      var g = el('div', 'escolha-cel'), sug = tipoCelular();
+      [['android', 'Android'], ['iphone', 'iPhone']].forEach(function (c) {
+        var b = el('button', sug === c[0] ? 'sugerido' : null);
+        b.type = 'button';
+        b.innerHTML = IC_CEL + '<span>' + c[1] + '</span>' + (sug === c[0] ? '<small>O seu parece ser este</small>' : '');
+        b.addEventListener('click', function () { mostrarTutorial(c[0]); });
+        g.appendChild(b);
+      });
+      corpo.appendChild(g);
+      var f = el('button', 'btn-ok', 'Fechar'); f.type = 'button';
+      f.addEventListener('click', fecharInstalar);
+      corpo.appendChild(f);
+    }
+
+    /* --- Celular desenhado (cenas do passo a passo) --- */
+    var S = {
+      share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>',
+      pontos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+      pontosV: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+      mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+      seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+      x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      linha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16"/></svg>',
+      instalar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M8 20h8"/></svg>',
+      casa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>'
+    };
+    var LOGO_M = '<svg class="logo-mini lg-fixo" viewBox="0 0 64 64" style="width:100%;height:100%"><use href="#logoSimbolo"/></svg>';
+    function siteM() {
+      return '<div class="m-site"><div class="topo-m"><span style="width:18px;height:18px;display:block">' + LOGO_M + '</span>Agenda Musical</div>' +
+        '<h4>Regional Governador Valadares</h4><div class="ano">Ano 2027</div>' +
+        '<div class="bt" style="background:#0A91CC">Todos</div><div class="bt" style="background:#033D60">Ensaios Locais</div>' +
+        '<div class="bt" style="background:#CA3438">Ensaios Regionais</div><div class="bt" style="background:#038B59">Reuniões</div></div>';
+    }
+    function lista(itens) {
+      return '<div class="m-lista">' + itens.map(function (t) {
+        return '<div' + (t.alvo ? ' class="alvo"' : '') + '>' + (t.ic || S.linha) + '<span>' + t.tx + '</span></div>';
+      }).join('') + '</div>';
+    }
+    function telaInicio() {
+      var apps = ''; for (var k = 0; k < 7; k++) apps += '<div class="app"><span></span>App</div>';
+      return '<div class="m-inicio">' + apps + '<div class="app novo"><span>' + LOGO_M + '</span>Agenda Musical RGV</div></div><div class="m-pronto">Pronto! O app está instalado</div>';
+    }
+    var TUTORIAIS = {
+      iphone: {
+        titulo: 'Instalar no iPhone',
+        passos: ['Toque em <b>Compartilhar</b>, no canto superior esquerdo.', 'Toque em <b>Ver Mais</b>, a última opção.',
+          'Toque em <b>Adicionar à Tela de Início</b>.', 'Toque em <b>Adicionar</b>, no canto superior direito.'],
+        cenas: [
+          '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic alvo">' + S.share + '</span><span class="url">micaelalves11.github.io</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM(),
+          '<div class="m-status" style="background:#2B2D31"></div><div class="m-barra"><span class="m-ic">' + S.share + '</span><span class="url">micaelalves11.github.io</span><span class="m-ic">' + S.pontos + '</span></div>' + siteM() +
+            '<div class="m-escuro"></div><div class="m-folha" style="top:50px"><div class="cab"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGV</b><small>micaelalves11.github.io</small></div></div>' +
+            '<div class="m-apps"><span style="background:#2F7BF6"></span><span style="background:#4CD964"></span><span style="background:#3B8CF7"></span><span style="background:#33C759"></span></div>' +
+            '<div class="m-acoes"><div><i>' + S.linha + '</i>Copiar</div><div><i>' + S.linha + '</i>Enviar</div><div><i>' + S.linha + '</i>Lista de leitura</div><div><i class="alvo">' + S.seta + '</i>Ver Mais</div></div></div>',
+          '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:8px;color:#F2F2F2">' +
+            '<div class="m-folha" style="position:static;background:transparent;padding:0 0 6px"><div class="cab" style="border:0"><i>' + LOGO_M + '</i><div><b>Agenda Musical RGV</b><small>micaelalves11.github.io</small></div></div></div>' +
+            lista([{ tx: 'Adicionar aos favoritos' }, { tx: 'Criar um QR code' }, { tx: 'Buscar na página' }, { tx: 'Imprimir' }]) +
+            lista([{ tx: 'Adicionar à Tela de Início', ic: S.mais, alvo: 1 }, { tx: 'Adicionar à Nota Rápida' }, { tx: 'Abrir no Safari' }]) + '</div>',
+          '<div class="m-status" style="background:#1C1C1E"></div><div style="position:absolute;inset:18px 0 0;background:#1C1C1E;padding:6px 8px;color:#F2F2F2">' +
+            '<div class="m-dialogo-cab"><span class="x">' + S.x + '</span><b>Adicionar à Tela de Início</b><span class="add alvo">Adicionar</span></div>' +
+            '<div style="display:flex;gap:8px;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px"><span style="width:34px;height:34px;background:#FFF;border-radius:8px;display:grid;place-items:center"><span style="width:26px;height:26px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Agenda Musical RGV</b><div style="font-size:7.5px;color:#9A9AA0">https://micaelalves11.github.io/…</div></div></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;background:#2C2C2E;border-radius:10px;padding:8px;margin-top:8px;font-size:9px">Abrir como app web<span style="width:28px;height:16px;border-radius:8px;background:#34C759;position:relative"><i style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFF"></i></span></div></div>',
+          telaInicio()
+        ]
+      },
+      android: {
+        titulo: 'Instalar no Android',
+        passos: ['Toque nos <b>três pontinhos</b>, no canto inferior direito.', 'Toque em <b>Instalar e criar atalho</b>.',
+          'Toque em <b>Instalar</b> e confirme.'],
+        cenas: [
+          '<div class="m-status" style="background:#111"></div><div class="m-barra" style="background:#111"><span class="url">micaelalves11.github.io/agenda…</span></div>' + siteM() +
+            '<div class="m-baixo"><span>' + S.casa + '</span><span>+</span><span>▢</span><span class="m-ic alvo">' + S.pontosV + '</span></div>',
+          '<div class="m-status" style="background:#111"></div><div class="m-barra" style="background:#111"><span class="url">micaelalves11.github.io/agenda…</span></div>' + siteM() +
+            '<div class="m-baixo"><span>' + S.casa + '</span><span>+</span><span>▢</span><span class="m-ic">' + S.pontosV + '</span></div>' +
+            '<div class="m-menu-and" style="top:40px"><div>' + S.linha + 'Histórico</div><div>' + S.linha + 'Favoritos</div><div>' + S.linha + 'Compartilhar…</div><div>' + S.linha + 'Encontrar na página</div><div>' + S.linha + 'Traduzir…</div>' +
+            '<div class="alvo">' + S.instalar + 'Instalar e criar atalho</div><div>' + S.linha + 'Site para computador</div><div>' + S.linha + 'Configurações</div></div>',
+          '<div class="m-status" style="background:#111"></div><div class="m-barra" style="background:#111"><span class="url">micaelalves11.github.io/agenda…</span></div>' + siteM() + '<div class="m-escuro"></div>' +
+            '<div class="m-folha" style="bottom:0;left:0;right:0;border-radius:16px 16px 0 0;padding:12px 10px 16px;background:#2B2D31"><div style="text-align:center;font-size:11px;margin-bottom:10px">Instalar e criar atalho</div>' +
+            '<div style="background:#3A3C41;border-radius:12px">' +
+            '<div class="alvo" style="display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #4A4C52"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Instalar</b><div style="font-size:7.5px;color:#B9BBC0">Agenda Musical RGV</div></div></div>' +
+            '<div style="display:flex;align-items:center;gap:8px;padding:9px"><span style="width:26px;height:26px;background:#FFF;border-radius:50%;display:grid;place-items:center"><span style="width:18px;height:18px">' + LOGO_M + '</span></span><div><b style="font-size:9.5px">Criar atalho</b><div style="font-size:7.5px;color:#B9BBC0">Abrir atalhos no Chrome</div></div></div></div></div>',
+          telaInicio()
+        ]
+      }
+    };
+
+    var tempos = [];
+    function pararTutorial() { tempos.forEach(clearTimeout); tempos = []; }
+    function mostrarTutorial(tipo) {
+      pararTutorial();
+      var t = TUTORIAIS[tipo], corpo = document.getElementById('instCorpo');
+      document.getElementById('instTitulo').textContent = t.titulo;
+      corpo.innerHTML = '';
+      var box = el('div', 'tutorial');
+      var cel = el('div', 'cel-mock'), tela = el('div', 'cel-tela');
+      t.cenas.forEach(function (html) { var c = el('div', 'cena'); c.innerHTML = html; tela.appendChild(c); });
+      var dedo = el('div', 'dedo'); tela.appendChild(dedo);
+      cel.appendChild(tela); box.appendChild(cel);
+      var ol = el('ol', 'passos-txt');
+      t.passos.forEach(function (p, i) { var li = el('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + p + '</span>'; ol.appendChild(li); });
+      box.appendChild(ol);
+      var acoes = el('div', 'tut-acoes');
+      var outro = el('button', null, tipo === 'iphone' ? 'Ver no Android' : 'Ver no iPhone'); outro.type = 'button';
+      outro.addEventListener('click', function () { mostrarTutorial(tipo === 'iphone' ? 'android' : 'iphone'); });
+      var ok = el('button', 'btn-ok', 'Entendi'); ok.type = 'button'; ok.addEventListener('click', fecharInstalar);
+      acoes.appendChild(outro); acoes.appendChild(ok); box.appendChild(acoes);
+      corpo.appendChild(box);
+
+      var cenas = tela.querySelectorAll('.cena'), itens = ol.querySelectorAll('li');
+      function passo(i) {
+        Array.prototype.forEach.call(cenas, function (c, k) { c.classList.toggle('ativa', k === i); });
+        Array.prototype.forEach.call(itens, function (li, k) { li.classList.toggle('atual', k === i); });
+        tela.querySelectorAll('.realce').forEach(function (a) { a.classList.remove('realce'); });
+        var alvo = cenas[i].querySelector('.alvo');
+        if (!alvo) { // última cena: app na tela inicial
+          dedo.classList.remove('visivel');
+          tempos.push(setTimeout(function () { passo(0); }, 3200));
+          return;
+        }
+        tempos.push(setTimeout(function () {
+          var r = alvo.getBoundingClientRect(), base = tela.getBoundingClientRect();
+          dedo.style.left = (r.left - base.left + r.width / 2) + 'px';
+          dedo.style.top = (r.top - base.top + r.height / 2) + 'px';
+          dedo.classList.add('visivel');
+        }, 500));
+        tempos.push(setTimeout(function () { alvo.classList.add('realce'); dedo.classList.add('toque'); }, 1400));
+        tempos.push(setTimeout(function () { dedo.classList.remove('toque'); }, 1650));
+        tempos.push(setTimeout(function () { passo(i + 1); }, 2400));
+      }
+      dedo.style.left = '50%'; dedo.style.top = '75%';
+      tempos.push(setTimeout(function () { passo(0); }, 50));
+    }
+
     /* ---------- Menu de três linhas ---------- */
     var menuTopo = document.getElementById('menuTopo'), menuFundo = document.getElementById('menuFundo'), btnMenu = document.getElementById('btnMenu');
     var IC_LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -2132,6 +2425,7 @@
       else if (acao === 'ancioes') document.querySelector('[data-lista="listaAncioes"]').click();
       else if (acao === 'secretarios') document.querySelector('[data-lista="listaSecretarios"]').click();
       else if (acao === 'suporte') { menuAberto(false); document.getElementById('btnAjuda').click(); }
+      else if (acao === 'instalar') { menuAberto(false); iniciarInstalacao(); }
     });
     // o ícone de "Atualizar dados" gira enquanto busca
     new MutationObserver(function () {
@@ -2187,6 +2481,7 @@
       document.getElementById('marca').hidden = true;
       document.getElementById('btnDicas').hidden = false;
       atualizarSino();
+      if (!faixa.hidden) esconderFaixa();
       setTimeout(verificarBusca, 0);
       document.getElementById('secaoTitulo').textContent = NOMES_SECOES[secao];
       document.getElementById('secaoSub').textContent = cfg.sub || '';
@@ -2266,8 +2561,9 @@
       { cor: '#033D60', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>', p: 'Como deixo a tela escura?', r:
         '<p>Toque no <b>menu ☰</b>, no canto superior direito, e depois em <b>Tema escuro</b> (ou <b>Tema claro</b>). O site lembra a sua escolha.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>', p: 'Como coloco o site na tela do celular?', r:
-        '<ul><li><b>iPhone (Safari):</b> toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</li>' +
-        '<li><b>Android (Chrome):</b> toque nos <b>três pontinhos</b> e depois em <b>Adicionar à tela inicial</b>.</li></ul>' +
+        '<p>Toque no <b>menu ☰</b> e depois em <b>Instalar o app</b>. Escolha Android ou iPhone e siga o passo a passo animado.</p>' +
+        '<ul><li><b>iPhone:</b> Compartilhar → Ver Mais → Adicionar à Tela de Início → Adicionar.</li>' +
+        '<li><b>Android:</b> três pontinhos → Instalar e criar atalho → Instalar.</li></ul>' +
         '<p>Assim a agenda fica com um ícone, como um aplicativo.</p>' },
       { cor: '#038B59', ic: ICONE_WHATS, p: 'Achei uma informação errada. O que faço?', r:
         '<p>Fale com um dos <b>Secretários da Música</b> pelo WhatsApp. As informações do site são atualizadas por eles.</p>' +
