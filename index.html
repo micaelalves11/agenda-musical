@@ -275,6 +275,43 @@
     .ms-doc i { display: block; height: 6px; border-radius: 3px; background: #E3E7ED; margin-bottom: 7px; }
     .ms-pessoa { display: flex; justify-content: space-between; align-items: center; border: 1px solid #D4D9E2; border-radius: 9px; padding: 6px 8px; margin-bottom: 5px; font-size: 8.5px; font-weight: 600; }
     .ms-pessoa em { font-style: normal; background: #25A55F; color: #FFF; border-radius: 7px; padding: 3px 7px; font-size: 7.5px; }
+    /* Imprimir a agenda */
+    .tela-impressao { position: fixed; inset: 0; z-index: 30; background: #E9EDF2; overflow-y: auto; padding: 0 0 40px; }
+    .imp-barra { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: #E9EDF2; }
+    .imp-fechar { border: 1px solid #C7CED8; background: #FFF; color: #033D60; border-radius: 22px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+    .imp-imprimir { display: flex; align-items: center; gap: 8px; border: 0; background: #033D60; color: #FFF; border-radius: 22px; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+    .imp-imprimir svg { width: 18px; height: 18px; }
+    .imp-dica { text-align: center; color: #5B6B7D; font-size: 13px; margin: 0 14px 12px; }
+    .folha { background: #FFF; color: #000; width: 794px; margin: 0 auto; padding: 36px 34px; box-shadow: 0 4px 20px rgba(0,0,0,.12); font-size: 11.5px; box-sizing: border-box; }
+    .imp-cab { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #033D60; padding-bottom: 12px; margin-bottom: 6px; }
+    .imp-cab svg { width: 46px; height: 46px; flex: none; }
+    .imp-cab h1 { margin: 0; font-size: 20px; color: #033D60; }
+    .imp-cab p { margin: 2px 0 0; color: #5B6B7D; font-size: 12px; }
+    .imp-sec { margin-top: 18px; break-inside: auto; }
+    .imp-sec h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 6px; color: #033D60; }
+    .imp-sec h2 i { width: 10px; height: 10px; border-radius: 50%; }
+    .imp-sec h2 small { font-weight: 500; color: #5B6B7D; font-size: 11px; }
+    .imp-tab { width: 100%; border-collapse: collapse; }
+    .imp-tab th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #5B6B7D; background: #F1F4F8; padding: 6px 7px; border-bottom: 1px solid #D4D9E2; }
+    .imp-tab td { padding: 6px 7px; border-bottom: 1px solid #E6EAF0; vertical-align: top; }
+    .imp-tab tr { break-inside: avoid; }
+    .imp-tab tr.mes { break-after: avoid; page-break-after: avoid; }
+    .imp-sec h2 { break-after: avoid; page-break-after: avoid; }
+    .imp-tab td.data { white-space: nowrap; font-weight: 600; }
+    .imp-tab .mes td { background: #FAFBFC; font-weight: 700; color: #033D60; font-size: 10.5px; padding-top: 8px; }
+    .imp-vazio { color: #5B6B7D; font-style: italic; padding: 6px 0; }
+    .imp-rodape { margin-top: 22px; padding-top: 8px; border-top: 1px solid #D4D9E2; color: #5B6B7D; font-size: 10px; display: flex; justify-content: space-between; gap: 10px; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body.imprimindo > *:not(#telaImpressao) { display: none !important; }
+      body.imprimindo .app > *:not(#telaImpressao) { display: none !important; }
+      body.imprimindo { background: #FFF !important; }
+      body.imprimindo .tela-impressao { position: static; overflow: visible; background: #FFF; padding: 0; }
+      body.imprimindo .imp-barra, body.imprimindo .imp-dica { display: none; }
+      body.imprimindo .folha { box-shadow: none; width: auto; padding: 0; zoom: 1 !important; }
+      .imp-tab th, .imp-tab .mes td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     /* Compartilhar a agenda */
     .painel-comp .sub { color: var(--suave); font-size: 14px; margin: 0 0 14px; }
     .comp-previa { display: flex; gap: 10px; align-items: center; text-align: left; padding: 12px; border: 1px solid var(--borda); border-radius: 14px; background: var(--cartao); margin-bottom: 14px; }
@@ -950,6 +987,10 @@
         <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <span class="mt">Secretários da Música</span>
       </button>
+      <button type="button" class="menu-item" data-acao="imprimir">
+        <span class="mi" style="--c:#5B6B7D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
+        <span class="mt">Imprimir Agenda<small>Gerar PDF dos próximos eventos</small></span>
+      </button>
       <button type="button" class="menu-item" data-acao="compartilhar">
         <span class="mi" style="--c:#25A55F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
         <span class="mt">Compartilhar Agenda<small>Enviar pelo WhatsApp</small></span>
@@ -1120,6 +1161,19 @@
       <h3 id="instTitulo">Instalar o app</h3>
       <div id="instCorpo"></div>
     </div>
+  </div>
+
+  <!-- Imprimir a agenda (PDF) -->
+  <div class="tela-impressao" id="telaImpressao" hidden>
+    <div class="imp-barra">
+      <button type="button" class="imp-fechar" id="impFechar">‹ Voltar</button>
+      <button type="button" class="imp-imprimir" id="impImprimir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+        Imprimir / Salvar PDF
+      </button>
+    </div>
+    <p class="imp-dica">Na próxima janela, escolha a impressora ou <b>Salvar como PDF</b>.</p>
+    <div class="folha" id="folhaImpressao"></div>
   </div>
 
   <!-- Compartilhar a agenda -->
@@ -2612,6 +2666,89 @@
       return h + '</div></div>';
     }
 
+    /* ---------- Imprimir a agenda (PDF) ---------- */
+    var telaImpressao = document.getElementById('telaImpressao');
+    function abrirImpressao() {
+      var folha = document.getElementById('folhaImpressao');
+      folha.innerHTML = '<p class="imp-vazio">Carregando os eventos…</p>';
+      telaImpressao.hidden = false;
+      ajustarFolha();
+      document.body.classList.add('travado');
+      var pronto = cacheSecoes.reunioes && cacheSecoes.locais && cacheSecoes.regionais;
+      if (pronto) { montarImpressao(cacheSecoes.reunioes.reunioes || [], cacheSecoes.locais.ensaios || [], cacheSecoes.regionais.ensaios || []); return; }
+      google.script.run
+        .withSuccessHandler(function (d) {
+          d = d || {};
+          cacheSecoes.reunioes = cacheSecoes.reunioes || { reunioes: d.reunioes || [] };
+          cacheSecoes.locais = cacheSecoes.locais || { ensaios: d.ensaiosLocais || [] };
+          cacheSecoes.regionais = cacheSecoes.regionais || { ensaios: d.ensaiosRegionais || [] };
+          montarImpressao(d.reunioes || [], d.ensaiosLocais || [], d.ensaiosRegionais || []);
+        })
+        .withFailureHandler(function () { folha.innerHTML = '<p class="imp-vazio">Não foi possível carregar. Verifique a internet e tente de novo.</p>'; })
+        .obterTodos();
+    }
+    function fecharImpressao() { telaImpressao.hidden = true; document.body.classList.remove('travado'); }
+    document.getElementById('impFechar').addEventListener('click', fecharImpressao);
+    document.getElementById('impImprimir').addEventListener('click', function () {
+      document.body.classList.add('imprimindo');
+      window.print();
+      setTimeout(function () { document.body.classList.remove('imprimindo'); }, 500);
+    });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('imprimindo'); });
+
+    var DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    function dataCurta(d) { return DIAS_CURTOS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+    function horaDe(it) { return it._comHora && it._inicio ? pad(it._inicio.getHours()) + ':' + pad(it._inicio.getMinutes()) : '—'; }
+    function esc(t) { return String(vazio(t) ? '—' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function porData(a, b) { return (a._inicio ? a._inicio.getTime() : Infinity) - (b._inicio ? b._inicio.getTime() : Infinity); }
+    function tabela(colunas, itens, linha, comMes, grupoDe) {
+      if (!itens.length) return '<p class="imp-vazio">Nenhum evento futuro.</p>';
+      var h = '<table class="imp-tab"><thead><tr>' + colunas.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>', mesAtual = '';
+      itens.forEach(function (it) {
+        if (grupoDe) {
+          var g = grupoDe(it);
+          if (g !== mesAtual) { mesAtual = g; h += '<tr class="mes"><td colspan="' + colunas.length + '">' + esc(g) + '</td></tr>'; }
+        } else if (comMes && it._inicio) {
+          var m = it._inicio.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+          if (m !== mesAtual) { mesAtual = m; h += '<tr class="mes"><td colspan="' + colunas.length + '">' + m.charAt(0).toUpperCase() + m.slice(1) + '</td></tr>'; }
+        }
+        h += '<tr>' + linha(it).map(function (c, i) { return '<td' + (i === 0 && !grupoDe ? ' class="data"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+      });
+      return h + '</tbody></table>';
+    }
+    function montarImpressao(reunioes, locais, regionais) {
+      var reun = prepararReunioes(reunioes).filter(function (r) { return r._aba === 0 && r._inicio; }).sort(porData);
+      var regs = prepararRegionais(regionais).filter(function (e) { return e._aba === 0 && e._inicio && nomeRegional(e.regional) === regionalDoSite(); }).sort(porData);
+      // Ensaios Locais: sem data, só a frequência; agrupados por setor (A–Z), igrejas por cidade e nome
+      var locs = prepararEnsaios(locais).sort(function (a, b) {
+        return String(a.setor || '~').localeCompare(String(b.setor || '~'), 'pt-BR') || String(a.cidade).localeCompare(String(b.cidade), 'pt-BR') || String(a.comum).localeCompare(String(b.comum), 'pt-BR');
+      });
+      var hoje = new Date();
+      var html = '<div class="imp-cab"><svg viewBox="0 0 64 64">' + document.getElementById('logoSimbolo').innerHTML + '</svg><div><h1>Agenda Musical · Regional ' + esc(regionalDoSite()) + '</h1>' +
+        '<p>Próximos eventos · a partir de ' + pad(hoje.getDate()) + '/' + pad(hoje.getMonth() + 1) + '/' + hoje.getFullYear() + '</p></div></div>';
+      html += '<section class="imp-sec"><h2><i style="background:var(--cor-reuniao)"></i>Reuniões <small>(' + reun.length + ')</small></h2>' +
+        tabela(['Data', 'Horário', 'Reunião', 'Local', 'Convocados'], reun, function (r) {
+          return [dataCurta(r._inicio), horaDe(r), esc(r.tipo), esc(r.localidade), esc((r.convocados || []).join(', '))];
+        }, true) + '</section>';
+      html += '<section class="imp-sec"><h2><i style="background:var(--cor-regional)"></i>Ensaios Regionais <small>(' + regs.length + ')</small></h2>' +
+        tabela(['Data', 'Horário', 'Igreja', 'Cidade'], regs, function (e) {
+          return [dataCurta(e._inicio), horaDe(e), esc(e.comum), esc(e.cidade)];
+        }, true) + '</section>';
+      html += '<section class="imp-sec"><h2><i style="background:#033D60"></i>Ensaios Locais <small>(' + locs.length + ')</small></h2>' +
+        tabela(['Igreja', 'Cidade', 'Frequência', 'Horário'], locs, function (e) {
+          return ['<b>' + esc(e.comum) + '</b>', esc(e.cidade), esc(textoRegra(e).replace(/, às .*$/, '')), parseHora(e.hora) ? esc(e.hora) : '—'];
+        }, false, function (e) { return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, ''); }) + '</section>';
+      html += '<div class="imp-rodape"><span>Congregação Cristã no Brasil · Regional ' + esc(regionalDoSite()) + '</span><span>' + esc(linkDoSite()) + '</span></div>';
+      document.getElementById('folhaImpressao').innerHTML = html;
+      ajustarFolha();
+    }
+    // No celular a folha (tamanho A4) é mostrada reduzida para caber na tela
+    function ajustarFolha() {
+      var f = document.getElementById('folhaImpressao');
+      f.style.zoom = Math.min(1, (window.innerWidth - 16) / 794);
+    }
+    window.addEventListener('resize', function () { if (!telaImpressao.hidden) ajustarFolha(); });
+
     /* ---------- Compartilhar a agenda ---------- */
     var fundoCompartilhar = document.getElementById('fundoCompartilhar');
     function linkDoSite() {
@@ -2676,6 +2813,7 @@
       else if (acao === 'suporte') { menuAberto(false); document.getElementById('btnAjuda').click(); }
       else if (acao === 'instalar') { menuAberto(false); iniciarInstalacao(); }
       else if (acao === 'compartilhar') { menuAberto(false); abrirCompartilhar(); }
+      else if (acao === 'imprimir') { menuAberto(false); abrirImpressao(); }
     });
     // o ícone de "Atualizar dados" gira enquanto busca
     new MutationObserver(function () {
