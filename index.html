@@ -283,6 +283,8 @@
     .imp-imprimir { display: flex; align-items: center; gap: 8px; border: 0; background: #033D60; color: #FFF; border-radius: 22px; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; }
     .imp-imprimir svg { width: 18px; height: 18px; }
     .imp-dica { text-align: center; color: #5B6B7D; font-size: 13px; margin: 0 14px 12px; }
+    .imp-link { border: 0; background: none; color: #0A91CC; font: inherit; font-weight: 700; cursor: pointer; padding: 0 0 0 4px; }
+    .imp-imprimir:disabled { opacity: .7; cursor: default; }
     .folha { background: #FFF; color: #000; width: 794px; margin: 0 auto; padding: 36px 34px; box-shadow: 0 4px 20px rgba(0,0,0,.12); font-size: 11.5px; box-sizing: border-box; }
     .imp-cab { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #033D60; padding-bottom: 12px; margin-bottom: 6px; }
     .imp-cab svg { width: 46px; height: 46px; flex: none; }
@@ -1167,12 +1169,12 @@
   <div class="tela-impressao" id="telaImpressao" hidden>
     <div class="imp-barra">
       <button type="button" class="imp-fechar" id="impFechar">‹ Voltar</button>
-      <button type="button" class="imp-imprimir" id="impImprimir">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
-        Imprimir / Salvar PDF
+      <button type="button" class="imp-imprimir" id="impPdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span id="impPdfTx">Salvar PDF</span>
       </button>
     </div>
-    <p class="imp-dica">Na próxima janela, escolha a impressora ou <b>Salvar como PDF</b>.</p>
+    <p class="imp-dica">O PDF fica pronto para <b>salvar, enviar ou imprimir</b>. <button type="button" class="imp-link" id="impImprimir">Imprimir direto</button></p>
     <div class="folha" id="folhaImpressao"></div>
   </div>
 
@@ -2696,6 +2698,117 @@
     });
     window.addEventListener('afterprint', function () { document.body.classList.remove('imprimindo'); });
 
+    var dadosImpressao = null;
+
+    /* PDF de verdade (funciona também no app instalado e no iPhone, onde "imprimir" não abre) */
+    function carregarScript(urls) {
+      return new Promise(function (ok, erro) {
+        (function tentar(i) {
+          if (i >= urls.length) return erro();
+          var sc = document.createElement('script');
+          sc.src = urls[i]; sc.onload = ok; sc.onerror = function () { sc.remove(); tentar(i + 1); };
+          document.head.appendChild(sc);
+        })(0);
+      });
+    }
+    function carregarPdfLib() {
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+      return carregarScript(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'])
+        .then(function () { return carregarScript(['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js']); });
+    }
+    function txt(t) { return vazio(t) ? '—' : String(t); }
+    function criarPdf() {
+      var d = dadosImpressao, doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+      var AZUL = [3, 61, 96], CINZA = [91, 107, 125], M = 14, W = 210;
+      // logo (calendário com CCB)
+      doc.setDrawColor.apply(doc, AZUL); doc.setLineWidth(.7); doc.setFillColor(255, 255, 255);
+      doc.roundedRect(M, 12, 13, 12, 2, 2, 'FD');
+      doc.setFillColor.apply(doc, AZUL); doc.rect(M, 12, 13, 4, 'F');
+      doc.setFontSize(6); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.text('CCB', M + 6.5, 15.2, { align: 'center' });
+      doc.setFillColor(212, 217, 226);
+      for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) {
+        if (r === 1 && c === 2) doc.setFillColor(10, 145, 204); else doc.setFillColor(212, 217, 226);
+        doc.rect(M + 1.6 + c * 2.6, 17.8 + r * 2.6, 1.8, 1.6, 'F');
+      }
+      doc.setTextColor.apply(doc, AZUL); doc.setFontSize(15);
+      doc.text('Agenda Musical · Regional ' + regionalDoSite(), M + 17, 18);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA);
+      doc.text('Próximos eventos · a partir de ' + pad(d.hoje.getDate()) + '/' + pad(d.hoje.getMonth() + 1) + '/' + d.hoje.getFullYear(), M + 17, 23);
+      doc.setDrawColor.apply(doc, AZUL); doc.setLineWidth(.6); doc.line(M, 28, W - M, 28);
+      var y = 34;
+      function titulo(t, n, cor) {
+        if (y > 260) { doc.addPage(); y = 16; }
+        doc.setFillColor.apply(doc, cor); doc.circle(M + 1.5, y - 1.2, 1.4, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor.apply(doc, AZUL); doc.text(t, M + 5, y);
+        var largura = doc.getTextWidth(t);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA); doc.text('(' + n + ')', M + 5 + largura + 2, y);
+        y += 3;
+      }
+      function corpoComGrupos(itens, grupoDe, linha, ncol) {
+        var body = [], atual = null;
+        itens.forEach(function (it) {
+          var g = grupoDe(it);
+          if (g && g !== atual) { atual = g; body.push([{ content: g, colSpan: ncol, styles: { fillColor: [247, 249, 251], textColor: AZUL, fontStyle: 'bold', fontSize: 8.5 } }]); }
+          body.push(linha(it));
+        });
+        return body;
+      }
+      function tabelaPdf(cab, body, larguras) {
+        if (!body.length) { doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA); doc.text('Nenhum evento futuro.', M, y + 4); y += 10; return; }
+        var colunas = {}; (larguras || []).forEach(function (w, i) { if (w) colunas[i] = { cellWidth: w }; });
+        doc.autoTable({ startY: y, head: [cab], body: body, margin: { left: M, right: M }, theme: 'plain',
+          styles: { fontSize: 8.5, cellPadding: 1.8, textColor: [0, 0, 0], lineColor: [230, 234, 240], lineWidth: { bottom: .2 } },
+          headStyles: { fillColor: [241, 244, 248], textColor: CINZA, fontStyle: 'bold', fontSize: 7.5 }, columnStyles: colunas, rowPageBreak: 'avoid' });
+        y = doc.lastAutoTable.finalY + 9;
+      }
+      function mesDe(it) { var m = it._inicio.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return m.charAt(0).toUpperCase() + m.slice(1); }
+      titulo('Reuniões', d.reun.length, [3, 139, 89]);
+      tabelaPdf(['DATA', 'HORÁRIO', 'REUNIÃO', 'LOCAL', 'CONVOCADOS'], corpoComGrupos(d.reun, mesDe, function (r) {
+        return [dataCurta(r._inicio), horaDe(r), txt(r.tipo), txt(r.localidade), txt((r.convocados || []).join(', '))];
+      }, 5), [28, 16]);
+      titulo('Ensaios Regionais', d.regs.length, [202, 52, 56]);
+      tabelaPdf(['DATA', 'HORÁRIO', 'IGREJA', 'CIDADE'], corpoComGrupos(d.regs, mesDe, function (e) {
+        return [dataCurta(e._inicio), horaDe(e), txt(e.comum), txt(e.cidade)];
+      }, 4), [32, 20]);
+      titulo('Ensaios Locais', d.locs.length, AZUL);
+      tabelaPdf(['IGREJA', 'CIDADE', 'FREQUÊNCIA', 'HORÁRIO'], corpoComGrupos(d.locs, function (e) {
+        return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, '');
+      }, function (e) {
+        return [{ content: txt(e.comum), styles: { fontStyle: 'bold' } }, txt(e.cidade), textoRegra(e).replace(/, às .*$/, ''), parseHora(e.hora) ? e.hora : '—'];
+      }, 4), [38, 38, 0, 16]);
+      // rodapé em todas as páginas
+      var n = doc.getNumberOfPages();
+      for (var i = 1; i <= n; i++) {
+        doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor.apply(doc, CINZA);
+        doc.text('Congregação Cristã no Brasil · Regional ' + regionalDoSite(), M, 289);
+        doc.text('Página ' + i + ' de ' + n, W - M, 289, { align: 'right' });
+      }
+      return doc;
+    }
+    function nomeArquivoPdf() {
+      return 'Agenda Musical ' + semAcento(regionalDoSite()).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + '.pdf';
+    }
+    document.getElementById('impPdf').addEventListener('click', function () {
+      var b = this, tx = document.getElementById('impPdfTx');
+      if (!dadosImpressao || b.disabled) return;
+      b.disabled = true; tx.textContent = 'Gerando PDF…';
+      carregarPdfLib().then(function () {
+        var doc = criarPdf(), nome = nomeArquivoPdf();
+        var blob = doc.output('blob'), arquivo = null;
+        try { arquivo = new File([blob], nome, { type: 'application/pdf' }); } catch (e) {}
+        // Celular: abre a janela de compartilhar (Salvar em Arquivos, WhatsApp, Imprimir...)
+        if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+          return navigator.share({ files: [arquivo], title: nome }).catch(function () {});
+        }
+        // Computador: baixa o arquivo
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }).catch(function () {
+        mostrarToast('Não foi possível gerar o PDF. Verifique a internet.');
+      }).then(function () { b.disabled = false; tx.textContent = 'Salvar PDF'; });
+    });
+
     var DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     function dataCurta(d) { return DIAS_CURTOS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
     function horaDe(it) { return it._comHora && it._inicio ? pad(it._inicio.getHours()) + ':' + pad(it._inicio.getMinutes()) : '—'; }
@@ -2740,6 +2853,7 @@
         }, false, function (e) { return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, ''); }) + '</section>';
       html += '<div class="imp-rodape"><span>Congregação Cristã no Brasil · Regional ' + esc(regionalDoSite()) + '</span><span>' + esc(linkDoSite()) + '</span></div>';
       document.getElementById('folhaImpressao').innerHTML = html;
+      dadosImpressao = { reun: reun, regs: regs, locs: locs, hoje: hoje };
       ajustarFolha();
     }
     // No celular a folha (tamanho A4) é mostrada reduzida para caber na tela
