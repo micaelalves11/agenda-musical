@@ -386,6 +386,10 @@
       background: var(--fundo); margin: 0 -2px; padding: 4px 2px 12px;
     }
     #telaSecao[data-secao="locais"] .controles:not(:has(.abas:not([hidden]))) { display: none; }
+    .aviso-regiao { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin: -4px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(10,145,204,.10); color: var(--titulo); font-size: 13.5px; }
+    .aviso-regiao button { border: 0; background: none; color: var(--azul); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 0; }
+    [data-tema="escuro"] .aviso-regiao { background: rgba(103,140,231,.14); }
     .btn-funil { position: relative; }
     .btn-funil.surge { animation: surgeFunil .2s ease-out; }
     @keyframes surgeFunil { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -973,6 +977,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         </div>
+      <div class="aviso-regiao" id="avisoRegiao" hidden>
+        <span id="avisoRegiaoTx"></span>
+        <button type="button" id="btnTodasRegioes">Ver todas as regiões</button>
+      </div>
       <div class="lista-eventos" id="listaEventos"></div>
       <div class="calendario" id="calendario" hidden></div>
       <div class="sentinela" id="sentinela"></div>
@@ -2473,6 +2481,8 @@
       estado.secao = secao;
       estado.busca = '';
       estado.filtros = estado.filtrosSalvos && estado.filtrosSalvos[secao] || {};
+      // Ensaios Regionais: na primeira vez, já abre só com a regional do site (Info Site)
+      if (secao === 'regionais' && !(estado.filtrosSalvos && estado.filtrosSalvos[secao])) estado.padraoRegiao = true;
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = false;
       document.getElementById('telaSecao').setAttribute('data-secao', secao);
@@ -2682,6 +2692,12 @@
       var dados = cacheSecoes[estado.secao] || {};
       var itens = cfg.campo ? dados[cfg.campo] || [] : dados;
       estado.todos = cfg.preparar(itens);
+      if (estado.secao === 'regionais' && estado.padraoRegiao) {
+        estado.padraoRegiao = false;
+        var daqui = {};
+        estado.todos.forEach(function (e) { if (!vazio(e.regional) && nomeRegional(e.regional) === regionalDoSite()) daqui[e.regional] = true; });
+        if (Object.keys(daqui).length) { estado.filtros = copiarFiltros(estado.filtros); estado.filtros.regiao = daqui; salvarFiltros(); atualizarBadge(); }
+      }
       if (cfg.porAno) iniciarAno();
       if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário
       aplicar();
@@ -3278,14 +3294,18 @@
       var btn = document.getElementById('btnSetores');
       var id = idSeletor();
       btn.hidden = !id;
-      if (!id) return;
+      if (!id) { document.getElementById('avisoRegiao').hidden = true; return; }
       var sel = SECOES[estado.secao].seletor;
       document.getElementById('setoresRotulo').textContent = sel.rotulo + ':';
       document.getElementById('setoresTitulo').textContent = sel.titulo;
       var nomes = Object.keys(estado.filtros[id] || {});
+      var soDaqui = id === 'regiao' && nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
       document.getElementById('setoresValor').textContent = !nomes.length ? sel.todosCurto
-        : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
+        : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
       btn.classList.toggle('ativo', nomes.length > 0);
+      var av = document.getElementById('avisoRegiao');
+      av.hidden = !soDaqui;
+      if (soDaqui) document.getElementById('avisoRegiaoTx').textContent = 'Mostrando só a Regional ' + regionalDoSite() + '.';
     }
 
     function contagemSetores() {
@@ -3353,6 +3373,11 @@
       window.scrollTo(0, 0);
     });
     fundoSetores.addEventListener('click', function (e) { if (e.target === fundoSetores) fecharPainel(fundoSetores); });
+    document.getElementById('btnTodasRegioes').addEventListener('click', function () {
+      estado.filtros = copiarFiltros(estado.filtros);
+      delete estado.filtros.regiao;
+      salvarFiltros(); atualizarBadge(); aplicar();
+    });
 
     /* ---------- Seletor de ano (Ensaios Regionais) ---------- */
     var fundoAnos = document.getElementById('fundoAnos');
