@@ -386,10 +386,16 @@
       background: var(--fundo); margin: 0 -2px; padding: 4px 2px 12px;
     }
     #telaSecao[data-secao="locais"] .controles:not(:has(.abas:not([hidden]))) { display: none; }
-    .aviso-regiao { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin: -4px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(10,145,204,.10); color: var(--titulo); font-size: 13.5px; }
-    .aviso-regiao button { border: 0; background: none; color: var(--azul); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 0; }
-    [data-tema="escuro"] .aviso-regiao { background: rgba(103,140,231,.14); }
+    /* Região filtrada só na regional do site: a setinha pula para mostrar que há mais regionais */
+    /* Setinha "convite" (há outras regionais): bolinha laranja com seta branca que pula e solta um anel */
+    .btn-setores.convite, .btn-setores.ativo.convite { border-color: #E07B00; box-shadow: 0 0 0 3px rgba(224,123,0,.15); }
+    .btn-setores.convite > svg:last-child, .reg-grupo.convite .reg-cab svg {
+      width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%;
+      background: #E07B00; color: #FFFFFF; stroke-width: 3;
+      animation: setaConvite 1.4s ease-in-out infinite, anelConvite 1.4s ease-out infinite; }
+    @keyframes setaConvite { 0%, 60%, 100% { transform: translateY(0); } 20% { transform: translateY(4px); } 40% { transform: translateY(-1px); } }
+    @keyframes anelConvite { 0% { box-shadow: 0 0 0 0 rgba(224,123,0,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(224,123,0,0); } }
+    @media (prefers-reduced-motion: reduce) { .btn-setores.convite > svg:last-child, .reg-grupo.convite .reg-cab svg { animation: none; } }
     .btn-funil { position: relative; }
     .btn-funil.surge { animation: surgeFunil .2s ease-out; }
     @keyframes surgeFunil { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -977,10 +983,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         </div>
-      <div class="aviso-regiao" id="avisoRegiao" hidden>
-        <span id="avisoRegiaoTx"></span>
-        <button type="button" id="btnTodasRegioes">Ver todas as regiões</button>
-      </div>
       <div class="lista-eventos" id="listaEventos"></div>
       <div class="calendario" id="calendario" hidden></div>
       <div class="sentinela" id="sentinela"></div>
@@ -2701,6 +2703,7 @@
       if (cfg.porAno) iniciarAno();
       if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário
       aplicar();
+      atualizarBotaoSetores();
     }
 
     function passaFiltros(item, filtros, cfg) {
@@ -3253,7 +3256,12 @@
             toda ? 'Toda' : escolhidas ? escolhidas + ' de ' + cidades.length : cidades.length + (cidades.length === 1 ? ' cidade' : ' cidades'));
           cab.appendChild(info);
           cab.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
-          cab.addEventListener('click', function () { regAbertas[reg] = !caixa.classList.contains('aberto'); caixa.classList.toggle('aberto'); });
+          if (!estado.viuRegioesFiltro && !caixa.classList.contains('aberto') && reg !== regionalDoSite()) caixa.classList.add('convite');
+          cab.addEventListener('click', function () {
+            estado.viuRegioesFiltro = true;
+            area.querySelectorAll('.reg-grupo.convite').forEach(function (g) { g.classList.remove('convite'); });
+            regAbertas[reg] = !caixa.classList.contains('aberto'); caixa.classList.toggle('aberto');
+          });
           caixa.appendChild(cab);
           caixa.appendChild(corpo);
           area.appendChild(caixa);
@@ -3294,7 +3302,7 @@
       var btn = document.getElementById('btnSetores');
       var id = idSeletor();
       btn.hidden = !id;
-      if (!id) { document.getElementById('avisoRegiao').hidden = true; return; }
+      if (!id) { btn.classList.remove('convite'); return; }
       var sel = SECOES[estado.secao].seletor;
       document.getElementById('setoresRotulo').textContent = sel.rotulo + ':';
       document.getElementById('setoresTitulo').textContent = sel.titulo;
@@ -3303,9 +3311,14 @@
       document.getElementById('setoresValor').textContent = !nomes.length ? sel.todosCurto
         : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
       btn.classList.toggle('ativo', nomes.length > 0);
-      var av = document.getElementById('avisoRegiao');
-      av.hidden = !soDaqui;
-      if (soDaqui) document.getElementById('avisoRegiaoTx').textContent = 'Mostrando só a Regional ' + regionalDoSite() + '.';
+      // Setinha pulando: avisa, sem texto, que há ensaios de outras regionais
+      var outras = soDaqui && estado.todos.some(function (e) { return !vazio(e.regional) && nomeRegional(e.regional) !== regionalDoSite(); });
+      // Ensaios Locais: a mesma setinha convida a escolher um setor (enquanto nenhum foi escolhido)
+      var varios = {};
+      if (id !== 'regiao' && !nomes.length) estado.todos.forEach(function (e) { SECOES[estado.secao].seletor.valores(e).forEach(function (v) { if (!vazio(v)) varios[v] = 1; }); });
+      var convidaSetor = id !== 'regiao' && !nomes.length && Object.keys(varios).length > 1 && !estado.viuSetores;
+      btn.classList.toggle('convite', (!!outras && !estado.viuRegioes) || convidaSetor);
+      btn.setAttribute('aria-label', outras ? 'Região: ' + regionalDoSite() + '. Toque para ver as outras regionais' : '');
     }
 
     function contagemSetores() {
@@ -3359,6 +3372,8 @@
     document.getElementById('btnSetores').addEventListener('click', function () {
       if (!estado.secao || !cacheSecoes[estado.secao] || !idSeletor()) return;
       setoresRascunho = Object.assign({}, estado.filtros[idSeletor()] || {});
+      if (idSeletor() === 'regiao') estado.viuRegioes = true; else estado.viuSetores = true;
+      document.getElementById('btnSetores').classList.remove('convite');
       desenharSetores();
       abrirPainel(fundoSetores);
     });
@@ -3373,11 +3388,6 @@
       window.scrollTo(0, 0);
     });
     fundoSetores.addEventListener('click', function (e) { if (e.target === fundoSetores) fecharPainel(fundoSetores); });
-    document.getElementById('btnTodasRegioes').addEventListener('click', function () {
-      estado.filtros = copiarFiltros(estado.filtros);
-      delete estado.filtros.regiao;
-      salvarFiltros(); atualizarBadge(); aplicar();
-    });
 
     /* ---------- Seletor de ano (Ensaios Regionais) ---------- */
     var fundoAnos = document.getElementById('fundoAnos');
@@ -3387,8 +3397,15 @@
       estado.todos.forEach(function (it) { if (it._inicio) anos[it._inicio.getFullYear()] = (anos[it._inicio.getFullYear()] || 0) + 1; });
       return anos;
     }
+    // Botão do ano: só aparece se houver ensaios de 2 ou mais anos (aí abre no ano atual).
+    // Com um ano só, mostra tudo e esconde o botão.
     function iniciarAno() {
-      if (estado.ano === undefined) estado.ano = new Date().getFullYear(); // sempre abre no ano atual
+      var anos = {};
+      estado.todos.forEach(function (it) { if (it._inicio) anos[it._inicio.getFullYear()] = true; });
+      var variosAnos = Object.keys(anos).length >= 2;
+      document.getElementById('btnAno').hidden = !variosAnos;
+      if (!variosAnos) estado.ano = null;
+      else if (estado.ano === undefined || (estado.ano === null && !(estado.secao in estado.anosSalvos))) estado.ano = new Date().getFullYear();
       atualizarBotaoAno();
     }
     function atualizarBotaoAno() {
