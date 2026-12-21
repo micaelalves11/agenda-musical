@@ -599,6 +599,9 @@
     .btn-setores.ativo { border-color: var(--azul); }
     .btn-setores svg { width: 18px; height: 18px; flex: none; color: var(--azul); }
     .btn-setores .rot { font-weight: 600; flex: none; }
+    .linha-seletores.duplo .btn-setores:not(.btn-ano) .rot { display: none; }
+    .linha-seletores.duplo .btn-setores:not(.btn-ano) { gap: 8px; padding: 0 10px; }
+    .linha-seletores.duplo .btn-setores:not(.btn-ano) .val { color: var(--titulo); font-weight: 600; }
     .btn-setores .val { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--suave); }
     .lista-setores { display: grid; gap: 2px; }
     .linha-setor {
@@ -1177,6 +1180,12 @@
           <span class="val" id="setoresValor">Todos</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
+        <button class="btn-setores" id="btnSetores2" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="rot" id="setoresRotulo2">Setores:</span>
+          <span class="val" id="setoresValor2">Todos</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
         <button class="btn-setores btn-ano" id="btnAno" type="button" hidden aria-label="Escolher o ano">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
           <span class="val" id="anoValor"></span>
@@ -1471,7 +1480,7 @@
     function montarHome() {
       var rodape = document.getElementById('rodape');
       rodape.textContent = 'Congregação Cristã no Brasil · ';
-      rodape.appendChild(el('span', 'junto', DADOS.regional && !vazio(DADOS.regional) ? 'Regional ' + DADOS.regional : (DADOS.sigla || '')));
+      rodape.appendChild(el('span', 'junto', DADOS.regional && !vazio(DADOS.regional) ? 'Regional ' + regionalDoSite() : (DADOS.sigla || '')));
 
       if (DADOS.erro) {
         document.getElementById('erro').appendChild(el('div', 'erro', 'Não foi possível carregar a planilha: ' + DADOS.erro));
@@ -1480,7 +1489,7 @@
       if (DADOS.titulo) document.getElementById('titulo').textContent = DADOS.titulo;
       document.getElementById('ano').textContent = DADOS.ano ? 'Ano ' + DADOS.ano : '';
       var reg = document.getElementById('regional');
-      if (DADOS.regional) { reg.textContent = 'Regional ' + DADOS.regional; reg.hidden = false; }
+      if (DADOS.regional && !vazio(DADOS.regional)) { reg.textContent = 'Regional ' + regionalDoSite(); reg.hidden = false; }
 
       preencherLista('listaAncioes', DADOS.ancioes, function (p) {
         return p.setor ? (p.setor === VAZIO ? p.setor : 'Setor: ' + p.setor) : '';
@@ -2356,6 +2365,9 @@
     var ORDEM_DIA = function (v) { var i = diaIndice(v); return i < 0 ? 99 : (i + 6) % 7; }; // segunda primeiro
     var POR_HORA = function (v) { return parseHora(v) ? v : 'zz'; };
 
+    // Botão "Região": a regional de cada evento (coluna "regional" da planilha)
+    var SEL_REGIAO = { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
+      valores: function (it) { return [regiaoDoItem(it)]; } };
     var SECOES = {
       todos: {
         funcao: 'obterTodos', campo: null, modos: true,
@@ -2373,9 +2385,8 @@
         },
         mapaAba: [1, 0], // Passados = 1, Futuros = 0
         principais: ['tipo', 'data', 'cidade', 'conv'],
-        // Ensaios locais e reuniões são sempre da agenda local; os regionais podem ser de outras regionais
-        seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
-          valores: function (it) { return [it._tipo === 'regional' ? nomeRegional(it.regional) : regionalDoSite()]; } },
+        // Regional de cada evento (coluna "regional" das abas); em branco = regional da agenda
+        seletores: [SEL_REGIAO],
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de evento', valores: function (it) { return [TIPOS[it._tipo].rotulo]; },
             ordem: function (v) { return ['Reunião', 'Ensaio Local', 'Ensaio Regional'].indexOf(v); } },
@@ -2405,6 +2416,7 @@
         },
         mapaAba: [1, 0], // aba visual -> _aba (Passadas = 1, Futuras = 0)
         principais: ['tipo', 'data', 'cidade', 'conv'],
+        seletores: [SEL_REGIAO],
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de reunião', valores: function (r) { return [r.tipo]; } },
           { id: 'data', rotulo: 'Data', tipo: 'data' },
@@ -2430,9 +2442,7 @@
         mapaAba: [1, 0], // Passados = 1, Futuros = 0
         porAno: true,
         principais: ['data', 'cidade', 'dia'],
-        // Botão "Região" (coluna regional_ministerial), no lugar do de Setores
-        seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
-          valores: function (e) { return [nomeRegional(e.regional)]; } },
+        seletores: [SEL_REGIAO],
         filtros: [
           { id: 'data', rotulo: 'Data', tipo: 'data' },
           { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e._diaSemana]; }, ordem: ORDEM_DIA },
@@ -2455,8 +2465,9 @@
         },
         mapaAba: [0, 1],
         principais: ['situacao', 'cidade', 'dia', 'hora'],
-        seletor: { id: 'setor', rotulo: 'Setores', titulo: 'Setores', todos: 'Todos os setores', todosCurto: 'Todos',
-          valores: function (e) { return [e.setor]; } },
+        // Região e Setores: cada botão só aparece se houver mais de uma opção
+        seletores: [SEL_REGIAO, { id: 'setor', rotulo: 'Setores', titulo: 'Setores', todos: 'Todos os setores', todosCurto: 'Todos',
+          valores: function (e) { return [e.setor]; } }],
         filtros: [
           { id: 'situacao', rotulo: 'Quando', valores: function (e) {
               var t = e._situacao.texto;
@@ -2948,8 +2959,8 @@
     var NOMES_ABAS = { todos: ['Passados', 'Próximos'], reunioes: ['Passadas', 'Próximas'], regionais: ['Passados', 'Próximos'], locais: ['', ''] };
     // A região padrão (a da agenda) não conta como filtro
     function filtrosDoUsuario() {
-      var f = copiarFiltros(estado.filtros), sel = SECOES[estado.secao].seletor;
-      if (sel && sel.id === 'regiao' && f.regiao) {
+      var f = copiarFiltros(estado.filtros);
+      if (seletorPorId('regiao') && f.regiao) {
         var ks = Object.keys(f.regiao);
         if (ks.length && ks.every(function (k) { return nomeRegional(k) === regionalDoSite(); })) delete f.regiao;
       }
@@ -2960,8 +2971,8 @@
       var cfg = SECOES[estado.secao], partes = [];
       Object.keys(f).forEach(function (id) {
         var ks = Object.keys(f[id]);
-        var grupo = cfg.filtros.filter(function (g) { return g.id === id; })[0];
-        var rot = cfg.seletor && cfg.seletor.id === id ? cfg.seletor.rotulo : grupo ? grupo.rotulo : id;
+        var grupo = gruposDe(cfg).filter(function (g) { return g.id === id; })[0];
+        var rot = grupo ? grupo.rotulo : id;
         var vals = ks.map(function (k) {
           if (id === 'data') {
             if (k.slice(0, 2) === 'm:') { var a = k.slice(2).split('-'); return MESES_CURTOS[+a[1] - 1] + '/' + a[0].slice(2); }
@@ -3047,10 +3058,11 @@
       return h + '</tbody></table>';
     }
     function montarImpressao(reunioes, locais, regionais) {
-      var reun = prepararReunioes(reunioes).filter(function (r) { return r._aba === 0 && r._inicio; }).sort(porData);
+      var daAgenda = function (tipo) { return function (it) { it._tipo = tipo; return regiaoDoItem(it) === regionalDoSite(); }; };
+      var reun = prepararReunioes(reunioes).filter(daAgenda('reuniao')).filter(function (r) { return r._aba === 0 && r._inicio; }).sort(porData);
       var regs = prepararRegionais(regionais).filter(function (e) { return e._aba === 0 && e._inicio && nomeRegional(e.regional) === regionalDoSite(); }).sort(porData);
       // Ensaios Locais: sem data, só a frequência; agrupados por setor (A–Z), igrejas por cidade e nome
-      var locs = prepararEnsaios(locais).sort(function (a, b) {
+      var locs = prepararEnsaios(locais).filter(daAgenda('local')).sort(function (a, b) {
         return String(a.setor || '~').localeCompare(String(b.setor || '~'), 'pt-BR') || String(a.cidade).localeCompare(String(b.cidade), 'pt-BR') || String(a.comum).localeCompare(String(b.comum), 'pt-BR');
       });
       var hoje = new Date();
@@ -3162,7 +3174,8 @@
     function popupDesligado() { try { return localStorage.getItem(CHAVE_POPUP_OFF) === '1'; } catch (e) { return false; } }
     function calcularProximos(d) {
       var agora = new Date(), limite = new Date(agora.getFullYear(), agora.getMonth() + 1, agora.getDate(), 23, 59);
-      var reun = prepararReunioes(d.reunioes || []).map(function (r) { r._tipo = 'reuniao'; return r; });
+      var reun = prepararReunioes(d.reunioes || []).map(function (r) { r._tipo = 'reuniao'; return r; })
+        .filter(function (r) { return regiaoDoItem(r) === regionalDoSite(); });
       var regs = prepararRegionais(d.ensaiosRegionais || []).map(function (e) { e._tipo = 'regional'; return e; })
         .filter(function (e) { return nomeRegional(e.regional) === regionalDoSite(); });
       PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio && it._inicio <= limite; })
@@ -3304,7 +3317,7 @@
       estado.filtros = estado.filtrosSalvos && estado.filtrosSalvos[secao] || {};
       // Ensaios Regionais: na primeira vez, já abre só com a regional do site (Info Site)
       // Todos e Ensaios Regionais: na primeira vez, já abre só com a regional da agenda (Info Site → regional_ministerial)
-      if ((secao === 'regionais' || secao === 'todos') && !(estado.filtrosSalvos && estado.filtrosSalvos[secao])) estado.padraoRegiao = true;
+      if (seletoresDe(cfg).some(function (x) { return x.id === 'regiao'; }) && !(estado.filtrosSalvos && estado.filtrosSalvos[secao])) estado.padraoRegiao = true;
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = false;
       document.getElementById('telaSecao').setAttribute('data-secao', secao);
@@ -3555,21 +3568,21 @@
       var dados = cacheSecoes[estado.secao] || {};
       var itens = cfg.campo ? dados[cfg.campo] || [] : dados;
       estado.todos = cfg.preparar(itens);
-      if ((estado.secao === 'regionais' || estado.secao === 'todos') && estado.padraoRegiao) {
+      if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário e na regional
+      if (estado.padraoRegiao && seletorPorId('regiao')) {
         estado.padraoRegiao = false;
         var daqui = {};
-        estado.todos.forEach(function (e) { cfg.seletor.valores(e).forEach(function (v) { if (!vazio(v) && nomeRegional(v) === regionalDoSite()) daqui[v] = true; }); });
+        estado.todos.forEach(function (e) { seletorPorId('regiao').valores(e).forEach(function (v) { if (!vazio(v) && nomeRegional(v) === regionalDoSite()) daqui[v] = true; }); });
         if (Object.keys(daqui).length) { estado.filtros = copiarFiltros(estado.filtros); estado.filtros.regiao = daqui; salvarFiltros(); atualizarBadge(); }
       }
       if (cfg.porAno) iniciarAno();
-      if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário
       aplicar();
       atualizarBotaoSetores();
       if (estado.foco) setTimeout(focarEvento, 30);
     }
 
     function passaFiltros(item, filtros, cfg) {
-      var grupos = cfg.seletor ? cfg.filtros.concat([cfg.seletor]) : cfg.filtros;
+      var grupos = gruposDe(cfg);
       for (var g = 0; g < grupos.length; g++) {
         var grupo = grupos[g], sel = filtros[grupo.id];
         if (!sel || !Object.keys(sel).length) continue;
@@ -3595,21 +3608,25 @@
       return false;
     }
     // Regional e cidade de cada evento (locais e reuniões = regional do site)
-    function regionalDoSite() { return !vazio(DADOS.regional) ? DADOS.regional : 'Regional'; }
+    // "Regional Ipatinga" -> "Ipatinga" (o site já escreve "Regional" na frente quando precisa)
+    function semPrefixo(v) { return String(v == null ? '' : v).trim().replace(/^regional\s+/i, '').trim(); }
+    function regionalDoSite() { return !vazio(DADOS.regional) && semPrefixo(DADOS.regional) ? semPrefixo(DADOS.regional) : 'Regional'; }
     function nomeRegional(v) {
       var site = regionalDoSite();
-      if (vazio(v)) return site;
+      if (vazio(v) || !semPrefixo(v)) return site;
+      v = semPrefixo(v);
       var k = semAcento(v), r = semAcento(site);
       var sigla = r.split(/\s+/).filter(function (p) { return p.length > 2; }).map(function (p) { return p[0]; }).join('');
       return k === r || k === sigla ? site : v;
     }
+    // Regional do evento: coluna "regional" (em branco = regional da agenda)
+    function regiaoDoItem(it) { return nomeRegional(it._tipo === 'regional' ? it.regional : it.regiao); }
     function localDoItem(it) {
-      if (it._tipo === 'regional') return { regional: nomeRegional(it.regional), cidade: vazio(it.cidade) ? VAZIO : it.cidade };
       if (it._tipo === 'reuniao') {
         var partes = String(it.localidade || '').split(/\s+[–—-]\s+/);
-        return { regional: regionalDoSite(), cidade: partes.length > 1 ? partes[partes.length - 1] : (vazio(it.localidade) ? VAZIO : it.localidade) };
+        return { regional: regiaoDoItem(it), cidade: partes.length > 1 ? partes[partes.length - 1] : (vazio(it.localidade) ? VAZIO : it.localidade) };
       }
-      return { regional: regionalDoSite(), cidade: vazio(it.cidade) ? VAZIO : it.cidade };
+      return { regional: regiaoDoItem(it), cidade: vazio(it.cidade) ? VAZIO : it.cidade };
     }
     function passaBusca(item) {
       if (!estado.busca) return true;
@@ -3738,10 +3755,13 @@
       estado.filtrosSalvos = estado.filtrosSalvos || {};
       estado.filtrosSalvos[estado.secao] = estado.filtros;
     }
-    function idSeletor() { var c = SECOES[estado.secao]; return c && c.seletor ? c.seletor.id : null; }
+    function seletoresDe(cfg) { return cfg && cfg.seletores ? cfg.seletores : []; }
+    function gruposDe(cfg) { return cfg.filtros.concat(seletoresDe(cfg)); }
+    function seletorPorId(id) { return seletoresDe(SECOES[estado.secao]).filter(function (x) { return x.id === id; })[0] || null; }
+    function idsSeletores() { return seletoresDe(SECOES[estado.secao]).map(function (x) { return x.id; }); }
     function atualizarBadge() {
       var semSeletor = copiarFiltros(estado.filtros);
-      if (idSeletor()) delete semSeletor[idSeletor()];
+      idsSeletores().forEach(function (id) { delete semSeletor[id]; });
       var n = contarFiltros(semSeletor);
       atualizarBotaoSetores();
       var badge = document.getElementById('badgeFiltro');
@@ -4151,9 +4171,9 @@
     }
     document.getElementById('btnFiltro').addEventListener('click', abrirFiltros);
     document.getElementById('btnLimpar').addEventListener('click', function () {
-      var manter = idSeletor() && rascunho[idSeletor()];
-      rascunho = {};
-      if (manter) rascunho[idSeletor()] = manter; // os setores têm botão próprio
+      var manter = {};
+      idsSeletores().forEach(function (id) { if (rascunho[id]) manter[id] = rascunho[id]; });
+      rascunho = manter; // Região e Setores têm botão próprio
       buscaCidade = ''; verTodasCidades = false; maisAberto = false;
       montarFiltros();
     });
@@ -4175,37 +4195,67 @@
     var setoresRascunho = {};
     var MARCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 
+    // Botões Região e Setores (até dois). Cada um só aparece se houver mais de uma opção.
+    var BOTOES_SEL = [{ btn: 'btnSetores', rot: 'setoresRotulo', val: 'setoresValor' }, { btn: 'btnSetores2', rot: 'setoresRotulo2', val: 'setoresValor2' }];
+    // Opções de um seletor, respeitando o que foi escolhido nos outros (ex.: setores só da região escolhida)
+    function itensDoSeletor(sel) {
+      var todos = seletoresDe(SECOES[estado.secao]), outros = todos.slice(0, Math.max(todos.indexOf(sel), 0)); // só os anteriores (Região -> Setores)
+      return doAnoEscolhido().filter(function (it) {
+        return outros.every(function (o) {
+          var f = estado.filtros[o.id];
+          if (!f || !Object.keys(f).length) return true;
+          return o.valores(it).some(function (v) { return f[vazio(v) ? VAZIO : v]; });
+        });
+      });
+    }
+    function opcoesSeletor(sel) {
+      var vals = {};
+      itensDoSeletor(sel).forEach(function (it) { sel.valores(it).forEach(function (v) { if (!vazio(v)) vals[v] = 1; }); });
+      return Object.keys(vals);
+    }
     function atualizarBotaoSetores() {
-      var btn = document.getElementById('btnSetores');
-      var id = idSeletor();
-      btn.hidden = !id;
-      if (!id) { btn.classList.remove('convite'); return; }
-      var sel = SECOES[estado.secao].seletor;
-      document.getElementById('setoresRotulo').textContent = sel.rotulo + ':';
-      document.getElementById('setoresTitulo').textContent = sel.titulo;
-      var nomes = Object.keys(estado.filtros[id] || {});
-      var soDaqui = id === 'regiao' && nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
-      document.getElementById('setoresValor').textContent = !nomes.length ? sel.todosCurto
-        : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
-      btn.classList.toggle('ativo', nomes.length > 0);
-      // Setinha pulando: avisa, sem texto, que há ensaios de outras regionais
-      var outras = soDaqui && estado.todos.some(function (e) { return sel.valores(e).some(function (v) { return !vazio(v) && nomeRegional(v) !== regionalDoSite(); }); });
-      // Ensaios Locais: a mesma setinha convida a escolher um setor (enquanto nenhum foi escolhido)
-      var varios = {};
-      if (id !== 'regiao' && !nomes.length) estado.todos.forEach(function (e) { SECOES[estado.secao].seletor.valores(e).forEach(function (v) { if (!vazio(v)) varios[v] = 1; }); });
-      var convidaSetor = id !== 'regiao' && !nomes.length && Object.keys(varios).length > 1 && !estado.viuSetores;
-      btn.classList.toggle('convite', (!!outras && !estado.viuRegioes) || convidaSetor);
-      btn.setAttribute('aria-label', outras ? 'Região: ' + regionalDoSite() + '. Toque para ver as outras regionais' : '');
-      mostrarDicaSeletor(id, !!outras || convidaSetor);
+      var sels = estado.secao ? seletoresDe(SECOES[estado.secao]) : [];
+      var dica = null;
+      BOTOES_SEL.forEach(function (b, i) {
+        var btn = document.getElementById(b.btn), sel = sels[i];
+        if (!sel || !estado.todos) { btn.hidden = true; btn.classList.remove('convite'); return; }
+        var id = sel.id, nomes = Object.keys(estado.filtros[id] || {}), opcoes = opcoesSeletor(sel);
+        var soDaqui = id === 'regiao' && nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
+        var escolhaDaPessoa = nomes.length > 0 && !soDaqui;
+        btn.hidden = opcoes.length < 2 && !escolhaDaPessoa;
+        btn.setAttribute('data-sel', id);
+        if (btn.hidden) { btn.classList.remove('convite'); return; }
+        document.getElementById(b.rot).textContent = sel.rotulo + ':';
+        document.getElementById(b.val).textContent = !nomes.length ? sel.todosCurto
+          : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' ' + sel.titulo.toLowerCase();
+        btn.classList.toggle('ativo', nomes.length > 0);
+        // Setinha pulando: há eventos de outras regionais / dá para escolher um setor
+        var outras = soDaqui && opcoes.some(function (v) { return nomeRegional(v) !== regionalDoSite(); });
+        var convidaSetor = id !== 'regiao' && !nomes.length && opcoes.length > 1 && !estado.viuSetores;
+        btn.classList.toggle('convite', (outras && !estado.viuRegioes) || convidaSetor);
+        btn.setAttribute('aria-label', outras ? 'Região: ' + regionalDoSite() + '. Toque para ver as outras regionais' : '');
+        if (!dica && (outras || convidaSetor)) dica = id;
+      });
+      // Dois botões lado a lado: sem o rótulo, para caber o nome escolhido
+      var visiveis = BOTOES_SEL.filter(function (b) { return !document.getElementById(b.btn).hidden; }).length;
+      document.querySelector('.linha-seletores').classList.toggle('duplo', visiveis > 1);
+      if (visiveis > 1) BOTOES_SEL.forEach(function (b, i) {
+        if (sels[i] && !Object.keys(estado.filtros[sels[i].id] || {}).length) document.getElementById(b.val).textContent = sels[i].todos;
+      });
+      mostrarDicaSeletor(dica, !!dica);
     }
     var dicasFechadas = {};
     function mostrarDicaSeletor(id, faz) {
       var d = document.getElementById('dicaSeletor'), nunca = false;
       try { nunca = localStorage.getItem('agenda_dica_seletor_' + id) === '1'; } catch (e) {}
-      if (!faz || nunca || dicasFechadas[id] || document.getElementById('btnSetores').hidden) { d.hidden = true; return; }
+      if (!faz || nunca || dicasFechadas[id]) { d.hidden = true; return; }
       document.getElementById('dicaSeletorTx').textContent = id === 'regiao'
         ? 'Aqui aparecem só os eventos da Regional ' + regionalDoSite() + '. Para ver outras regionais, toque em Região.'
         : 'Para ver só os ensaios de um setor, toque em Setores.';
+      // A dica aponta para o botão certo
+      var alvo = document.querySelector('[data-sel="' + id + '"]');
+      d.style.left = alvo && alvo.offsetLeft ? alvo.offsetLeft + 'px' : '';
+      d.style.maxWidth = alvo && alvo.offsetLeft ? 'calc(100% - ' + alvo.offsetLeft + 'px)' : '';
       d.hidden = false; d.setAttribute('data-id', id);
     }
     function fecharDicaSeletor(sempre) {
@@ -4221,14 +4271,14 @@
       return n + ' ' + (n === 1 ? p[0] : p[1]);
     }
     function contagemSetores() {
-      var cfg = SECOES[estado.secao], id = cfg.seletor.id, cont = {};
+      var sel = seletorPorId(estado.selAtual), id = sel.id, cont = {};
       var outros = copiarFiltros(estado.filtros);
       delete outros[id];
       filtrados(outros).forEach(function (it) {
-        cfg.seletor.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; cont[v] = (cont[v] || 0) + 1; });
+        sel.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; cont[v] = (cont[v] || 0) + 1; });
       });
-      doAnoEscolhido().forEach(function (it) {
-        cfg.seletor.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; if (!(v in cont)) cont[v] = 0; });
+      itensDoSeletor(sel).forEach(function (it) {
+        sel.valores(it).forEach(function (v) { v = vazio(v) ? VAZIO : v; if (!(v in cont)) cont[v] = 0; });
       });
       return cont;
     }
@@ -4255,7 +4305,7 @@
         lista.appendChild(b);
       }
       var total = nomes.reduce(function (s, n) { return s + cont[n]; }, 0);
-      linha(SECOES[estado.secao].seletor.todos, total, nenhum, 'todos', function () { setoresRascunho = {}; desenharSetores(); });
+      linha(seletorPorId(estado.selAtual).todos, total, nenhum, 'todos', function () { setoresRascunho = {}; desenharSetores(); });
       nomes.forEach(function (n) {
         linha(n, cont[n], !!setoresRascunho[n], '', function () {
           if (setoresRascunho[n]) delete setoresRascunho[n]; else setoresRascunho[n] = true;
@@ -4268,19 +4318,35 @@
       document.getElementById('btnSetoresOk').textContent = 'Mostrar ' + textoQtd(qtd);
     }
 
-    document.getElementById('btnSetores').addEventListener('click', function () {
-      if (!estado.secao || !cacheSecoes[estado.secao] || !idSeletor()) return;
-      setoresRascunho = Object.assign({}, estado.filtros[idSeletor()] || {});
-      if (idSeletor() === 'regiao') estado.viuRegioes = true; else estado.viuSetores = true;
-      if (!document.getElementById('dicaSeletor').hidden) fecharDicaSeletor(false);
-      document.getElementById('btnSetores').classList.remove('convite');
-      desenharSetores();
-      abrirPainel(fundoSetores);
+    BOTOES_SEL.forEach(function (b) {
+      document.getElementById(b.btn).addEventListener('click', function () {
+        var id = this.getAttribute('data-sel');
+        if (!estado.secao || !cacheSecoes[estado.secao] || !seletorPorId(id)) return;
+        estado.selAtual = id;
+        var sel = seletorPorId(id);
+        document.getElementById('setoresTitulo').textContent = sel.titulo;
+        setoresRascunho = Object.assign({}, estado.filtros[id] || {});
+        if (id === 'regiao') estado.viuRegioes = true; else estado.viuSetores = true;
+        if (!document.getElementById('dicaSeletor').hidden) fecharDicaSeletor(false);
+        this.classList.remove('convite');
+        desenharSetores();
+        abrirPainel(fundoSetores);
+      });
     });
     document.getElementById('btnSetoresOk').addEventListener('click', function () {
       estado.filtros = copiarFiltros(estado.filtros);
-      if (Object.keys(setoresRascunho).length) estado.filtros[idSeletor()] = setoresRascunho;
-      else delete estado.filtros[idSeletor()];
+      var id = estado.selAtual;
+      if (Object.keys(setoresRascunho).length) estado.filtros[id] = setoresRascunho;
+      else delete estado.filtros[id];
+      // Trocou a região: some o setor que não existe na região nova
+      seletoresDe(SECOES[estado.secao]).forEach(function (o) {
+        var f = estado.filtros[o.id];
+        if (o.id === id || !f) return;
+        var existe = {};
+        itensDoSeletor(o).forEach(function (it) { o.valores(it).forEach(function (v) { existe[vazio(v) ? VAZIO : v] = 1; }); });
+        Object.keys(f).forEach(function (v) { if (!existe[v]) delete f[v]; });
+        if (!Object.keys(f).length) delete estado.filtros[o.id];
+      });
       salvarFiltros();
       atualizarBadge();
       fecharPainel(fundoSetores);
@@ -4317,7 +4383,7 @@
       atualizarBotaoAno();
       // Mantém só os filtros que existem no novo ano
       var cfg = SECOES[estado.secao];
-      var grupos = cfg.seletor ? cfg.filtros.concat([cfg.seletor]) : cfg.filtros;
+      var grupos = gruposDe(cfg);
       var itensAno = doAnoEscolhido();
       grupos.forEach(function (g) {
         var sel = estado.filtros[g.id];
