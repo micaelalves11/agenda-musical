@@ -2375,7 +2375,7 @@
         principais: ['tipo', 'data', 'cidade', 'conv'],
         // Ensaios locais e reuniões são sempre da agenda local; os regionais podem ser de outras regionais
         seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
-          valores: function (it) { return [it._tipo === 'regional' ? it.regional : regionalDoSite()]; } },
+          valores: function (it) { return [it._tipo === 'regional' ? nomeRegional(it.regional) : regionalDoSite()]; } },
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de evento', valores: function (it) { return [TIPOS[it._tipo].rotulo]; },
             ordem: function (v) { return ['Reunião', 'Ensaio Local', 'Ensaio Regional'].indexOf(v); } },
@@ -2432,7 +2432,7 @@
         principais: ['data', 'cidade', 'dia'],
         // Botão "Região" (coluna regional_ministerial), no lugar do de Setores
         seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
-          valores: function (e) { return [e.regional]; } },
+          valores: function (e) { return [nomeRegional(e.regional)]; } },
         filtros: [
           { id: 'data', rotulo: 'Data', tipo: 'data' },
           { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e._diaSemana]; }, ordem: ORDEM_DIA },
@@ -4216,6 +4216,10 @@
     document.getElementById('dicaSeletorOk').addEventListener('click', function () { fecharDicaSeletor(false); });
     document.getElementById('dicaSeletorNunca').addEventListener('click', function () { fecharDicaSeletor(true); });
 
+    function textoQtd(n) {
+      var p = estado.secao === 'todos' ? ['evento', 'eventos'] : estado.secao === 'reunioes' ? ['reunião', 'reuniões'] : ['ensaio', 'ensaios'];
+      return n + ' ' + (n === 1 ? p[0] : p[1]);
+    }
     function contagemSetores() {
       var cfg = SECOES[estado.secao], id = cfg.seletor.id, cont = {};
       var outros = copiarFiltros(estado.filtros);
@@ -4246,7 +4250,7 @@
         var m = el('span', 'marca'); m.innerHTML = MARCA;
         b.appendChild(m);
         b.appendChild(el('span', 'nome-setor', texto));
-        if (qtd != null) b.appendChild(el('span', 'qtd', qtd === 1 ? '1 ensaio' : qtd + ' ensaios'));
+        if (qtd != null) b.appendChild(el('span', 'qtd', textoQtd(qtd)));
         b.addEventListener('click', aoTocar);
         lista.appendChild(b);
       }
@@ -4261,7 +4265,7 @@
       var qtd = Object.keys(setoresRascunho).length
         ? nomes.filter(function (n) { return setoresRascunho[n]; }).reduce(function (s, n) { return s + cont[n]; }, 0)
         : total;
-      document.getElementById('btnSetoresOk').textContent = qtd === 1 ? 'Mostrar 1 ensaio' : 'Mostrar ' + qtd + ' ensaios';
+      document.getElementById('btnSetoresOk').textContent = 'Mostrar ' + textoQtd(qtd);
     }
 
     document.getElementById('btnSetores').addEventListener('click', function () {
@@ -4343,7 +4347,7 @@
         var m = el('span', 'marca'); m.innerHTML = MARCA;
         b.appendChild(m);
         b.appendChild(el('span', 'nome-setor', texto));
-        b.appendChild(el('span', 'qtd', qtd === 1 ? '1 ensaio' : qtd + ' ensaios'));
+        b.appendChild(el('span', 'qtd', textoQtd(qtd)));
         b.addEventListener('click', function () { escolherAno(valor); });
         lista.appendChild(b);
       };
