@@ -3759,6 +3759,7 @@
     function abrirFiltros() {
       if (!estado.secao || !cacheSecoes[estado.secao]) return;
       rascunho = copiarFiltros(estado.filtros);
+      ancoraFiltro = null;
       montarFiltros();
       document.getElementById('filtrosCorpo').scrollTop = 0;
       abrirPainel(fundoFiltros);
@@ -3778,6 +3779,10 @@
       var cfg = SECOES[estado.secao];
       var corpo = document.getElementById('filtrosCorpo');
       var rolagem = corpo.scrollTop;
+      // Guarda onde estava o grupo que a pessoa tocou, para manter a tela parada nele
+      var ancora = ancoraFiltro && corpo.querySelector('[data-grupo="' + ancoraFiltro + '"]');
+      var deslocamento = ancora ? ancora.offsetTop - rolagem : null;
+      corpo.style.minHeight = corpo.scrollHeight + 'px'; // evita o "pulo" enquanto redesenha
       corpo.innerHTML = '';
       var principais = el('div'), extras = el('div'), extrasAtivos = 0;
 
@@ -3786,6 +3791,7 @@
         if (grupo.soTipo && !tipoEscolhido(grupo.soTipo)) { delete rascunho[grupo.id]; return; }
         var bloco = grupo.tipo === 'data' ? blocoData(grupo) : grupo.tipo === 'cidade' ? blocoCidade(grupo) : blocoOpcoes(grupo);
         if (!bloco) return;
+        bloco.setAttribute('data-grupo', grupo.id);
         var ehExtra = cfg.principais && cfg.principais.indexOf(grupo.id) < 0;
         if (ehExtra && rascunho[grupo.id] && Object.keys(rascunho[grupo.id]).length) extrasAtivos++;
         (ehExtra ? extras : principais).appendChild(bloco);
@@ -3802,9 +3808,16 @@
         corpo.appendChild(btn);
         if (aberto) while (extras.firstChild) corpo.appendChild(extras.firstChild);
       }
-      corpo.scrollTop = rolagem;
+      corpo.style.minHeight = '';
+      var novo = ancoraFiltro && corpo.querySelector('[data-grupo="' + ancoraFiltro + '"]');
+      corpo.scrollTop = novo && deslocamento !== null ? novo.offsetTop - deslocamento : rolagem;
       atualizarBotaoAplicar();
     }
+    var ancoraFiltro = null;
+    document.getElementById('filtrosCorpo').addEventListener('pointerdown', function (e) {
+      var g = e.target.closest && e.target.closest('[data-grupo]');
+      ancoraFiltro = g ? g.getAttribute('data-grupo') : null;
+    }, true);
 
     function blocoOpcoes(grupo) {
       // Opções que ainda têm resultado (com a quantidade)
