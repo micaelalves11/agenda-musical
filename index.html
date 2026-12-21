@@ -246,6 +246,9 @@
     .ms-chips span { border: 1px solid #D4D9E2; border-radius: 10px; padding: 3px 7px; font-size: 7.5px; }
     .ms-chips span.on { background: #033D60; color: #FFF; border-color: #033D60; }
     .ms-mostrar { margin-top: 10px; height: 24px; border-radius: 8px; background: #033D60; color: #FFF; font-size: 9px; font-weight: 700; display: grid; place-items: center; }
+    .ms-op { border: 1px solid #D4D9E2; border-radius: 10px; padding: 6px; margin-bottom: 7px; }
+    .ms-op .ms-modos, .ms-op .ms-abas { margin-bottom: 5px; }
+    .ms-op-bt { display: flex; gap: 5px; } .ms-op-bt span { flex: 1; text-align: center; border: 1px solid #D4D9E2; border-radius: 7px; padding: 4px 0; font-size: 8px; font-weight: 700; }
     .ms-modos, .ms-abas { display: flex; border: 1px solid #D4D9E2; border-radius: 12px; padding: 2px; margin-bottom: 7px; }
     .ms-modos span, .ms-abas span { flex: 1; text-align: center; font-size: 8.5px; font-weight: 600; padding: 4px 0; border-radius: 10px; color: #5B6B7D; }
     .ms-modos span.on, .ms-abas span.on { background: #033D60; color: #FFF; }
@@ -275,6 +278,33 @@
     .ms-doc i { display: block; height: 6px; border-radius: 3px; background: #E3E7ED; margin-bottom: 7px; }
     .ms-pessoa { display: flex; justify-content: space-between; align-items: center; border: 1px solid #D4D9E2; border-radius: 9px; padding: 6px 8px; margin-bottom: 5px; font-size: 8.5px; font-weight: 600; }
     .ms-pessoa em { font-style: normal; background: #25A55F; color: #FFF; border-radius: 7px; padding: 3px 7px; font-size: 7.5px; }
+    /* Próximos 30 dias (aviso e sino) */
+    .painel-prox .sub { color: var(--suave); font-size: 14px; margin: 0 0 14px; }
+    .lista-prox { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 50vh; overflow-y: auto; text-align: left; }
+    .prox-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); text-align: left; }
+    .prox-item > i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .prox-item > i.p-regional { background: var(--cor-regional); } .prox-item > i.p-reuniao { background: var(--cor-reuniao); }
+    .prox-item > div { flex: 1; min-width: 0; }
+    .prox-item b { display: block; font-size: 14px; color: var(--titulo); }
+    .prox-item span { font-size: 12.5px; color: var(--suave); }
+    .prox-item em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #A85A00; background: rgba(224,123,0,.14); border-radius: 10px; padding: 3px 8px; white-space: nowrap; }
+    [data-tema="escuro"] .prox-item em { color: #FFB561; }
+    .prox-conv { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; }
+    .prox-ver { display: inline-block; margin-top: 6px; border: 0; background: none; padding: 0; color: var(--azul); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .evento.em-foco { box-shadow: 0 0 0 3px rgba(224,123,0,.55); transition: box-shadow .4s; }
+    .prox-nunca { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--suave); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+    .sino-sec { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); text-align: left; }
+    /* PDF da tela */
+    .btn-pdf { padding: 0 11px; gap: 4px; }
+
+    .btn-pdf svg { width: 19px; height: 19px; }
+    .btn-pdf.gerando { opacity: .6; }
+    .btn-pdf.gerando svg { animation: girar 1s linear infinite; }
+    .nome-pdf-resumo { color: var(--suave); font-size: 14px; margin: 0 0 12px; }
+    .nome-pdf { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--borda); border-radius: 12px; padding: 0 12px; margin-bottom: 18px; background: var(--cartao); }
+    .nome-pdf:focus-within { border-color: var(--azul); }
+    .nome-pdf input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: 16px; padding: 12px 0; }
+    .nome-pdf span { color: var(--suave); font-size: 15px; }
     /* Imprimir a agenda */
     .tela-impressao { position: fixed; inset: 0; z-index: 30; background: #E9EDF2; overflow-y: auto; padding: 0 0 40px; }
     .imp-barra { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -501,12 +531,23 @@
        Todos, Regionais e Reuniões: Passados/Próximos
        Ensaios Locais: botão Setores
        A busca rola junto; quando some, aparece o funil na barra de cima */
-    #telaSecao:not([data-secao="locais"]) .controles { position: sticky; top: var(--altura-topo, 64px); z-index: 5; padding-top: 4px; }
-    #telaSecao[data-secao="locais"] .linha-seletores {
+    /* Fixo ao rolar: a linha de Região / Setores (logo abaixo da barra de cima) */
+    .linha-seletores:has(.btn-setores:not([hidden])) {
       position: sticky; top: var(--altura-topo, 64px); z-index: 5;
-      background: var(--fundo); margin: 0 -2px; padding: 4px 2px 12px;
+      background: var(--fundo); margin: 0 -2px 12px; padding: 4px 2px 10px;
     }
-    #telaSecao[data-secao="locais"] .controles:not(:has(.abas:not([hidden]))) { display: none; }
+    /* Opções guardadas: Listagem/Calendário, Passados/Próximos, Filtros e PDF */
+    .painel-opcoes { margin: 0 -2px 12px; padding: 12px; border: 1px solid var(--borda); border-radius: 16px; background: var(--cartao);
+      display: flex; flex-direction: column; gap: 10px; animation: surgeDica .2s ease-out; }
+    .painel-opcoes[hidden] { display: none; }
+    .painel-opcoes .modos { margin: 0 auto; }
+    .painel-opcoes .controles { padding: 0; margin: 0; background: transparent; }
+    .painel-opcoes .controles:not(:has(.abas:not([hidden]))) { display: none; }
+    .op-linha { display: flex; gap: 8px; }
+    .op-linha .btn-filtro { flex: 1; justify-content: center; }
+    .btn-opcoes[aria-expanded="true"] { background: var(--azul-escuro); color: #FFFFFF; border-color: var(--azul-escuro); }
+    [data-tema="escuro"] .btn-opcoes[aria-expanded="true"] { background: var(--azul); color: #0B121D; }
+    @media (max-width: 360px) { .btn-opcoes .op-tx { display: none; } }
     /* Região filtrada só na regional do site: a setinha pula para mostrar que há mais regionais */
     /* Setinha "convite" (há outras regionais): bolinha laranja com seta branca que pula e solta um anel */
     .btn-setores.convite, .btn-setores.ativo.convite { border-color: #E07B00; box-shadow: 0 0 0 3px rgba(224,123,0,.15); }
@@ -517,6 +558,17 @@
     @keyframes setaConvite { 0%, 60%, 100% { transform: translateY(0); } 20% { transform: translateY(4px); } 40% { transform: translateY(-1px); } }
     @keyframes anelConvite { 0% { box-shadow: 0 0 0 0 rgba(224,123,0,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(224,123,0,0); } }
     @media (prefers-reduced-motion: reduce) { .btn-setores.convite > svg:last-child, .reg-grupo.convite .reg-cab svg { animation: none; } }
+    /* Dica flutuante sobre o botão Região / Setores */
+    .linha-seletores { position: relative; }
+    .dica-seletor { position: absolute; left: 0; top: calc(100% + 10px); z-index: 4; width: min(300px, 100%); box-sizing: border-box;
+      background: #033D60; color: #FFFFFF; border-radius: 14px; padding: 11px 13px 9px; font-size: 13.5px; line-height: 1.35;
+      box-shadow: 0 8px 22px rgba(0,0,0,.22); animation: surgeDica .3s ease-out; }
+    .dica-seletor::before { content: ''; position: absolute; left: 28px; top: -6px; width: 12px; height: 12px; background: #033D60; transform: rotate(45deg); }
+    [data-tema="escuro"] .dica-seletor, [data-tema="escuro"] .dica-seletor::before { background: #2F4A8A; }
+    .ds-acoes { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+    .ds-acoes button { border: 0; background: none; color: #BFE3F5; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 0; }
+    .ds-acoes button:last-child { color: #FFFFFF; }
+    @keyframes surgeDica { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
     .btn-funil { position: relative; }
     .btn-funil.surge { animation: surgeFunil .2s ease-out; }
     @keyframes surgeFunil { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -949,7 +1001,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>
         <span class="funil-qtd" id="funilQtd" hidden></span>
       </button>
-      <button class="btn-tema btn-dicas" id="btnDicas" type="button" aria-label="Dicas de uso" hidden>
+      <button class="btn-tema btn-dicas" id="btnDicas" type="button" aria-label="Notificações">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>
         <span class="dicas-qtd" id="dicasQtd"></span>
       </button>
@@ -1078,20 +1130,21 @@
       <header class="cab-secao">
         <h2 id="secaoTitulo"></h2>
         <div class="sub" id="secaoSub"></div>
-        <div class="modos" id="modos" role="tablist" hidden>
-          <button class="modo ativo" type="button" data-modo="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Listagem</button>
-          <button class="modo" type="button" data-modo="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendário</button>
-        </div>
       </header>
         <div class="linha-busca">
           <label class="busca">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <input id="campoBusca" type="search" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
           </label>
-          <button class="btn-filtro" id="btnFiltro" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            Filtros <span class="badge" id="badgeFiltro" hidden>0</span>
+          <button class="btn-filtro btn-opcoes" id="btnOpcoes" type="button" aria-expanded="false" aria-controls="painelOpcoes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+            <span class="op-tx">Opções</span> <span class="badge" id="badgeOpcoes" hidden>0</span>
           </button>
+        </div>
+      <div class="painel-opcoes" id="painelOpcoes" hidden>
+        <div class="modos" id="modos" role="tablist" hidden>
+          <button class="modo ativo" type="button" data-modo="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Listagem</button>
+          <button class="modo" type="button" data-modo="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendário</button>
         </div>
       <div class="controles">
         <div class="abas" role="tablist">
@@ -1099,7 +1152,19 @@
           <button class="aba" type="button" role="tab" data-indice="1"><span class="aba-rotulo"></span> <span class="cont">0</span></button>
         </div>
       </div>
+        <div class="op-linha">
+          <button class="btn-filtro" id="btnFiltro" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filtros <span class="badge" id="badgeFiltro" hidden>0</span>
+          </button>
+          <button class="btn-filtro btn-pdf" id="btnPdfTela" type="button" aria-label="Baixar esta lista em PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>
+            <span class="pdf-tx">Baixar PDF</span>
+          </button>
+        </div>
+      </div>
         <div class="linha-seletores">
+          <div class="dica-seletor" id="dicaSeletor" role="note" hidden><span id="dicaSeletorTx"></span><div class="ds-acoes"><button type="button" id="dicaSeletorNunca">Não mostrar mais</button><button type="button" id="dicaSeletorOk">Entendi</button></div></div>
         <button class="btn-setores" id="btnSetores" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
           <span class="rot" id="setoresRotulo">Setores:</span>
@@ -1165,6 +1230,20 @@
     </div>
   </div>
 
+  <!-- Nome do PDF (lista filtrada) -->
+  <div class="fundo-aviso" id="fundoNomePdf" aria-hidden="true">
+    <div class="painel" role="dialog" aria-modal="true" aria-labelledby="nomePdfTitulo">
+      <div class="alca"></div>
+      <h3 id="nomePdfTitulo">Nome do arquivo</h3>
+      <p class="nome-pdf-resumo" id="nomePdfResumo"></p>
+      <label class="nome-pdf"><input id="campoNomePdf" type="text" maxlength="90" autocomplete="off"><span>.pdf</span></label>
+      <div class="tut-acoes">
+        <button type="button" id="btnNomePdfCancelar">Cancelar</button>
+        <button type="button" class="btn-ok" id="btnNomePdfOk">Salvar PDF</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Imprimir a agenda (PDF) -->
   <div class="tela-impressao" id="telaImpressao" hidden>
     <div class="imp-barra">
@@ -1202,11 +1281,23 @@
     </div>
   </div>
 
+  <!-- Aviso: próximos 30 dias -->
+  <div class="fundo-aviso" id="fundoProximos" aria-hidden="true">
+    <div class="painel painel-prox" role="dialog" aria-modal="true" aria-labelledby="proxTitulo">
+      <div class="alca"></div>
+      <h3 id="proxTitulo">Nos próximos 30 dias</h3>
+      <p class="sub" id="proxSub"></p>
+      <div class="lista-prox" id="listaProximos"></div>
+      <button class="btn-ok" type="button" id="btnProxOk">OK</button>
+      <button class="prox-nunca" type="button" id="btnProxNunca">Não mostrar mais este aviso</button>
+    </div>
+  </div>
+
   <!-- Dicas rápidas (sino) -->
   <div class="fundo-aviso" id="fundoDicas" aria-hidden="true">
     <div class="painel painel-dicas" role="dialog" aria-modal="true" aria-labelledby="dicasTitulo">
       <div class="alca"></div>
-      <h3 id="dicasTitulo">Dicas rápidas</h3>
+      <h3 id="dicasTitulo">Notificações</h3>
       <div class="lista-dicas" id="listaDicas"></div>
       <button class="btn-ok" type="button" id="btnDicasOk">Entendi</button>
     </div>
@@ -1389,6 +1480,7 @@
         return p.setor ? (p.setor === VAZIO ? p.setor : 'Setor: ' + p.setor) : '';
       });
       preencherLista('listaSecretarios', DADOS.secretarios, function (p) { return p.cargo || ''; });
+      if (typeof carregarProximos === 'function') setTimeout(carregarProximos, 0);
     }
 
     // Anciães e Secretários: abrem num card por cima da tela, com botão Fechar
@@ -1430,8 +1522,25 @@
       document.getElementById('avisoTexto').textContent = texto || 'Informações ainda não disponíveis. Aguarde a próxima atualização.';
       abrirPainel(aviso);
     }
-    document.getElementById('btnOk').addEventListener('click', function () { fecharPainel(aviso); });
-    aviso.addEventListener('click', function (e) { if (e.target === aviso) fecharPainel(aviso); });
+    var acaoOk = null;
+    document.getElementById('btnOk').addEventListener('click', function () {
+      fecharPainel(aviso);
+      var f = acaoOk; acaoOk = null;
+      if (f) f();
+    });
+    // Aviso da Localização: aparece ao tocar no botão; o mapa só abre depois do OK
+    function avisoLocalizacao(link) {
+      document.getElementById('avisoTitulo').textContent = 'Sobre a localização';
+      document.getElementById('avisoTexto').textContent = 'As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. ' +
+        'Em alguns lugares, o Google Maps não encontra o endereço da igreja, então foi usado um endereço bem próximo: chegando lá, a igreja estará à vista.';
+      document.getElementById('btnOk').textContent = 'OK, abrir o mapa';
+      acaoOk = function () {
+        document.getElementById('btnOk').textContent = 'Entendi';
+        window.open(link, '_blank', 'noopener');
+      };
+      abrirPainel(aviso);
+    }
+    aviso.addEventListener('click', function (e) { if (e.target === aviso) { fecharPainel(aviso); acaoOk = null; document.getElementById('btnOk').textContent = 'Entendi'; } });
 
     /* ============================================================
      * Salvar na agenda
@@ -1490,10 +1599,11 @@
       var linha = el('div', 'botoes-card');
 
       if (mapa && /^https?:\/\//i.test(mapa)) {
-        var a = el('a', 'btn-discreto mapa');
-        a.href = mapa; a.target = '_blank'; a.rel = 'noopener';
+        var a = el('button', 'btn-discreto mapa');
+        a.type = 'button';
         a.innerHTML = ICONES.pino;
         a.appendChild(document.createTextNode('Localização'));
+        a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); avisoLocalizacao(mapa); });
         linha.appendChild(a);
       } else {
         var b = el('button', 'btn-discreto mapa pendente');
@@ -2226,6 +2336,7 @@
       b.addEventListener('click', function () {
         if (!estado.secao || !cacheSecoes[estado.secao]) return;
         estado.modo = b.getAttribute('data-modo');
+        setTimeout(atualizarOpcoes, 0);
         aplicarModo();
         if (estado.modo === 'calendario') renderCalendario(); else renderizarAba();
       });
@@ -2256,6 +2367,9 @@
         },
         mapaAba: [1, 0], // Passados = 1, Futuros = 0
         principais: ['tipo', 'data', 'cidade', 'conv'],
+        // Ensaios locais e reuniões são sempre da agenda local; os regionais podem ser de outras regionais
+        seletor: { id: 'regiao', rotulo: 'Região', titulo: 'Regiões', todos: 'Todas as regiões', todosCurto: 'Todas',
+          valores: function (it) { return [it._tipo === 'regional' ? it.regional : regionalDoSite()]; } },
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de evento', valores: function (it) { return [TIPOS[it._tipo].rotulo]; },
             ordem: function (v) { return ['Reunião', 'Ensaio Local', 'Ensaio Regional'].indexOf(v); } },
@@ -2265,7 +2379,6 @@
           { id: 'dia', rotulo: 'Dia da semana', valores: function (it) { return [it._diaSemana]; }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (it) { return [it.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'setor', rotulo: 'Setor', dica: 'ensaios locais', soTipo: 'local', valores: function (it) { return it._tipo === 'local' ? [it.setor] : []; } },
-          { id: 'regiao', rotulo: 'Região', dica: 'ensaios regionais', soTipo: 'regional', valores: function (it) { return it._tipo === 'regional' ? [it.regional] : []; } },
           { id: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
           { id: 'abr', rotulo: 'Abrangência', dica: 'reuniões', soTipo: 'reuniao', valores: function (it) { return it._tipo === 'reuniao' ? [it.abrangencia] : []; } },
           { id: 'freq', rotulo: 'Frequência', dica: 'ensaios locais', soTipo: 'local', valores: function (it) { return it._tipo === 'local' ? [it.frequencia] : []; } },
@@ -2611,7 +2724,13 @@
     }
     function msCardAberto(o) { return msCard(o); }
     function msBusca(texto, alvoBusca, alvoFiltro) {
-      return '<div class="ms-busca"><span class="ms-campo' + (alvoBusca ? ' alvo' : '') + '">' + MS.lupa + (texto ? '<b>' + texto + '</b>' : 'Buscar igreja ou cidade') + '</span><span class="ms-filtros' + (alvoFiltro ? ' alvo' : '') + '">Filtros</span></div>';
+      return '<div class="ms-busca"><span class="ms-campo' + (alvoBusca ? ' alvo' : '') + '">' + MS.lupa + (texto ? '<b>' + texto + '</b>' : 'Buscar igreja ou cidade') + '</span><span class="ms-filtros' + (alvoFiltro ? ' alvo' : '') + '">Opções</span></div>';
+    }
+    // Quadro "Opções" aberto (Listagem/Calendário, Passados/Próximos, Filtros, PDF)
+    function msOpcoes(alvo, passados, cal) {
+      return '<div class="ms-op"><div class="ms-modos"><span class="' + (cal ? '' : 'on') + '">Listagem</span><span class="' + (cal ? 'on' : '') + (alvo === 'cal' ? ' alvo' : '') + '">Calendário</span></div>' +
+        '<div class="ms-abas"><span class="' + (passados ? 'on' : '') + (alvo === 'passados' ? ' alvo' : '') + '">Passados</span><span class="' + (passados ? '' : 'on') + '">Próximos</span></div>' +
+        '<div class="ms-op-bt"><span' + (alvo === 'filtros' ? ' class="alvo"' : '') + '>Filtros</span><span>Baixar PDF</span></div></div>';
     }
     function msMenu(alvo) {
       var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['sup', 'Suporte']];
@@ -2632,17 +2751,20 @@
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoAgenda: 1 }) + '</div>',
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-agenda-cab"><span>Cancelar</span><b>Novo evento</b><span class="alvo">Adicionar</span></div><div class="ms-agenda-campo">Ensaio Local · Central</div><div class="ms-agenda-campo">Resplendor</div><div class="ms-agenda-campo">Dom, 03 jan · 09:30 – 11:00</div></div>',
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok">' + MS.check + '<b>Evento salvo na agenda</b></div></div>'] },
-      buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Filtros</b>.', 'Escolha as opções e toque em <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
+      buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Opções</b>.', 'Toque em <b>Filtros</b>.', 'Escolha e toque em <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 1) + msCard() + msCard({ cidade: 'Tarumirim' }) + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor', 0, 1) + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msOpcoes('filtros') + msCard() + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Filtros</b><small>Dia da semana</small><div class="ms-chips"><span>Todos</span><span class="on">Domingo 3</span><span>Sábado 2</span></div><small>Horário</small><div class="ms-chips"><span>09:30 2</span><span>19:30 1</span></div><div class="ms-mostrar alvo">Mostrar 3 resultados</div></div>',
           msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msCard() + '</div>'] },
-      calendario: { passos: ['Toque em <b>Calendário</b>, no topo da tela.', 'Toque num dia com bolinha colorida.', 'Aparecem os eventos daquele dia.'],
-        cenas: [msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span class="on">Listagem</span><span class="alvo">Calendário</span></div>' + msCard() + '</div>',
+      calendario: { passos: ['Toque em <b>Opções</b>, ao lado da busca.', 'Toque em <b>Calendário</b>.', 'Toque num dia com bolinha colorida.', 'Aparecem os eventos daquele dia.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 0, 1) + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('cal') + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
-      relatorio: { passos: ['Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
-        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + '<div class="ms-abas"><span class="alvo">Passados</span><span class="on">Próximos</span></div>' + msCard() + '</div>',
+      relatorio: { passos: ['Em <b>Ensaios Regionais</b>, toque em <b>Opções</b>.', 'Toque em <b>Passados</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 0, 1) + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('passados') + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca() + '<div class="ms-abas"><span class="on">Passados</span><span>Próximos</span></div>' + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
           '<div class="m-status"></div><div class="ms-doc"><b>Relatório do Ensaio Regional</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
       atualizar: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Atualizar dados</b>.', 'Aparece “Informações atualizadas”.'],
@@ -2717,97 +2839,186 @@
         .then(function () { return carregarScript(['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js']); });
     }
     function txt(t) { return vazio(t) ? '—' : String(t); }
-    function criarPdf() {
-      var d = dadosImpressao, doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-      var AZUL = [3, 61, 96], CINZA = [91, 107, 125], M = 14, W = 210;
-      // logo (calendário com CCB)
-      doc.setDrawColor.apply(doc, AZUL); doc.setLineWidth(.7); doc.setFillColor(255, 255, 255);
+    /* ---------- Montagem do PDF (serve para a agenda completa e para cada tela) ---------- */
+    var PDF_AZUL = [3, 61, 96], PDF_CINZA = [91, 107, 125];
+    function mesDe(it) { var m = it._inicio.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return m.charAt(0).toUpperCase() + m.slice(1); }
+    function setorDe(e) { return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, ''); }
+    // Partes prontas de cada tipo de evento: cabeçalho, linha, larguras e agrupamento
+    var PARTES_PDF = {
+      reuniao: { nome: 'Reuniões', cor: [3, 139, 89], cab: ['DATA', 'HORÁRIO', 'REUNIÃO', 'LOCAL', 'CONVOCADOS'], larg: [28, 16], grupo: mesDe,
+        linha: function (r) { return [r._inicio ? dataCurta(r._inicio) : 'A definir', horaDe(r), txt(r.tipo), txt(r.localidade), txt((r.convocados || []).join(', '))]; } },
+      regional: { nome: 'Ensaios Regionais', cor: [202, 52, 56], cab: ['DATA', 'HORÁRIO', 'IGREJA', 'CIDADE'], larg: [32, 20], grupo: mesDe,
+        linha: function (e) { return [e._inicio ? dataCurta(e._inicio) : 'A definir', horaDe(e), txt(e.comum), txt(e.cidade)]; } },
+      local: { nome: 'Ensaios Locais', cor: PDF_AZUL, cab: ['IGREJA', 'CIDADE', 'FREQUÊNCIA', 'HORÁRIO'], larg: [38, 38, 0, 16], grupo: setorDe,
+        ordenar: function (a, b) {
+          return String(a.setor || '~').localeCompare(String(b.setor || '~'), 'pt-BR') || String(a.cidade).localeCompare(String(b.cidade), 'pt-BR') || String(a.comum).localeCompare(String(b.comum), 'pt-BR');
+        },
+        linha: function (e) { return [{ content: txt(e.comum), styles: { fontStyle: 'bold' } }, txt(e.cidade), textoRegra(e).replace(/, às .*$/, ''), parseHora(e.hora) ? e.hora : '—']; } }
+    };
+    function criarPdfGeral(titulo, subtitulo, partes) {
+      var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), M = 14, W = 210;
+      doc.setDrawColor.apply(doc, PDF_AZUL); doc.setLineWidth(.7); doc.setFillColor(255, 255, 255);
       doc.roundedRect(M, 12, 13, 12, 2, 2, 'FD');
-      doc.setFillColor.apply(doc, AZUL); doc.rect(M, 12, 13, 4, 'F');
+      doc.setFillColor.apply(doc, PDF_AZUL); doc.rect(M, 12, 13, 4, 'F');
       doc.setFontSize(6); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.text('CCB', M + 6.5, 15.2, { align: 'center' });
-      doc.setFillColor(212, 217, 226);
       for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) {
         if (r === 1 && c === 2) doc.setFillColor(10, 145, 204); else doc.setFillColor(212, 217, 226);
         doc.rect(M + 1.6 + c * 2.6, 17.8 + r * 2.6, 1.8, 1.6, 'F');
       }
-      doc.setTextColor.apply(doc, AZUL); doc.setFontSize(15);
-      doc.text('Agenda Musical · Regional ' + regionalDoSite(), M + 17, 18);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA);
-      doc.text('Próximos eventos · a partir de ' + pad(d.hoje.getDate()) + '/' + pad(d.hoje.getMonth() + 1) + '/' + d.hoje.getFullYear(), M + 17, 23);
-      doc.setDrawColor.apply(doc, AZUL); doc.setLineWidth(.6); doc.line(M, 28, W - M, 28);
-      var y = 34;
-      function titulo(t, n, cor) {
+      doc.setTextColor.apply(doc, PDF_AZUL); doc.setFontSize(15);
+      doc.text(titulo, M + 17, 18);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, PDF_CINZA);
+      var sub = doc.splitTextToSize(subtitulo, W - 2 * M - 17);
+      doc.text(sub, M + 17, 23);
+      var yLinha = 23 + (sub.length - 1) * 4 + 5;
+      doc.setDrawColor.apply(doc, PDF_AZUL); doc.setLineWidth(.6); doc.line(M, yLinha, W - M, yLinha);
+      var y = yLinha + 6;
+      partes.forEach(function (p) {
         if (y > 260) { doc.addPage(); y = 16; }
-        doc.setFillColor.apply(doc, cor); doc.circle(M + 1.5, y - 1.2, 1.4, 'F');
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor.apply(doc, AZUL); doc.text(t, M + 5, y);
-        var largura = doc.getTextWidth(t);
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA); doc.text('(' + n + ')', M + 5 + largura + 2, y);
-        y += 3;
-      }
-      function corpoComGrupos(itens, grupoDe, linha, ncol) {
-        var body = [], atual = null;
-        itens.forEach(function (it) {
-          var g = grupoDe(it);
-          if (g && g !== atual) { atual = g; body.push([{ content: g, colSpan: ncol, styles: { fillColor: [247, 249, 251], textColor: AZUL, fontStyle: 'bold', fontSize: 8.5 } }]); }
-          body.push(linha(it));
+        if (p.nome) {
+          doc.setFillColor.apply(doc, p.cor); doc.circle(M + 1.5, y - 1.2, 1.4, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor.apply(doc, PDF_AZUL); doc.text(p.nome, M + 5, y);
+          var larg = doc.getTextWidth(p.nome);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, PDF_CINZA); doc.text('(' + p.itens.length + ')', M + 5 + larg + 2, y);
+          y += 3;
+        }
+        var body = [], atual = null, ncol = p.cab.length;
+        p.itens.forEach(function (it) {
+          var g = p.grupo ? p.grupo(it) : null;
+          if (g && g !== atual) { atual = g; body.push([{ content: g, colSpan: ncol, styles: { fillColor: [247, 249, 251], textColor: PDF_AZUL, fontStyle: 'bold', fontSize: 8.5 } }]); }
+          body.push(p.linha(it));
         });
-        return body;
-      }
-      function tabelaPdf(cab, body, larguras) {
-        if (!body.length) { doc.setFontSize(9); doc.setTextColor.apply(doc, CINZA); doc.text('Nenhum evento futuro.', M, y + 4); y += 10; return; }
-        var colunas = {}; (larguras || []).forEach(function (w, i) { if (w) colunas[i] = { cellWidth: w }; });
-        doc.autoTable({ startY: y, head: [cab], body: body, margin: { left: M, right: M }, theme: 'plain',
+        if (!body.length) { doc.setFontSize(9); doc.setTextColor.apply(doc, PDF_CINZA); doc.text('Nenhum evento.', M, y + 4); y += 10; return; }
+        var colunas = {}; (p.larg || []).forEach(function (w, i) { if (w) colunas[i] = { cellWidth: w }; });
+        doc.autoTable({ startY: y, head: [p.cab], body: body, margin: { left: M, right: M }, theme: 'plain',
           styles: { fontSize: 8.5, cellPadding: 1.8, textColor: [0, 0, 0], lineColor: [230, 234, 240], lineWidth: { bottom: .2 } },
-          headStyles: { fillColor: [241, 244, 248], textColor: CINZA, fontStyle: 'bold', fontSize: 7.5 }, columnStyles: colunas, rowPageBreak: 'avoid' });
+          headStyles: { fillColor: [241, 244, 248], textColor: PDF_CINZA, fontStyle: 'bold', fontSize: 7.5 }, columnStyles: colunas, rowPageBreak: 'avoid' });
         y = doc.lastAutoTable.finalY + 9;
-      }
-      function mesDe(it) { var m = it._inicio.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return m.charAt(0).toUpperCase() + m.slice(1); }
-      titulo('Reuniões', d.reun.length, [3, 139, 89]);
-      tabelaPdf(['DATA', 'HORÁRIO', 'REUNIÃO', 'LOCAL', 'CONVOCADOS'], corpoComGrupos(d.reun, mesDe, function (r) {
-        return [dataCurta(r._inicio), horaDe(r), txt(r.tipo), txt(r.localidade), txt((r.convocados || []).join(', '))];
-      }, 5), [28, 16]);
-      titulo('Ensaios Regionais', d.regs.length, [202, 52, 56]);
-      tabelaPdf(['DATA', 'HORÁRIO', 'IGREJA', 'CIDADE'], corpoComGrupos(d.regs, mesDe, function (e) {
-        return [dataCurta(e._inicio), horaDe(e), txt(e.comum), txt(e.cidade)];
-      }, 4), [32, 20]);
-      titulo('Ensaios Locais', d.locs.length, AZUL);
-      tabelaPdf(['IGREJA', 'CIDADE', 'FREQUÊNCIA', 'HORÁRIO'], corpoComGrupos(d.locs, function (e) {
-        return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, '');
-      }, function (e) {
-        return [{ content: txt(e.comum), styles: { fontStyle: 'bold' } }, txt(e.cidade), textoRegra(e).replace(/, às .*$/, ''), parseHora(e.hora) ? e.hora : '—'];
-      }, 4), [38, 38, 0, 16]);
-      // rodapé em todas as páginas
-      var n = doc.getNumberOfPages();
+      });
+      var n = doc.getNumberOfPages(), hoje = new Date();
       for (var i = 1; i <= n; i++) {
-        doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor.apply(doc, CINZA);
-        doc.text('Congregação Cristã no Brasil · Regional ' + regionalDoSite(), M, 289);
+        doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor.apply(doc, PDF_CINZA);
+        doc.text('Congregação Cristã no Brasil · Regional ' + regionalDoSite() + ' · gerado em ' + pad(hoje.getDate()) + '/' + pad(hoje.getMonth() + 1) + '/' + hoje.getFullYear(), M, 289);
         doc.text('Página ' + i + ' de ' + n, W - M, 289, { align: 'right' });
       }
       return doc;
     }
-    function nomeArquivoPdf() {
-      return 'Agenda Musical ' + semAcento(regionalDoSite()).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + '.pdf';
+    function parte(tipo, itens) {
+      var p = Object.assign({}, PARTES_PDF[tipo]);
+      p.itens = p.ordenar ? itens.slice().sort(p.ordenar) : itens;
+      return p;
     }
+    // Agenda completa (menu ☰ → Imprimir Agenda)
+    function criarPdf() {
+      var d = dadosImpressao;
+      return criarPdfGeral('Agenda Musical · Regional ' + regionalDoSite(),
+        'Próximos eventos · a partir de ' + pad(d.hoje.getDate()) + '/' + pad(d.hoje.getMonth() + 1) + '/' + d.hoje.getFullYear(),
+        [parte('reuniao', d.reun), parte('regional', d.regs), parte('local', d.locs)]);
+    }
+    // Salva o PDF: no celular abre "compartilhar" (Salvar em Arquivos, WhatsApp, Imprimir); no computador baixa
+    function entregarPdf(doc, nome) {
+      nome = String(nome || 'Agenda Musical').replace(/[\\/:*?"<>|#&]/g, '').replace(/\s+/g, ' ').trim() || 'Agenda Musical';
+      if (!/\.pdf$/i.test(nome)) nome += '.pdf';
+      var blob = doc.output('blob'), arquivo = null;
+      try { arquivo = new File([blob], nome, { type: 'application/pdf' }); } catch (e) {}
+      if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+        return navigator.share({ files: [arquivo], title: nome }).catch(function () {});
+      }
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+    function nomeArquivoPdf() { return 'Agenda Musical ' + semAcento(regionalDoSite()).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
     document.getElementById('impPdf').addEventListener('click', function () {
       var b = this, tx = document.getElementById('impPdfTx');
       if (!dadosImpressao || b.disabled) return;
       b.disabled = true; tx.textContent = 'Gerando PDF…';
-      carregarPdfLib().then(function () {
-        var doc = criarPdf(), nome = nomeArquivoPdf();
-        var blob = doc.output('blob'), arquivo = null;
-        try { arquivo = new File([blob], nome, { type: 'application/pdf' }); } catch (e) {}
-        // Celular: abre a janela de compartilhar (Salvar em Arquivos, WhatsApp, Imprimir...)
-        if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-          return navigator.share({ files: [arquivo], title: nome }).catch(function () {});
-        }
-        // Computador: baixa o arquivo
-        var url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      }).catch(function () {
-        mostrarToast('Não foi possível gerar o PDF. Verifique a internet.');
-      }).then(function () { b.disabled = false; tx.textContent = 'Salvar PDF'; });
+      carregarPdfLib().then(function () { return entregarPdf(criarPdf(), nomeArquivoPdf()); })
+        .catch(function () { mostrarToast('Não foi possível gerar o PDF. Verifique a internet.'); })
+        .then(function () { b.disabled = false; tx.textContent = 'Salvar PDF'; });
     });
+
+    /* ---------- PDF da tela aberta (completa ou só o que está filtrado) ---------- */
+    var NOMES_ABAS = { todos: ['Passados', 'Próximos'], reunioes: ['Passadas', 'Próximas'], regionais: ['Passados', 'Próximos'], locais: ['', ''] };
+    // A região padrão (a da agenda) não conta como filtro
+    function filtrosDoUsuario() {
+      var f = copiarFiltros(estado.filtros), sel = SECOES[estado.secao].seletor;
+      if (sel && sel.id === 'regiao' && f.regiao) {
+        var ks = Object.keys(f.regiao);
+        if (ks.length && ks.every(function (k) { return nomeRegional(k) === regionalDoSite(); })) delete f.regiao;
+      }
+      Object.keys(f).forEach(function (k) { if (!Object.keys(f[k] || {}).length) delete f[k]; });
+      return f;
+    }
+    function descreverFiltros(f) {
+      var cfg = SECOES[estado.secao], partes = [];
+      Object.keys(f).forEach(function (id) {
+        var ks = Object.keys(f[id]);
+        var grupo = cfg.filtros.filter(function (g) { return g.id === id; })[0];
+        var rot = cfg.seletor && cfg.seletor.id === id ? cfg.seletor.rotulo : grupo ? grupo.rotulo : id;
+        var vals = ks.map(function (k) {
+          if (id === 'data') {
+            if (k.slice(0, 2) === 'm:') { var a = k.slice(2).split('-'); return MESES_CURTOS[+a[1] - 1] + '/' + a[0].slice(2); }
+            return textoPeriodo(k.slice(2));
+          }
+          if (k.indexOf('||') > 0) { var p = k.split('||'); return p[1] === '*' ? 'Regional ' + p[0] : p[1]; }
+          return k;
+        });
+        partes.push(rot + ': ' + vals.join(', '));
+      });
+      if (estado.busca) partes.push('Busca: “' + estado.busca + '”');
+      return partes;
+    }
+    function pdfDaTela() {
+      var secao = estado.secao, cfg = SECOES[secao];
+      var itens = (estado.listas && estado.listas[estado.aba]) || [];
+      var aba = NOMES_ABAS[secao][estado.aba];
+      var f = filtrosDoUsuario(), filtros = descreverFiltros(f);
+      var nomeSec = secao === 'todos' ? 'Agenda completa' : NOMES_SECOES[secao];
+      var titulo = nomeSec + ' · Regional ' + regionalDoSite();
+      var sub = [aba, cfg.porAno && estado.ano ? 'Ano ' + estado.ano : ''].concat(filtros.length ? filtros : ['Lista completa']).filter(Boolean).join(' · ');
+      var partes;
+      if (secao === 'todos') {
+        partes = ['reuniao', 'regional', 'local'].map(function (t) {
+          return parte(t, itens.filter(function (it) { return it._tipo === t; }));
+        }).filter(function (p) { return p.itens.length; });
+      } else {
+        var p = parte(cfg.tipo || (secao === 'reunioes' ? 'reuniao' : secao === 'regionais' ? 'regional' : 'local'), itens);
+        p.nome = ''; // a tela já é de um tipo só
+        partes = [p];
+      }
+      return { doc: function () { return criarPdfGeral(titulo, sub, partes); }, filtrado: filtros.length > 0, total: itens.length,
+        nome: nomeSec + (aba ? ' - ' + aba : '') + ' - ' + (filtros.length ? filtros.join(' - ').replace(/[“”]/g, '').replace(/: /g, ' ') : 'Regional ' + regionalDoSite()) };
+    }
+    var fundoNomePdf = document.getElementById('fundoNomePdf');
+    function gerarPdfTela(nome) {
+      var b = document.getElementById('btnPdfTela');
+      var info = pdfDaTela();
+      b.disabled = true; b.classList.add('gerando');
+      carregarPdfLib().then(function () { return entregarPdf(info.doc(), nome || info.nome); })
+        .catch(function () { mostrarToast('Não foi possível gerar o PDF. Verifique a internet.'); })
+        .then(function () { b.disabled = false; b.classList.remove('gerando'); });
+    }
+    document.getElementById('btnPdfTela').addEventListener('click', function () {
+      var info = pdfDaTela();
+      if (!info.total) { mostrarToast('Não há eventos nesta lista para gerar o PDF.'); return; }
+      if (!info.filtrado) { gerarPdfTela(); return; }
+      // Lista filtrada: deixa a pessoa dar um nome ao arquivo
+      var campo = document.getElementById('campoNomePdf');
+      campo.value = info.nome.slice(0, 90);
+      document.getElementById('nomePdfResumo').textContent = info.total + (info.total === 1 ? ' evento' : ' eventos') + ' · só o que está filtrado';
+      abrirPainel(fundoNomePdf);
+      setTimeout(function () { campo.focus(); campo.select(); }, 350);
+    });
+    document.getElementById('btnNomePdfOk').addEventListener('click', function () {
+      var nome = document.getElementById('campoNomePdf').value.trim();
+      fecharPainel(fundoNomePdf);
+      gerarPdfTela(nome);
+    });
+    document.getElementById('btnNomePdfCancelar').addEventListener('click', function () { fecharPainel(fundoNomePdf); });
+    fundoNomePdf.addEventListener('click', function (e) { if (e.target === fundoNomePdf) fecharPainel(fundoNomePdf); });
+    document.getElementById('campoNomePdf').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('btnNomePdfOk').click(); });
+
 
     var DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     function dataCurta(d) { return DIAS_CURTOS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -2934,27 +3145,136 @@
       menuTopo.querySelector('[data-acao="atualizar"]').classList.toggle('girando', document.getElementById('btnAtualizar').classList.contains('girando'));
     }).observe(document.getElementById('btnAtualizar'), { attributes: true, attributeFilter: ['class'] });
 
+    /* ---------- Próximos 30 dias: aviso ao abrir o site + notificações do sino ---------- */
+    var PROXIMOS = [], proximosIniciado = false, CHAVE_VISTOS = 'agenda_eventos_vistos_v1', CHAVE_POPUP_OFF = 'agenda_aviso_proximos_off_v1';
+    function chaveEvento(it) { return it._tipo + '|' + iso(it._inicio) + '|' + (it.comum || it.tipo || '') + '|' + (it.cidade || it.localidade || ''); }
+    function eventosVistos() { try { return JSON.parse(localStorage.getItem(CHAVE_VISTOS) || '[]'); } catch (e) { return []; } }
+    function marcarVistos() {
+      try { localStorage.setItem(CHAVE_VISTOS, JSON.stringify(PROXIMOS.map(chaveEvento))); } catch (e) {}
+      atualizarSino();
+    }
+    function popupDesligado() { try { return localStorage.getItem(CHAVE_POPUP_OFF) === '1'; } catch (e) { return false; } }
+    function calcularProximos(d) {
+      var agora = new Date(), limite = new Date(agora.getFullYear(), agora.getMonth() + 1, agora.getDate(), 23, 59);
+      var reun = prepararReunioes(d.reunioes || []).map(function (r) { r._tipo = 'reuniao'; return r; });
+      var regs = prepararRegionais(d.ensaiosRegionais || []).map(function (e) { e._tipo = 'regional'; return e; })
+        .filter(function (e) { return nomeRegional(e.regional) === regionalDoSite(); });
+      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio && it._inicio <= limite; })
+        .sort(function (a, b) { return a._inicio - b._inicio; });
+    }
+    function carregarProximos() {
+      if (proximosIniciado || vazio(DADOS.regional) || DADOS.erro) return;
+      proximosIniciado = true;
+      google.script.run
+        .withSuccessHandler(function (d) {
+          d = d || {};
+          cacheSecoes.reunioes = cacheSecoes.reunioes || { reunioes: d.reunioes || [] };
+          cacheSecoes.locais = cacheSecoes.locais || { ensaios: d.ensaiosLocais || [] };
+          cacheSecoes.regionais = cacheSecoes.regionais || { ensaios: d.ensaiosRegionais || [] };
+          calcularProximos(d);
+          atualizarSino();
+          talvezMostrarPopup();
+        })
+        .withFailureHandler(function () { proximosIniciado = false; })
+        .obterTodos();
+    }
+    function quandoFalta(d) {
+      var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      var dia = new Date(d); dia.setHours(0, 0, 0, 0);
+      var n = Math.round((dia - hoje) / 86400000);
+      return n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : 'Em ' + n + ' dias';
+    }
+    function linhaProximo(it) {
+      var linha = el('div', 'prox-item');
+      linha.appendChild(el('i', 'p-' + it._tipo));
+      var tx = el('div');
+      var nome = it._tipo === 'regional' ? 'Ensaio Regional · ' + (vazio(it.comum) ? '' : it.comum + ' – ') + it.cidade : (it.tipo || 'Reunião') + (vazio(it.localidade) ? '' : ' · ' + it.localidade);
+      tx.appendChild(el('b', null, nome));
+      tx.appendChild(el('span', null, dataPorExtenso(it._inicio) + (it._comHora ? ' · ' + pad(it._inicio.getHours()) + ':' + pad(it._inicio.getMinutes()) : '')));
+      if (it._tipo === 'reuniao') tx.appendChild(el('small', 'prox-conv', 'Convocados: ' + ((it.convocados || []).length ? it.convocados.join(', ') : VAZIO)));
+      var ver = el('button', 'prox-ver', 'Ver detalhes ›'); ver.type = 'button';
+      ver.addEventListener('click', function () { abrirEvento(it); });
+      tx.appendChild(ver);
+      linha.appendChild(tx);
+      linha.appendChild(el('em', null, quandoFalta(it._inicio)));
+      return linha;
+    }
+    // Abre a seção do evento (Ensaios Regionais ou Reuniões) já com o card aberto
+    function chaveFoco(it) { return (it._inicio ? iso(it._inicio) + ' ' + it._inicio.getHours() + ':' + it._inicio.getMinutes() : '') + '|' + semAcento((it.comum || it.tipo || '') + '|' + (it.cidade || it.localidade || '')); }
+    function abrirEvento(it) {
+      [fundoProximos, fundoDicas].forEach(function (f) { if (f.classList.contains('aberto')) fecharPainel(f); });
+      estado.foco = { chave: chaveFoco(it), ano: it._inicio.getFullYear() };
+      abrirSecao(it._tipo === 'regional' ? 'regionais' : 'reunioes');
+    }
+    function focarEvento() {
+      var f = estado.foco; if (!f) return;
+      estado.foco = null;
+      var cfg = SECOES[estado.secao];
+      function achar() { return estado.listas[estado.aba].findIndex(function (it) { return chaveFoco(it) === f.chave; }); }
+      estado.aba = cfg.mapaAba.indexOf(0);
+      if (cfg.porAno && estado.ano !== null && estado.ano !== f.ano && !document.getElementById('btnAno').hidden) { estado.ano = f.ano; atualizarBotaoAno(); }
+      aplicar();
+      if (achar() < 0) { // escondido pela busca ou por filtros: limpa e tenta de novo
+        estado.busca = ''; document.getElementById('campoBusca').value = '';
+        var reg = estado.filtros.regiao; estado.filtros = reg ? { regiao: reg } : {};
+        atualizarBadge(); aplicar();
+      }
+      var idx = achar(); if (idx < 0) return;
+      while (estado.mostrados <= idx) carregarMais();
+      var card = document.getElementById('listaEventos').children[idx];
+      if (!card) return;
+      var bt = card.querySelector('.btn-detalhes:not(.recolher)');
+      if (bt && !card.classList.contains('aberto')) bt.click();
+      card.classList.add('em-foco');
+      setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+      setTimeout(function () { card.classList.remove('em-foco'); }, 2600);
+    }
+    var fundoProximos = document.getElementById('fundoProximos');
+    function talvezMostrarPopup() {
+      var jaViu = false;
+      try { jaViu = sessionStorage.getItem('agenda_aviso_proximos_sessao') === '1'; } catch (e) {}
+      if (!PROXIMOS.length || popupDesligado() || jaViu || document.getElementById('telaHome').hidden) return;
+      try { sessionStorage.setItem('agenda_aviso_proximos_sessao', '1'); } catch (e) {}
+      document.getElementById('proxSub').textContent = 'Ensaios regionais e reuniões da Regional ' + regionalDoSite() + ' no próximo mês.';
+      var lista = document.getElementById('listaProximos'); lista.innerHTML = '';
+      PROXIMOS.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
+      if (!faixa.hidden) esconderFaixa();
+      abrirPainel(fundoProximos);
+      marcarVistos();
+    }
+    document.getElementById('btnProxOk').addEventListener('click', function () { fecharPainel(fundoProximos); setTimeout(talvezMostrarFaixa, 600); });
+    document.getElementById('btnProxNunca').addEventListener('click', function () {
+      try { localStorage.setItem(CHAVE_POPUP_OFF, '1'); } catch (e) {}
+      fecharPainel(fundoProximos);
+      mostrarToast('Pronto! Os próximos eventos ficam no sino 🔔');
+    });
+    fundoProximos.addEventListener('click', function (e) { if (e.target === fundoProximos) fecharPainel(fundoProximos); });
+
     /* ---------- Dicas rápidas (sino) ---------- */
     var DICAS = [
       { cor: '#033D60', ic: ICONES.seta, t: 'Ver detalhes', x: 'Toque em "Ver detalhes" em qualquer evento para ver horário, local, encarregados e observações.' },
       { cor: '#34A853', ic: ICONES.pino, t: 'Localização', x: 'Nos detalhes, o botão verde "Localização" abre o endereço da igreja no mapa do celular.' },
-      { cor: '#4285F4', ic: ICONES.agenda, t: 'Lembrar-me', x: 'O botão azul "Lembrar-me" salva o evento na agenda do seu celular, já com data, horário e local.' },
-      { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg>',
-        t: 'Atenção à localização', x: 'As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. Em alguns lugares, o Google Maps não encontra o endereço da igreja, então foi usado um endereço bem próximo: chegando lá, a igreja estará à vista.' }
+      { cor: '#4285F4', ic: ICONES.agenda, t: 'Lembrar-me', x: 'O botão azul "Lembrar-me" salva o evento na agenda do seu celular, já com data, horário e local.' }
     ];
     var CHAVE_DICAS = 'agenda_dicas_vistas_v2'; // mudou a lista: o sino volta a avisar
     function dicasVistas() { try { return localStorage.getItem(CHAVE_DICAS) === '1'; } catch (e) { return false; } }
     function atualizarSino() {
       var b = document.getElementById('btnDicas');
-      var nova = !dicasVistas();
-      b.classList.toggle('nova', nova);
-      document.getElementById('dicasQtd').textContent = nova ? DICAS.length : '';
-      b.setAttribute('aria-label', nova ? 'Dicas de uso: ' + DICAS.length + ' novas' : 'Dicas de uso');
+      var vistos = eventosVistos();
+      var novos = (dicasVistas() ? 0 : DICAS.length) + PROXIMOS.filter(function (it) { return vistos.indexOf(chaveEvento(it)) < 0; }).length;
+      b.classList.toggle('nova', novos > 0);
+      document.getElementById('dicasQtd').textContent = novos || '';
+      b.setAttribute('aria-label', novos ? 'Notificações: ' + novos + ' novas' : 'Notificações');
     }
     var fundoDicas = document.getElementById('fundoDicas');
     document.getElementById('btnDicas').addEventListener('click', function () {
       var lista = document.getElementById('listaDicas');
       lista.innerHTML = '';
+      if (PROXIMOS.length) {
+        lista.appendChild(el('h4', 'sino-sec', 'Nos próximos 30 dias'));
+        PROXIMOS.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
+        lista.appendChild(el('h4', 'sino-sec', 'Dicas rápidas'));
+      }
       DICAS.forEach(function (d, i) {
         var linha = el('div', 'dica surgir');
         linha.style.setProperty('--d', i);
@@ -2964,7 +3284,7 @@
         lista.appendChild(linha);
       });
       try { localStorage.setItem(CHAVE_DICAS, '1'); } catch (e) {}
-      atualizarSino();
+      marcarVistos();
       abrirPainel(fundoDicas);
     });
     document.getElementById('btnDicasOk').addEventListener('click', function () { fecharPainel(fundoDicas); });
@@ -2976,7 +3296,8 @@
       estado.busca = '';
       estado.filtros = estado.filtrosSalvos && estado.filtrosSalvos[secao] || {};
       // Ensaios Regionais: na primeira vez, já abre só com a regional do site (Info Site)
-      if (secao === 'regionais' && !(estado.filtrosSalvos && estado.filtrosSalvos[secao])) estado.padraoRegiao = true;
+      // Todos e Ensaios Regionais: na primeira vez, já abre só com a regional da agenda (Info Site → regional_ministerial)
+      if ((secao === 'regionais' || secao === 'todos') && !(estado.filtrosSalvos && estado.filtrosSalvos[secao])) estado.padraoRegiao = true;
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = false;
       document.getElementById('telaSecao').setAttribute('data-secao', secao);
@@ -3006,7 +3327,26 @@
       document.getElementById('btnAno').hidden = !cfg.porAno;
       aplicarModo();
       atualizarBadge();
+      abrirOpcoes(false);
       window.scrollTo(0, 0);
+    }
+
+    /* Botão "Opções": guarda Listagem/Calendário, Passados/Próximos, Filtros e PDF */
+    function abrirOpcoes(v) {
+      document.getElementById('painelOpcoes').hidden = !v;
+      document.getElementById('btnOpcoes').setAttribute('aria-expanded', String(!!v));
+    }
+    document.getElementById('btnOpcoes').addEventListener('click', function () {
+      abrirOpcoes(document.getElementById('painelOpcoes').hidden);
+    });
+    // O número no botão mostra quanta coisa está diferente do padrão (filtros, Passados, Calendário)
+    function atualizarOpcoes() {
+      if (!estado.secao) return;
+      var cfg = SECOES[estado.secao];
+      var n = contarFiltros(filtrosDoUsuario()) + (estado.modo === 'calendario' ? 1 : 0) + (!cfg.semAbas && estado.aba !== cfg.abaInicial ? 1 : 0);
+      var b = document.getElementById('badgeOpcoes');
+      b.textContent = n; b.hidden = !n;
+      document.getElementById('btnOpcoes').classList.toggle('ativo', n > 0);
     }
 
 
@@ -3019,7 +3359,11 @@
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
-        '<p>Nas telas de eventos, o <b>sino</b> no topo traz dicas rápidas de uso. Quando ele pisca com um número, há dicas novas para ver.</p>' },
+        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
+        '<p>Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto. Se você desligou o aviso que aparece ao abrir o site, os próximos eventos continuam aqui no sino.</p>' },
+      { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
+        '<p>Em qualquer tela de eventos, toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
+        '<p>Se você usou busca ou filtros, dá para <b>dar um nome ao arquivo</b> antes de salvar. Para a agenda completa, use <b>☰ → Imprimir Agenda</b>.</p>' },
       { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', anim: 'detalhes', r:
         '<p>Toque em <b>Ver detalhes</b> no card do evento. Aparecem o setor, os responsáveis, os convocados e os botões.</p>' +
         '<p>Para fechar, toque em <b>Ocultar detalhes</b>, no fim do card.</p>' },
@@ -3031,6 +3375,7 @@
         '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' },
       { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', anim: 'localizacao', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. O Google Maps abre com o endereço da igreja.</p>' +
+        '<p>Antes de abrir o mapa aparece um aviso; toque em <b>OK, abrir o mapa</b>.</p>' +
         '<p>As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. Em alguns lugares foi usado um <b>endereço bem próximo</b>, porque o Google Maps não encontra o da igreja: chegando lá, a igreja estará à vista.</p>' +
         '<p>Se aparecer <b>“Aguardando endereço”</b>, a localização ainda não foi cadastrada.</p>' },
       { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', anim: 'agenda', r:
@@ -3039,6 +3384,7 @@
         '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
+        '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, Passados/Próximos, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
         '<li><b>Filtros:</b> escolha tipo, data, cidade, dia da semana, horário e outros. Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu.</li>' +
         '<li><b>Data:</b> escolha um ou mais <b>meses</b>, ou um <b>período</b> (De / Até).</li>' +
         '<li><b>Cidade:</b> nos ensaios regionais, escolha a regional e depois as cidades. Dá para buscar a cidade pelo nome.</li>' +
@@ -3046,7 +3392,7 @@
         '<li><b>Setores:</b> nos ensaios locais, escolha um ou mais setores.</li></ul>' +
         '<p>Ao rolar a lista, aparece um <b>funil</b> no topo para abrir os filtros sem voltar para cima. Para ver tudo de novo, abra <b>Filtros</b> e toque em <b>Limpar tudo</b>.</p>' },
       { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', anim: 'calendario', r:
-        '<p>No topo de cada tela, toque em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
+        '<p>Toque em <b>Opções</b> (ao lado da busca) e depois em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
         '<ul><li><span class="bola" style="background:var(--cor-reuniao)"></span> Reunião</li>' +
         '<li><span class="bola" style="background:var(--cor-local)"></span> Ensaio Local</li>' +
         '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li>' +
@@ -3127,7 +3473,6 @@
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaAjuda').hidden = false;
-      document.getElementById('btnDicas').hidden = true;
       document.getElementById('btnFiltroTopo').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
@@ -3141,7 +3486,6 @@
       document.getElementById('telaAjuda').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaHome').hidden = false;
-      document.getElementById('btnDicas').hidden = true;
       document.getElementById('btnFiltroTopo').hidden = true;
       document.getElementById('btnVoltar').hidden = true;
       document.getElementById('marca').hidden = false;
@@ -3204,16 +3548,17 @@
       var dados = cacheSecoes[estado.secao] || {};
       var itens = cfg.campo ? dados[cfg.campo] || [] : dados;
       estado.todos = cfg.preparar(itens);
-      if (estado.secao === 'regionais' && estado.padraoRegiao) {
+      if ((estado.secao === 'regionais' || estado.secao === 'todos') && estado.padraoRegiao) {
         estado.padraoRegiao = false;
         var daqui = {};
-        estado.todos.forEach(function (e) { if (!vazio(e.regional) && nomeRegional(e.regional) === regionalDoSite()) daqui[e.regional] = true; });
+        estado.todos.forEach(function (e) { cfg.seletor.valores(e).forEach(function (v) { if (!vazio(v) && nomeRegional(v) === regionalDoSite()) daqui[v] = true; }); });
         if (Object.keys(daqui).length) { estado.filtros = copiarFiltros(estado.filtros); estado.filtros.regiao = daqui; salvarFiltros(); atualizarBadge(); }
       }
       if (cfg.porAno) iniciarAno();
       if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário
       aplicar();
       atualizarBotaoSetores();
+      if (estado.foco) setTimeout(focarEvento, 30);
     }
 
     function passaFiltros(item, filtros, cfg) {
@@ -3288,16 +3633,18 @@
       conts[0].textContent = estado.listas[0].length;
       conts[1].textContent = estado.listas[1].length;
       if (estado.modo === 'calendario') renderCalendario(); else renderizarAba();
+      atualizarOpcoes();
     }
 
     function marcarAba() {
+      setTimeout(atualizarOpcoes, 0);
       Array.prototype.forEach.call(document.querySelectorAll('.aba'), function (b, i) {
         b.classList.toggle('ativa', i === estado.aba);
         b.setAttribute('aria-selected', String(i === estado.aba));
       });
     }
 
-    function temFiltroAtivo() { return contarFiltros(estado.filtros) > 0 || !!estado.busca; }
+    function temFiltroAtivo() { return contarFiltros(filtrosDoUsuario()) > 0 || !!estado.busca; } // a região padrão não conta
 
     function renderizarAba() {
       var cfg = SECOES[estado.secao];
@@ -3822,14 +4169,32 @@
         : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' selecionados';
       btn.classList.toggle('ativo', nomes.length > 0);
       // Setinha pulando: avisa, sem texto, que há ensaios de outras regionais
-      var outras = soDaqui && estado.todos.some(function (e) { return !vazio(e.regional) && nomeRegional(e.regional) !== regionalDoSite(); });
+      var outras = soDaqui && estado.todos.some(function (e) { return sel.valores(e).some(function (v) { return !vazio(v) && nomeRegional(v) !== regionalDoSite(); }); });
       // Ensaios Locais: a mesma setinha convida a escolher um setor (enquanto nenhum foi escolhido)
       var varios = {};
       if (id !== 'regiao' && !nomes.length) estado.todos.forEach(function (e) { SECOES[estado.secao].seletor.valores(e).forEach(function (v) { if (!vazio(v)) varios[v] = 1; }); });
       var convidaSetor = id !== 'regiao' && !nomes.length && Object.keys(varios).length > 1 && !estado.viuSetores;
       btn.classList.toggle('convite', (!!outras && !estado.viuRegioes) || convidaSetor);
       btn.setAttribute('aria-label', outras ? 'Região: ' + regionalDoSite() + '. Toque para ver as outras regionais' : '');
+      mostrarDicaSeletor(id, !!outras || convidaSetor);
     }
+    var dicasFechadas = {};
+    function mostrarDicaSeletor(id, faz) {
+      var d = document.getElementById('dicaSeletor'), nunca = false;
+      try { nunca = localStorage.getItem('agenda_dica_seletor_' + id) === '1'; } catch (e) {}
+      if (!faz || nunca || dicasFechadas[id] || document.getElementById('btnSetores').hidden) { d.hidden = true; return; }
+      document.getElementById('dicaSeletorTx').textContent = id === 'regiao'
+        ? 'Aqui aparecem só os eventos da Regional ' + regionalDoSite() + '. Para ver outras regionais, toque em Região.'
+        : 'Para ver só os ensaios de um setor, toque em Setores.';
+      d.hidden = false; d.setAttribute('data-id', id);
+    }
+    function fecharDicaSeletor(sempre) {
+      var d = document.getElementById('dicaSeletor'), id = d.getAttribute('data-id');
+      d.hidden = true; dicasFechadas[id] = true;
+      if (sempre) try { localStorage.setItem('agenda_dica_seletor_' + id, '1'); } catch (e) {}
+    }
+    document.getElementById('dicaSeletorOk').addEventListener('click', function () { fecharDicaSeletor(false); });
+    document.getElementById('dicaSeletorNunca').addEventListener('click', function () { fecharDicaSeletor(true); });
 
     function contagemSetores() {
       var cfg = SECOES[estado.secao], id = cfg.seletor.id, cont = {};
@@ -3883,6 +4248,7 @@
       if (!estado.secao || !cacheSecoes[estado.secao] || !idSeletor()) return;
       setoresRascunho = Object.assign({}, estado.filtros[idSeletor()] || {});
       if (idSeletor() === 'regiao') estado.viuRegioes = true; else estado.viuSetores = true;
+      if (!document.getElementById('dicaSeletor').hidden) fecharDicaSeletor(false);
       document.getElementById('btnSetores').classList.remove('convite');
       desenharSetores();
       abrirPainel(fundoSetores);
