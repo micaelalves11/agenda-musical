@@ -108,7 +108,12 @@
       background: #E07B00; color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; box-sizing: border-box; }
     .btn-dicas:not(.nova) .dicas-qtd { display: none; }
     .painel-dicas h3 { margin-bottom: 14px; }
-    .lista-dicas { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; text-align: left; }
+    .lista-dicas { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; text-align: left; }
+    /* Notificações: a janela ocupa no máximo 80% da tela e a lista rola por dentro */
+    .painel-dicas, .painel-prox { max-height: 80vh; max-height: 80dvh; display: flex; flex-direction: column; box-sizing: border-box; }
+    .painel-dicas .lista-dicas, .painel-prox .lista-prox { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 2px; }
+    .painel-dicas .btn-ok, .painel-prox .btn-ok, .painel-prox .prox-nunca { flex: none; }
     .dica { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--cartao); }
     .dica .ic { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #FFFFFF; }
     .dica .ic svg { width: 20px; height: 20px; }
@@ -290,7 +295,8 @@
     .prox-item em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #A85A00; background: rgba(224,123,0,.14); border-radius: 10px; padding: 3px 8px; white-space: nowrap; }
     [data-tema="escuro"] .prox-item em { color: #FFB561; }
     .prox-conv { display: block; font-size: 12px; color: var(--suave); margin-top: 2px; }
-    .prox-ver { display: inline-block; margin-top: 6px; border: 0; background: none; padding: 0; color: var(--azul); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .prox-item span { display: block; }
+    .prox-ver { display: block; margin-top: 6px; border: 0; background: none; padding: 0; color: var(--azul); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .evento.em-foco { box-shadow: 0 0 0 3px rgba(224,123,0,.55); transition: box-shadow .4s; }
     .prox-nunca { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--suave); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
     .sino-sec { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); text-align: left; }
@@ -3172,8 +3178,7 @@
           cacheSecoes.locais = cacheSecoes.locais || { ensaios: d.ensaiosLocais || [] };
           cacheSecoes.regionais = cacheSecoes.regionais || { ensaios: d.ensaiosRegionais || [] };
           calcularProximos(d);
-          atualizarSino();
-          talvezMostrarPopup();
+          atualizarSino(); // sem janela na tela: o sino pulsa com o número de eventos até a pessoa abrir
         })
         .withFailureHandler(function () { proximosIniciado = false; })
         .obterTodos();
@@ -3261,7 +3266,9 @@
     function atualizarSino() {
       var b = document.getElementById('btnDicas');
       var vistos = eventosVistos();
-      var novos = (dicasVistas() ? 0 : DICAS.length) + PROXIMOS.filter(function (it) { return vistos.indexOf(chaveEvento(it)) < 0; }).length;
+      // Número = eventos (reuniões e ensaios regionais dos próximos 30 dias) ainda não lidos
+      var novos = PROXIMOS.filter(function (it) { return vistos.indexOf(chaveEvento(it)) < 0; }).length;
+      if (!novos && !dicasVistas()) novos = DICAS.length; // sem eventos novos: avisa das dicas
       b.classList.toggle('nova', novos > 0);
       document.getElementById('dicasQtd').textContent = novos || '';
       b.setAttribute('aria-label', novos ? 'Notificações: ' + novos + ' novas' : 'Notificações');
@@ -3360,7 +3367,7 @@
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
         '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
-        '<p>Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto. Se você desligou o aviso que aparece ao abrir o site, os próximos eventos continuam aqui no sino.</p>' },
+        '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
       { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
         '<p>Em qualquer tela de eventos, toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
         '<p>Se você usou busca ou filtros, dá para <b>dar um nome ao arquivo</b> antes de salvar. Para a agenda completa, use <b>☰ → Imprimir Agenda</b>.</p>' },
