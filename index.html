@@ -1179,8 +1179,8 @@
       </button>
       <div class="menu-sep"></div>
       <button type="button" class="menu-item" data-acao="bastidores">
-        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 4v7.5"/><circle cx="15.2" cy="12" r="1.9"/><path d="M17 4l3 1"/></svg></span>
-        <span class="mt">Equipe Musical<small>Anciães, Encarregados Regionais, Encarregados Locais, Examinadoras e Secretários</small></span>
+        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>
+        <span class="mt">Equipe Musical<small>Anciães, Enc. Regionais, Enc. Locais, Examinadoras e Secretários</small></span>
       </button>
       <button type="button" class="menu-item" data-acao="relatorios">
         <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z" fill="currentColor"/><path d="M9 17v-3M12 17v-6M15 17v-4.5"/></svg></span>
@@ -3459,15 +3459,17 @@
       if (!info.total) { mostrarToast('Não há eventos nesta lista para gerar o PDF.'); return; }
       if (!info.filtrado) { gerarPdfTela(); return; }
       // Lista filtrada: deixa a pessoa dar um nome ao arquivo
+      acaoNomePdf = null;
       var campo = document.getElementById('campoNomePdf');
       campo.value = info.nome.slice(0, 90);
       document.getElementById('nomePdfResumo').textContent = info.total + (info.total === 1 ? ' evento' : ' eventos') + ' · só o que está filtrado';
       abrirPainel(fundoNomePdf);
     });
+    var acaoNomePdf = null; // quem pediu o nome (Equipe Musical) ou null = lista da tela
     document.getElementById('btnNomePdfOk').addEventListener('click', function () {
       var nome = document.getElementById('campoNomePdf').value.trim();
       fecharPainel(fundoNomePdf);
-      gerarPdfTela(nome);
+      if (acaoNomePdf) acaoNomePdf(nome || 'Equipe Musical'); else gerarPdfTela(nome);
     });
     document.getElementById('nomePdfApagar').addEventListener('click', function (e) {
       e.preventDefault(); var c = document.getElementById('campoNomePdf'); c.value = ''; c.focus();
@@ -4044,14 +4046,20 @@
       { id: 'examinadoras', titulo: 'Examinadoras', cor: '#C2185B', corEsc: '#F07AA8', chips: function (p) { return p.setores; }, rot: 'Setores' },
       { id: 'secretarios', titulo: 'Secretários da Música', cor: '#038B59', corEsc: '#2FB27E', chips: function (p) { return p.cargo ? [p.cargo] : []; }, rot: 'Cargo' }
     ];
-    var bastFiltro = { tipo: '', setor: '', cidade: '', cong: '', busca: '' };
+    // Filtros da Equipe: cada um é uma lista (vazia = todos). Dá para marcar mais de uma opção.
+    var CAMPOS_EQ = ['tipo', 'setor', 'cidade', 'cong'];
+    var bastFiltro = { tipo: [], setor: [], cidade: [], cong: [], busca: '' };
+    function copiaEq(f) { var c = {}; CAMPOS_EQ.forEach(function (k) { c[k] = (f[k] || []).slice(); }); return c; }
+    function bate(lista, valores) { return !lista.length || (valores || []).some(function (v) { return lista.indexOf(v) >= 0; }); }
+    function soSecretarios(f) { return f.tipo.length === 1 && f.tipo[0] === 'secretarios'; }
+    function nFiltrosEq(f) { return CAMPOS_EQ.filter(function (k) { return f[k].length; }).length; }
     function pessoasFiltradas(g) {
       var q = semAcento(bastFiltro.busca).trim();
-      if (bastFiltro.tipo && bastFiltro.tipo !== g.id) return [];
+      if (!bate(bastFiltro.tipo, [g.id])) return [];
       return (BAST[g.id] || []).filter(function (p) {
-        if (bastFiltro.setor && (p.setores || []).indexOf(bastFiltro.setor) < 0) return false;
-        if (bastFiltro.cidade && (p.cidades || []).indexOf(bastFiltro.cidade) < 0) return false;
-        if (bastFiltro.cong && (p.congs || []).indexOf(bastFiltro.cong) < 0) return false;
+        if (!bate(bastFiltro.setor, p.setores)) return false;
+        if (!bate(bastFiltro.cidade, p.cidades)) return false;
+        if (!bate(bastFiltro.cong, p.congs)) return false;
         if (!q) return true;
         return semAcento([p.nome].concat(g.chips(p), p.setores || []).join(' ')).indexOf(q) >= 0;
       });
@@ -4073,15 +4081,15 @@
       var corpo = document.getElementById('eqFiltrosCorpo'); corpo.innerHTML = '';
       var st = setoresDaEquipe();
       var grupos = [{ id: 'tipo', rot: 'Cargo', todos: 'Todos os cargos', ops: GRUPOS_BAST.map(function (g) { return [g.id, g.titulo]; }) }];
-      if (st.length > 1 && eqRascunho.tipo !== 'secretarios') grupos.push({ id: 'setor', rot: 'Setor', todos: 'Todos os setores', ops: st.map(function (x) { return [x, x]; }) });
+      if (st.length > 1 && !soSecretarios(eqRascunho)) grupos.push({ id: 'setor', rot: 'Setor', todos: 'Todos os setores', ops: st.map(function (x) { return [x, x]; }) });
       var cids = {};
       ['ancioes', 'regionais', 'locais', 'examinadoras'].forEach(function (id) { (BAST[id] || []).forEach(function (p) { (p.cidades || []).forEach(function (c) { cids[c] = true; }); }); });
       var lc = Object.keys(cids).sort(function (a, b) { return semAcento(a).localeCompare(semAcento(b)); });
-      if (lc.length > 1 && eqRascunho.tipo !== 'secretarios') grupos.push({ id: 'cidade', rot: 'Cidade', todos: 'Todas as cidades', ops: lc.map(function (x) { return [x, x]; }) });
+      if (lc.length > 1 && !soSecretarios(eqRascunho)) grupos.push({ id: 'cidade', rot: 'Cidade', todos: 'Todas as cidades', ops: lc.map(function (x) { return [x, x]; }) });
       var igs = {};
       ['ancioes', 'regionais', 'locais', 'examinadoras'].forEach(function (id) { (BAST[id] || []).forEach(function (p) { (p.congs || []).forEach(function (c) { igs[c] = true; }); }); });
       var lg = Object.keys(igs).sort(function (a, b) { return semAcento(a).localeCompare(semAcento(b)); });
-      if (lg.length > 1 && eqRascunho.tipo !== 'secretarios') grupos.push({ id: 'cong', rot: 'Congregação', todos: 'Todas as congregações', ops: lg.map(function (x) { return [x, x]; }) });
+      if (lg.length > 1 && !soSecretarios(eqRascunho)) grupos.push({ id: 'cong', rot: 'Congregação', todos: 'Todas as congregações', ops: lg.map(function (x) { return [x, x]; }) });
       var aberto = grupos.filter(function (g) { return g.id === eqAberto; })[0];
       if (!aberto) eqAberto = null;
       document.getElementById('eqPainel').classList.toggle('sub', !!aberto);
@@ -4091,26 +4099,29 @@
       document.getElementById('eqAplicar').textContent = aberto ? 'OK · ' + txt : 'Mostrar ' + txt;
       if (aberto) {
         var b = el('div', 'grupo-filtro'), l = el('div', 'opcoes'), atual = eqRascunho[aberto.id];
-        l.appendChild(botaoTodos('Todos', !atual, function () { eqRascunho[aberto.id] = ''; montarFiltrosEq(); }));
+        l.appendChild(botaoTodos('Todos', !atual.length, function () { eqRascunho[aberto.id] = []; montarFiltrosEq(); }));
         aberto.ops.forEach(function (o) {
-          var f = {}; f[aberto.id] = o[0];
-          l.appendChild(botaoOpcao(o[1], atual === o[0], function () {
-            eqRascunho[aberto.id] = atual === o[0] ? '' : o[0];
-            if (aberto.id === 'tipo' && eqRascunho.tipo === 'secretarios') { eqRascunho.setor = ''; eqRascunho.cidade = ''; eqRascunho.cong = ''; }
+          var marcado = atual.indexOf(o[0]) >= 0;
+          var f = copiaEq(eqRascunho); f[aberto.id] = [o[0]]; // quantas pessoas essa opção sozinha traz
+          l.appendChild(botaoOpcao(o[1], marcado, function () {
+            if (marcado) atual.splice(atual.indexOf(o[0]), 1); else atual.push(o[0]);
+            if (soSecretarios(eqRascunho)) { eqRascunho.setor = []; eqRascunho.cidade = []; eqRascunho.cong = []; }
             montarFiltrosEq();
-          }, contarEquipe(Object.assign({}, eqRascunho, f))));
+          }, contarEquipe(f)));
         });
         b.appendChild(l); corpo.appendChild(b);
         return;
       }
       grupos.forEach(function (g) {
-        var v = eqRascunho[g.id], nome = v ? g.ops.filter(function (o) { return o[0] === v; })[0][1] : g.todos;
-        var linha = el('button', 'campo-filtro' + (v ? ' cheio' : '')); linha.type = 'button';
+        var v = eqRascunho[g.id];
+        var nomes = v.map(function (x) { var o = g.ops.filter(function (o) { return o[0] === x; })[0]; return o ? o[1] : x; });
+        var nome = !v.length ? g.todos : nomes.length > 2 ? nomes.slice(0, 2).join(', ') + ' +' + (nomes.length - 2) : nomes.join(', ');
+        var linha = el('button', 'campo-filtro' + (v.length ? ' cheio' : '')); linha.type = 'button';
         var tx = el('span', 'cf-tx');
         tx.appendChild(el('span', 'cf-rot', g.rot));
         tx.appendChild(el('span', 'cf-val', nome));
         linha.appendChild(tx);
-        linha.appendChild(el('span', 'cf-acao', v ? 'Alterar' : 'Selecionar'));
+        linha.appendChild(el('span', 'cf-acao', v.length ? 'Alterar' : 'Selecionar'));
         linha.addEventListener('click', function () { eqAberto = g.id; montarFiltrosEq(); });
         corpo.appendChild(linha);
       });
@@ -4122,28 +4133,28 @@
     });
     document.getElementById('bastBtnFiltro').addEventListener('click', function () {
       if (!BAST) return;
-      eqRascunho = { tipo: bastFiltro.tipo, setor: bastFiltro.setor, cidade: bastFiltro.cidade, cong: bastFiltro.cong }; eqAberto = null;
+      eqRascunho = copiaEq(bastFiltro); eqAberto = null;
       montarFiltrosEq(); abrirPainel(fundoFiltrosEq);
     });
     document.getElementById('eqLimpar').addEventListener('click', function () {
-      if (eqAberto) eqRascunho[eqAberto] = ''; else eqRascunho = { tipo: '', setor: '', cidade: '', cong: '' };
+      if (eqAberto) eqRascunho[eqAberto] = []; else eqRascunho = copiaEq({});
       montarFiltrosEq();
     });
     document.getElementById('eqAplicar').addEventListener('click', function () {
       if (eqAberto) { eqAberto = null; montarFiltrosEq(); return; }
-      bastFiltro.tipo = eqRascunho.tipo; bastFiltro.setor = eqRascunho.setor; bastFiltro.cidade = eqRascunho.cidade; bastFiltro.cong = eqRascunho.cong;
+      CAMPOS_EQ.forEach(function (k) { bastFiltro[k] = eqRascunho[k].slice(); });
       fecharPainel(fundoFiltrosEq); desenharBastidores();
     });
     fundoFiltrosEq.addEventListener('click', function (e) { if (e.target === fundoFiltrosEq) fecharPainel(fundoFiltrosEq); });
     function desenharBastidores() {
-      var nf = (bastFiltro.tipo ? 1 : 0) + (bastFiltro.setor ? 1 : 0) + (bastFiltro.cidade ? 1 : 0) + (bastFiltro.cong ? 1 : 0);
+      var nf = nFiltrosEq(bastFiltro);
       ['bastBadge', 'bastBadgeF'].forEach(function (id) { var b = document.getElementById(id); b.hidden = !nf; b.textContent = nf; });
       var caixa = document.getElementById('bastLista'); caixa.innerHTML = '';
       var total = 0;
       GRUPOS_BAST.forEach(function (g) {
-        if (bastFiltro.tipo && bastFiltro.tipo !== g.id) return;
+        if (!bate(bastFiltro.tipo, [g.id])) return;
         var pessoas = pessoasFiltradas(g);
-        if ((bastFiltro.busca || bastFiltro.setor || bastFiltro.cidade || bastFiltro.cong) && !pessoas.length) return;
+        if ((bastFiltro.busca || nFiltrosEq(bastFiltro)) && !pessoas.length) return;
         total += pessoas.length;
         var sec = el('section', 'bast-sec'); sec.style.setProperty('--cl', g.cor); sec.style.setProperty('--ce', g.corEsc);
         var h = el('h3', 'bast-tit'); h.appendChild(el('i')); h.appendChild(el('span', null, g.titulo)); h.appendChild(el('small', null, String(pessoas.length)));
@@ -4167,7 +4178,7 @@
         caixa.appendChild(sec);
       });
       if (!caixa.childNodes.length) caixa.appendChild(el('p', 'bast-vazio', 'Ninguém encontrado com essa busca ou filtro.'));
-      var filtrado = !!(bastFiltro.tipo || bastFiltro.setor || bastFiltro.cidade || bastFiltro.cong || bastFiltro.busca.trim());
+      var filtrado = !!(nFiltrosEq(bastFiltro) || bastFiltro.busca.trim());
       document.getElementById('btnPdfBast').querySelector('.pdf-tx').textContent = 'Baixar PDF';
     }
     document.getElementById('bastBusca').addEventListener('input', function () { bastFiltro.busca = this.value; desenharBastidores(); });
@@ -4197,22 +4208,35 @@
           linha: function (p) { return [{ content: p.nome, styles: { fontStyle: 'bold' } }, g.chips(p).join(', ') || '—']; } };
       });
       var f = [];
-      if (bastFiltro.tipo) f.push(GRUPOS_BAST.filter(function (g) { return g.id === bastFiltro.tipo; })[0].titulo);
-      if (bastFiltro.setor) f.push('Setor ' + bastFiltro.setor);
-      if (bastFiltro.cidade) f.push('Cidade ' + bastFiltro.cidade);
-      if (bastFiltro.cong) f.push('Congregação ' + bastFiltro.cong);
+      f = descricaoFiltroEq();
       if (bastFiltro.busca.trim()) f.push('Busca: “' + bastFiltro.busca.trim() + '”');
       return criarPdfGeral('Equipe Musical · Regional ' + regionalDoSite(),
         f.length ? 'Filtro: ' + f.join(' · ') : 'Anciães, Encarregados Regionais, Encarregados Locais, Examinadoras e Secretários', partes);
     }
-    document.getElementById('btnPdfBast').addEventListener('click', function () {
-      if (!BAST) return;
-      if (!GRUPOS_BAST.some(function (g) { return pessoasFiltradas(g).length; })) { mostrarToast('Não há ninguém na tela para o PDF.'); return; }
-      var b = this; b.disabled = true;
-      var extra = bastFiltro.cong ? ' ' + bastFiltro.cong : bastFiltro.cidade ? ' ' + bastFiltro.cidade : bastFiltro.setor ? ' ' + bastFiltro.setor : bastFiltro.tipo ? ' ' + GRUPOS_BAST.filter(function (g) { return g.id === bastFiltro.tipo; })[0].titulo : '';
-      carregarPdfLib().then(function () { entregarPdf(pdfBastidores(), semAcento('Equipe Musical' + extra).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); })); })
+    function descricaoFiltroEq() {
+      var f = [], rot = { setor: 'Setor', cidade: 'Cidade', cong: 'Congregação' };
+      if (bastFiltro.tipo.length) f.push(bastFiltro.tipo.map(function (id) { return GRUPOS_BAST.filter(function (g) { return g.id === id; })[0].titulo; }).join(', '));
+      ['setor', 'cidade', 'cong'].forEach(function (k) { if (bastFiltro[k].length) f.push(rot[k] + ' ' + bastFiltro[k].join(', ')); });
+      return f;
+    }
+    function gerarPdfEquipe(nome) {
+      var b = document.getElementById('btnPdfBast'); b.disabled = true;
+      carregarPdfLib().then(function () { entregarPdf(pdfBastidores(), nome); })
         .catch(function () { mostrarToast('Não foi possível gerar o PDF agora.'); })
         .then(function () { b.disabled = false; });
+    }
+    document.getElementById('btnPdfBast').addEventListener('click', function () {
+      if (!BAST) return;
+      var total = 0; GRUPOS_BAST.forEach(function (g) { total += pessoasFiltradas(g).length; });
+      if (!total) { mostrarToast('Não há ninguém na tela para o PDF.'); return; }
+      var padrao = 'Equipe Musical ' + semAcento(regionalDoSite()).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      if (!nFiltrosEq(bastFiltro) && !bastFiltro.busca.trim()) { gerarPdfEquipe(padrao); return; }
+      // Filtrado: deixa dar um nome ao arquivo
+      var d = descricaoFiltroEq(); if (bastFiltro.busca.trim()) d.push(bastFiltro.busca.trim());
+      document.getElementById('campoNomePdf').value = ('Equipe Musical - ' + d.join(' - ')).replace(/[\\/:*?"<>|#&]/g, '').slice(0, 90);
+      document.getElementById('nomePdfResumo').textContent = total + (total === 1 ? ' pessoa' : ' pessoas') + ' · só o que está filtrado';
+      acaoNomePdf = gerarPdfEquipe;
+      abrirPainel(fundoNomePdf);
     });
 
     function abrirAjuda() {
