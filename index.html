@@ -311,6 +311,9 @@
     .nome-pdf:focus-within { border-color: var(--azul); }
     .nome-pdf input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: 16px; padding: 12px 0; }
     .nome-pdf span { color: var(--suave); font-size: 15px; }
+    .nome-pdf { margin-bottom: 6px; }
+    .nome-pdf-apagar { flex: none; width: 28px; height: 28px; margin-right: -6px; border: 0; border-radius: 50%; background: var(--borda); color: var(--suave); font-size: 18px; line-height: 1; cursor: pointer; }
+    .nome-pdf-dica { margin: 0 0 16px 4px; font-size: 12.5px; color: var(--suave); }
     /* Imprimir a agenda */
     .tela-impressao { position: fixed; inset: 0; z-index: 30; background: #E9EDF2; overflow-y: auto; padding: 0 0 40px; }
     .imp-barra { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -588,6 +591,10 @@
     /* Sozinho na linha (Todos e Reuniões): botão largo com texto */
     /* Relatório: verde = disponível; vermelho com círculo cortado = ainda não disponível */
     .btn-discreto.relatorio { flex-basis: 100%; background: var(--verde); border: 1.5px solid #02663F; }
+    .rodape-card .btn-discreto.relatorio { min-height: 54px; padding-top: 6px; padding-bottom: 6px; gap: 10px; }
+    .rodape-card .btn-discreto.relatorio svg { width: 22px; height: 22px; }
+    .rel-tx { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; }
+    .rel-tx small { font-size: 12px; font-weight: 500; opacity: .9; }
     .btn-discreto.relatorio.pendente { opacity: .5; background: var(--vermelho); border-color: #9E252A; }
     .rodape-card { padding: 4px 16px 16px; }
     .rodape-card .btn-discreto { width: 100%; min-height: 46px; font-size: 16px; gap: 8px; }
@@ -608,6 +615,18 @@
     .chips-trilho { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 10px;
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
     .chips-trilho.fim { -webkit-mask-image: none; mask-image: none; }
+    .chips-setores { position: relative; }
+    .chips-trilho { cursor: grab; user-select: none; }
+    .chips-trilho.arrastando { cursor: grabbing; }
+    .chips-trilho.arrastando .chip-setor { pointer-events: none; }
+    .chips-seta { display: none; position: absolute; top: 50%; z-index: 2; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%;
+      border: 1px solid var(--borda); background: var(--cartao); color: var(--azul); cursor: pointer; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: 0; }
+    .chips-seta svg { width: 16px; height: 16px; }
+    .chips-seta.esq { left: 4px; } .chips-seta.dir { right: 4px; }
+    /* Só no computador (mouse): setinhas para os lados quando há mais setores */
+    @media (hover: hover) and (pointer: fine) {
+      .chips-setores:not(.no-fim) .chips-seta.dir, .chips-setores:not(.no-inicio) .chips-seta.esq { display: grid; }
+    }
     .chips-trilho::-webkit-scrollbar { display: none; }
     .linha-seletores:not(.duplo) .chips-setores { border-top-style: solid; border-radius: 12px; }
     .chip-setor { flex: none; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--borda); background: transparent;
@@ -785,6 +804,24 @@
     }
     .filtros-corpo { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
     .grupo-filtro { padding: 12px 0; border-top: 1px solid var(--borda); }
+    /* Lista de filtros: um campo por filtro, com "Selecionar" */
+    .campo-filtro { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 2px; border: 0; border-top: 1px solid var(--borda);
+      background: none; font: inherit; text-align: left; cursor: pointer; color: var(--texto); }
+    .campo-filtro:first-child { border-top: 0; }
+    .cf-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .cf-rot { font-size: 15px; font-weight: 600; color: var(--titulo); }
+    .cf-rot small { font-weight: 500; font-size: 12px; color: var(--suave); }
+    .cf-val { font-size: 13.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .campo-filtro.cheio .cf-val { color: var(--azul); font-weight: 600; }
+    .cf-acao { flex: none; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--borda); font-size: 13px; font-weight: 600; color: var(--azul); }
+    .campo-filtro.cheio .cf-acao { background: rgba(10,145,204,.1); border-color: transparent; }
+    [data-tema="escuro"] .campo-filtro.cheio .cf-acao { background: rgba(103,140,231,.16); }
+    .sem-filtros { color: var(--suave); font-size: 14px; }
+    .filtros-voltar { display: none; width: 36px; height: 36px; margin: 0 4px 0 -8px; border: 0; background: none; color: var(--titulo); cursor: pointer; place-items: center; }
+    .filtros-voltar svg { width: 22px; height: 22px; }
+    .painel.filtros.sub .filtros-voltar { display: grid; }
+    .painel.filtros.sub .grupo-filtro { border-top: 0; padding-top: 4px; }
+    .filtros-topo h3 { flex: 1; }
     .grupo-filtro:first-child { border-top: 0; }
     .grupo-filtro h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--suave); }
     .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1085,8 +1122,8 @@
         <span class="mt">Secretários da Música</span>
       </button>
       <button type="button" class="menu-item" data-acao="relatorios">
-        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
-        <span class="mt">Relatórios dos Ensaios<small>Ensaios regionais que já aconteceram</small></span>
+        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z" fill="currentColor"/><path d="M9 17v-3M12 17v-6M15 17v-4.5"/></svg></span>
+        <span class="mt">Contagem de Músicos<small>Acessar relatórios dos ensaios regionais passados</small></span>
       </button>
       <button type="button" class="menu-item" data-acao="imprimir">
         <span class="mi" style="--c:#5B6B7D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
@@ -1224,7 +1261,7 @@
           <span class="val" id="setoresValor2">Todos</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
-        <div class="chips-setores" id="chipsSetores" role="group" aria-label="Setores" hidden><div class="chips-trilho" id="chipsTrilho"></div></div>
+        <div class="chips-setores" id="chipsSetores" role="group" aria-label="Setores" hidden><button type="button" class="chips-seta esq" aria-label="Ver setores anteriores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="chips-trilho" id="chipsTrilho"></div><button type="button" class="chips-seta dir" aria-label="Ver mais setores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <button class="btn-setores btn-ano" id="btnAno" type="button" hidden aria-label="Escolher o ano">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
           <span class="val" id="anoValor"></span>
@@ -1290,7 +1327,8 @@
       <div class="alca"></div>
       <h3 id="nomePdfTitulo">Nome do arquivo</h3>
       <p class="nome-pdf-resumo" id="nomePdfResumo"></p>
-      <label class="nome-pdf"><input id="campoNomePdf" type="text" maxlength="90" autocomplete="off"><span>.pdf</span></label>
+      <label class="nome-pdf"><input id="campoNomePdf" type="text" maxlength="90" autocomplete="off" enterkeyhint="done"><span>.pdf</span><button type="button" class="nome-pdf-apagar" id="nomePdfApagar" aria-label="Apagar o nome">×</button></label>
+      <p class="nome-pdf-dica">Toque no nome para mudar.</p>
       <div class="tut-acoes">
         <button type="button" id="btnNomePdfCancelar">Cancelar</button>
         <button type="button" class="btn-ok" id="btnNomePdfOk">Salvar PDF</button>
@@ -1359,9 +1397,10 @@
 
   <!-- Filtros -->
   <div class="fundo-aviso" id="fundoFiltros" aria-hidden="true">
-    <div class="painel filtros" role="dialog" aria-modal="true" aria-labelledby="filtrosTitulo">
+    <div class="painel filtros" id="painelFiltros" role="dialog" aria-modal="true" aria-labelledby="filtrosTitulo">
       <div class="alca"></div>
       <div class="filtros-topo">
+        <button class="filtros-voltar" type="button" id="filtrosVoltar" aria-label="Voltar para a lista de filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h3 id="filtrosTitulo">Filtros</h3>
         <button class="btn-limpar" type="button" id="btnLimpar">Limpar tudo</button>
       </div>
@@ -1430,7 +1469,7 @@
     var DADOS = { textoVazio: 'Aguardando Informações' };
     var VAZIO = DADOS.textoVazio || 'Aguardando Informações';
 
-    var NOMES_SECOES = { todos: 'Todos', locais: 'Ensaios Locais', regionais: 'Ensaios Regionais', reunioes: 'Reuniões', relatorios: 'Relatórios dos Ensaios' };
+    var NOMES_SECOES = { todos: 'Todos', locais: 'Ensaios Locais', regionais: 'Ensaios Regionais', reunioes: 'Reuniões', relatorios: 'Contagem de Músicos' };
     var cacheSecoes = {}; // dados de cada seção, baixados uma única vez
 
     var ICONES = {
@@ -2113,6 +2152,8 @@
       });
     }
 
+    // Nota musical com contador: o relatório traz a contagem de músicos do ensaio
+    var ICONE_CONTAGEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z" fill="currentColor"/><path d="M9 17v-3M12 17v-6M15 17v-4.5"/></svg>';
     function cardRegional(e) {
       var detalhes = [
         itemDetalhe(ICONES.area, 'Regional', valorTexto(e.regional))
@@ -2153,15 +2194,15 @@
       if (e.relatorio && /^https?:\/\//i.test(e.relatorio)) {
         var a = el('a', 'btn-discreto relatorio');
         a.href = e.relatorio; a.target = '_blank'; a.rel = 'noopener';
-        a.innerHTML = ICONES.nota;
-        a.appendChild(document.createTextNode('Relatório'));
+        a.innerHTML = ICONE_CONTAGEM + '<span class="rel-tx">Contagem de Músicos<small>Veja quantos tocaram neste ensaio</small></span>';
+        a.setAttribute('aria-label', 'Ver o relatório com a contagem de músicos');
         return a;
       }
       var b = el('button', 'btn-discreto relatorio pendente');
       b.type = 'button';
       b.setAttribute('aria-label', 'Relatório ainda não disponível');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
-      b.appendChild(document.createTextNode('Relatório'));
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>' +
+        '<span class="rel-tx">Contagem de Músicos<small>Ainda não publicada</small></span>';
       b.addEventListener('click', function () {
         abrirAviso('Relatório ainda não disponível', 'O relatório deste ensaio ainda não foi publicado. Assim que estiver na pasta, o botão é liberado automaticamente.');
       });
@@ -2542,8 +2583,8 @@
     };
     // Relatórios (menu ☰): os ensaios regionais que já aconteceram, do mais recente para o mais antigo
     SECOES.relatorios = Object.assign({}, SECOES.regionais, {
-      sub: 'Ensaios regionais que já aconteceram',
-      semAbas: true, abaInicial: 0, modos: false, soPassados: true, cache: 'regionais',
+      sub: 'Acessar relatórios dos ensaios regionais passados',
+      semAbas: true, abaInicial: 0, modos: false, soPassados: true, semPdf: true, cache: 'regionais',
       vazio: ['Nenhum ensaio regional realizado neste ano.', '']
     });
 
@@ -2794,7 +2835,7 @@
       o = o || {};
       return '<div class="ms-card"><div class="ms-card-cab"><b>' + (o.nome || 'Central') + '</b><span class="ms-selo">' + (o.selo || 'Faltam 12 dias') + '</span></div>' +
         '<div class="ms-cid">' + (o.cidade || 'Resplendor') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Domingo, 03 de janeiro · 09:30') + '</div>' +
-        (o.relatorio ? '<div class="ms-btn verde' + (o.relatorio === 'alvo' ? ' alvo' : '') + '">' + MS.doc + 'Relatório</div>' : '') +
+        (o.relatorio ? '<div class="ms-btn verde' + (o.relatorio === 'alvo' ? ' alvo' : '') + '">' + MS.doc + 'Contagem de Músicos</div>' : '') +
         (o.aberto ? '<div class="ms-det"><div><small>Setor</small>Setor 3</div><div><small>Encarregado Regional</small>Fulano de Tal</div></div>' +
           '<div class="ms-btn' + (o.alvoLocal ? ' alvo' : '') + '" style="background:#34A853">' + MS.pino + 'Localização</div>' +
           '<div class="ms-btn' + (o.alvoAgenda ? ' alvo' : '') + '" style="background:#4285F4">' + MS.sino + 'Lembrar-me</div>'
@@ -2810,7 +2851,7 @@
         '<div class="ms-op-bt"><span' + (alvo === 'filtros' ? ' class="alvo"' : '') + '>Filtros</span><span>Baixar PDF</span></div></div>';
     }
     function msMenu(alvo) {
-      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['rel', 'Relatórios dos Ensaios'], ['sup', 'Suporte']];
+      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['rel', 'Contagem de Músicos'], ['sup', 'Suporte']];
       return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
     }
     function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
@@ -2839,7 +2880,7 @@
           msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('cal') + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
-      relatorio: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Relatórios dos Ensaios</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
+      relatorio: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Contagem de Músicos</b>.', 'Toque no botão verde do ensaio.', 'O relatório do ensaio abre.'],
         cenas: [msTopo(1) + msLista(),
           msTopo() + msLista() + msMenu('rel'),
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
@@ -2999,8 +3040,13 @@
       var blob = doc.output('blob'), arquivo = null;
       try { arquivo = new File([blob], nome, { type: 'application/pdf' }); } catch (e) {}
       if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-        return navigator.share({ files: [arquivo], title: nome }).catch(function () {});
+        return navigator.share({ files: [arquivo], title: nome }).catch(function (e) {
+          if (!e || e.name !== 'AbortError') baixarBlob(blob, nome); // sem permissão para compartilhar: baixa direto
+        });
       }
+      baixarBlob(blob, nome);
+    }
+    function baixarBlob(blob, nome) {
       var url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -3085,12 +3131,14 @@
       campo.value = info.nome.slice(0, 90);
       document.getElementById('nomePdfResumo').textContent = info.total + (info.total === 1 ? ' evento' : ' eventos') + ' · só o que está filtrado';
       abrirPainel(fundoNomePdf);
-      setTimeout(function () { campo.focus(); campo.select(); }, 350);
     });
     document.getElementById('btnNomePdfOk').addEventListener('click', function () {
       var nome = document.getElementById('campoNomePdf').value.trim();
       fecharPainel(fundoNomePdf);
       gerarPdfTela(nome);
+    });
+    document.getElementById('nomePdfApagar').addEventListener('click', function (e) {
+      e.preventDefault(); var c = document.getElementById('campoNomePdf'); c.value = ''; c.focus();
     });
     document.getElementById('btnNomePdfCancelar').addEventListener('click', function () { fecharPainel(fundoNomePdf); });
     fundoNomePdf.addEventListener('click', function (e) { if (e.target === fundoNomePdf) fecharPainel(fundoNomePdf); });
@@ -3400,6 +3448,7 @@
       estado.aba = cfg.abaInicial;
       document.querySelector('.abas').hidden = !!cfg.semAbas;
       document.getElementById('modos').hidden = !cfg.modos;
+      document.getElementById('btnPdfTela').hidden = !!cfg.semPdf;
       estado.modo = 'lista';
       var hojeRef = new Date();
       estado.mesCal = new Date(hojeRef.getFullYear(), hojeRef.getMonth(), 1);
@@ -3480,11 +3529,11 @@
         '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
       { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', anim: 'relatorio', r:
-        '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Relatórios dos Ensaios</b>. Lá ficam todos os ensaios regionais que já aconteceram, cada um com o botão <span class="ex verde">Relatório</span>.</p>' +
+        '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Contagem de Músicos</b>. Lá ficam todos os ensaios regionais que já aconteceram, cada um com o botão verde da contagem.</p>' +
         '<p>Se o botão estiver <span class="ex vermelho">⊘ Relatório</span>, o relatório ainda não foi publicado.</p>' +
         '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
       { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'Onde vejo os eventos que já passaram?', r:
-        '<p>As telas mostram só o que ainda vai acontecer, do mais perto para o mais longe. Os <b>ensaios regionais</b> que já aconteceram ficam no <b>menu ☰ → Relatórios dos Ensaios</b>.</p>' +
+        '<p>As telas mostram só o que ainda vai acontecer, do mais perto para o mais longe. Os <b>ensaios regionais</b> que já aconteceram ficam no <b>menu ☰ → Contagem de Músicos</b>.</p>' +
         '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', p: 'Como vejo as informações mais recentes?', anim: 'atualizar', r:
         '<p>Toque no <b>menu ☰</b>, no canto superior direito, e depois em <b>Atualizar dados</b>. O site busca tudo de novo e mostra “Informações atualizadas”.</p>' +
@@ -3836,11 +3885,26 @@
     }
     function atualizarBotaoAplicar() {
       var n = estado.todos.length ? filtrados(rascunho).length : 0;
-      document.getElementById('btnAplicar').textContent = n === 1 ? 'Mostrar 1 resultado' : 'Mostrar ' + n + ' resultados';
+      var txt = n === 1 ? '1 resultado' : n + ' resultados';
+      document.getElementById('btnAplicar').textContent = grupoAberto ? 'OK · ' + txt : 'Mostrar ' + txt;
     }
 
+    var grupoAberto = null;
+    // Texto curto do que está escolhido num filtro
+    function resumoFiltro(grupo, ks) {
+      if (!ks.length) return grupo.tipo === 'data' ? 'Todas as datas' : grupo.tipo === 'cidade' ? 'Todas as cidades' : 'Todos';
+      var nomes;
+      if (grupo.tipo === 'data') nomes = ks.sort().map(function (k) {
+        if (k.slice(0, 2) === 'p:') return MESES_CURTOS[+k.slice(7, 9) - 1] + ' a ' + MESES_CURTOS[+k.slice(18, 20) - 1] + '/' + k.slice(4, 6);
+        return MESES_CURTOS[+k.slice(7, 9) - 1] + '/' + k.slice(4, 6);
+      });
+      else if (grupo.tipo === 'cidade') nomes = ks.map(function (k) { var p = k.split('||'); return p[1] === '*' ? 'Regional ' + p[0] : p[1]; });
+      else nomes = ks.slice();
+      return nomes.length > 2 ? nomes.slice(0, 2).join(', ') + ' +' + (nomes.length - 2) : nomes.join(', ');
+    }
     function abrirFiltros() {
       if (!estado.secao || !cacheSecoes[estado.secao]) return;
+      grupoAberto = null;
       rascunho = copiarFiltros(estado.filtros);
       ancoraFiltro = null;
       montarFiltros();
@@ -3867,29 +3931,42 @@
       var deslocamento = ancora ? ancora.offsetTop - rolagem : null;
       corpo.style.minHeight = corpo.scrollHeight + 'px'; // evita o "pulo" enquanto redesenha
       corpo.innerHTML = '';
-      var principais = el('div'), extras = el('div'), extrasAtivos = 0;
-
+      var blocos = [];
       cfg.filtros.forEach(function (grupo) {
         // grupos de um tipo só (ex.: Setor = ensaios locais) aparecem quando esse tipo é escolhido
         if (grupo.soTipo && !tipoEscolhido(grupo.soTipo)) { delete rascunho[grupo.id]; return; }
         var bloco = grupo.tipo === 'data' ? blocoData(grupo) : grupo.tipo === 'cidade' ? blocoCidade(grupo) : blocoOpcoes(grupo);
         if (!bloco) return;
         bloco.setAttribute('data-grupo', grupo.id);
-        var ehExtra = cfg.principais && cfg.principais.indexOf(grupo.id) < 0;
-        if (ehExtra && rascunho[grupo.id] && Object.keys(rascunho[grupo.id]).length) extrasAtivos++;
-        (ehExtra ? extras : principais).appendChild(bloco);
+        blocos.push({ grupo: grupo, bloco: bloco });
       });
+      var aberto = blocos.filter(function (b) { return b.grupo.id === grupoAberto; })[0];
+      if (!aberto) grupoAberto = null;
+      document.getElementById('painelFiltros').classList.toggle('sub', !!aberto);
+      document.getElementById('filtrosTitulo').textContent = aberto ? aberto.grupo.rotulo : 'Filtros';
+      document.getElementById('btnLimpar').textContent = aberto ? 'Limpar' : 'Limpar tudo';
 
-      while (principais.firstChild) corpo.appendChild(principais.firstChild);
-      if (extras.children.length) {
-        var aberto = maisAberto || extrasAtivos > 0;
-        var btn = el('button', 'mais-filtros' + (aberto ? ' aberto' : ''));
-        btn.type = 'button';
-        btn.appendChild(el('span', null, aberto ? 'Menos filtros' : 'Mais filtros (' + extras.children.length + ')'));
-        btn.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
-        btn.addEventListener('click', function () { maisAberto = !aberto; if (!maisAberto) extrasAtivos = 0; montarFiltros(); });
-        corpo.appendChild(btn);
-        if (aberto) while (extras.firstChild) corpo.appendChild(extras.firstChild);
+      if (aberto) {
+        // Um filtro aberto: as opções dele + OK
+        var tira = aberto.bloco.querySelector('h4'); if (tira) tira.remove();
+        corpo.appendChild(aberto.bloco);
+      } else {
+        // Lista de todos os filtros: cada um com o que está escolhido e "Selecionar"
+        if (!blocos.length) corpo.appendChild(el('p', 'sem-filtros', 'Não há filtros para esta lista.'));
+        blocos.forEach(function (b) {
+          var ks = Object.keys(rascunho[b.grupo.id] || {});
+          var linha = el('button', 'campo-filtro' + (ks.length ? ' cheio' : ''));
+          linha.type = 'button';
+          var tx = el('span', 'cf-tx');
+          var rot = el('span', 'cf-rot', b.grupo.rotulo);
+          if (b.grupo.dica) rot.appendChild(el('small', null, ' · ' + b.grupo.dica));
+          tx.appendChild(rot);
+          tx.appendChild(el('span', 'cf-val', resumoFiltro(b.grupo, ks)));
+          linha.appendChild(tx);
+          linha.appendChild(el('span', 'cf-acao', ks.length ? 'Alterar' : 'Selecionar'));
+          linha.addEventListener('click', function () { grupoAberto = b.grupo.id; gradeAberta = null; montarFiltros(); document.getElementById('filtrosCorpo').scrollTop = 0; });
+          corpo.appendChild(linha);
+        });
       }
       corpo.style.minHeight = '';
       var novo = ancoraFiltro && corpo.querySelector('[data-grupo="' + ancoraFiltro + '"]');
@@ -4233,14 +4310,19 @@
       return bloco;
     }
     document.getElementById('btnFiltro').addEventListener('click', abrirFiltros);
+    document.getElementById('filtrosVoltar').addEventListener('click', function () { grupoAberto = null; montarFiltros(); document.getElementById('filtrosCorpo').scrollTop = 0; });
     document.getElementById('btnLimpar').addEventListener('click', function () {
       var manter = {};
       idsSeletores().forEach(function (id) { if (rascunho[id]) manter[id] = rascunho[id]; });
-      rascunho = manter; // Região e Setores têm botão próprio
+      if (!grupoAberto) rascunho = manter; // Região e Setores têm botão próprio
       buscaCidade = ''; verTodasCidades = false; maisAberto = false;
+      if (grupoAberto) { // dentro de um filtro: limpa só ele
+        var g = grupoAberto; rascunho = Object.assign(copiarFiltros(rascunho), manter); delete rascunho[g];
+      }
       montarFiltros();
     });
     document.getElementById('btnAplicar').addEventListener('click', function () {
+      if (grupoAberto) { grupoAberto = null; montarFiltros(); document.getElementById('filtrosCorpo').scrollTop = 0; return; }
       estado.filtros = rascunho;
       salvarFiltros();
       atualizarBadge();
@@ -4326,10 +4408,34 @@
       mostrarDicaSeletor(dica, !!dica);
     }
     function marcarFimChips() {
-      var c = document.getElementById('chipsTrilho');
+      var c = document.getElementById('chipsTrilho'), caixa = document.getElementById('chipsSetores');
+      caixa.classList.toggle('no-inicio', c.scrollLeft <= 4);
+      caixa.classList.toggle('no-fim', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
       c.classList.toggle('fim', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
     }
-    document.getElementById('chipsTrilho').addEventListener('scroll', marcarFimChips, { passive: true });
+    document.getElementById('chipsTrilho').addEventListener('scroll', function () { marcarFimChips(); }, { passive: true });
+    // Computador: arrastar com o mouse, rodinha do mouse e setinhas para os lados
+    (function () {
+      var t = document.getElementById('chipsTrilho'), x0 = 0, s0 = 0, arrastando = false, moveu = false;
+      t.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        arrastando = true; moveu = false; x0 = e.clientX; s0 = t.scrollLeft;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!arrastando) return;
+        var d = e.clientX - x0;
+        if (Math.abs(d) > 4) { moveu = true; t.classList.add('arrastando'); }
+        if (moveu) t.scrollLeft = s0 - d;
+      });
+      window.addEventListener('pointerup', function () { arrastando = false; t.classList.remove('arrastando'); });
+      t.addEventListener('click', function (e) { if (moveu) { e.stopPropagation(); e.preventDefault(); moveu = false; } }, true);
+      t.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && t.scrollWidth > t.clientWidth) { t.scrollLeft += e.deltaY; e.preventDefault(); }
+      }, { passive: false });
+      document.querySelectorAll('.chips-seta').forEach(function (b) {
+        b.addEventListener('click', function () { t.scrollBy({ left: (b.classList.contains('esq') ? -1 : 1) * t.clientWidth * 0.7, behavior: 'smooth' }); });
+      });
+    })();
     // Toque no nome do setor: liga/desliga (dá para escolher mais de um). "Todos" limpa.
     function escolherSetor(id, nome) {
       estado.viuSetores = true;
