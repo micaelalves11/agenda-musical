@@ -538,7 +538,7 @@
        Ensaios Locais: botão Setores
        A busca rola junto; quando some, aparece o funil na barra de cima */
     /* Fixo ao rolar: a linha de Região / Setores (logo abaixo da barra de cima) */
-    .linha-seletores:has(.btn-setores:not([hidden])) {
+    .linha-seletores:has(.btn-setores:not([hidden]), .chips-setores:not([hidden])) {
       position: sticky; top: var(--altura-topo, 64px); z-index: 5;
       background: var(--fundo); margin: 0 -2px 12px; padding: 4px 2px 10px;
     }
@@ -552,6 +552,7 @@
     .op-linha { display: flex; gap: 8px; }
     .op-linha .btn-filtro { flex: 1; justify-content: center; }
     .btn-opcoes[aria-expanded="true"] { background: var(--azul-escuro); color: #FFFFFF; border-color: var(--azul-escuro); }
+    .btn-opcoes[aria-expanded="true"] svg { color: currentColor; }
     [data-tema="escuro"] .btn-opcoes[aria-expanded="true"] { background: var(--azul); color: #0B121D; }
     @media (max-width: 360px) { .btn-opcoes .op-tx { display: none; } }
     /* Região filtrada só na regional do site: a setinha pula para mostrar que há mais regionais */
@@ -581,7 +582,7 @@
     .funil-qtd { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
       background: var(--azul-escuro); color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; box-sizing: border-box; }
     [data-tema="escuro"] .funil-qtd { background: var(--azul); color: #0B121D; }
-    .linha-seletores:not(:has(button:not([hidden]))) { display: none; }
+    .linha-seletores:not(:has(button:not([hidden]), .chips-setores:not([hidden]))) { display: none; }
     .btn-ano { flex: none !important; width: auto !important; padding: 0 12px !important; gap: 6px !important; }
     .btn-ano .val { color: var(--titulo) !important; font-weight: 600; }
     /* Sozinho na linha (Todos e Reuniões): botão largo com texto */
@@ -599,9 +600,27 @@
     .btn-setores.ativo { border-color: var(--azul); }
     .btn-setores svg { width: 18px; height: 18px; flex: none; color: var(--azul); }
     .btn-setores .rot { font-weight: 600; flex: none; }
-    .linha-seletores.duplo .btn-setores:not(.btn-ano) .rot { display: none; }
-    .linha-seletores.duplo .btn-setores:not(.btn-ano) { gap: 8px; padding: 0 10px; }
-    .linha-seletores.duplo .btn-setores:not(.btn-ano) .val { color: var(--titulo); font-weight: 600; }
+    /* Região em cima e, logo abaixo, os nomes dos setores (rolando para o lado) — tudo num bloco só */
+    .linha-seletores.duplo { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+    .linha-seletores.duplo #btnSetores { grid-column: 1; border-radius: 12px 12px 0 0; border-bottom: 0; box-shadow: none; min-height: 44px; }
+    .linha-seletores.duplo .btn-ano { grid-column: 2; grid-row: 1 / span 2; margin-left: 8px; }
+    .chips-setores { grid-column: 1; min-width: 0; padding: 8px 0 10px 10px; border: 1px solid var(--borda); border-top: 1px dashed var(--borda); border-radius: 0 0 12px 12px; background: var(--cartao); }
+    .chips-trilho { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 10px;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+    .chips-trilho.fim { -webkit-mask-image: none; mask-image: none; }
+    .chips-trilho::-webkit-scrollbar { display: none; }
+    .linha-seletores:not(.duplo) .chips-setores { border-top-style: solid; border-radius: 12px; }
+    .chip-setor { flex: none; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--borda); background: transparent;
+      color: var(--texto); font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer; }
+    .chip-setor.on { background: var(--azul-escuro); border-color: var(--azul-escuro); color: #FFFFFF; font-weight: 600; }
+    [data-tema="escuro"] .chip-setor.on { background: var(--azul); border-color: var(--azul); color: #0B121D; }
+    .linha-seletores.duplo:has(.btn-setores.ativo) #btnSetores, .linha-seletores.duplo:has(.btn-setores.ativo) .chips-setores { border-color: var(--azul); }
+    .linha-seletores.duplo:has(.btn-setores.convite) #btnSetores, .linha-seletores.duplo:has(.btn-setores.convite) .chips-setores { border-color: #E07B00; }
+    .linha-seletores.duplo:has(.btn-setores.ativo) .chips-setores { border-top-color: var(--borda); }
+    .linha-seletores.duplo:has(.btn-setores.convite) .chips-setores { border-top-color: var(--borda); }
+    /* Só uma regional: fica só o nome, sem abrir a lista */
+    .btn-setores.unico { cursor: default; }
+    .btn-setores.unico > svg:last-child { display: none; }
     .btn-setores .val { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--suave); }
     .lista-setores { display: grid; gap: 2px; }
     .linha-setor {
@@ -684,6 +703,21 @@
     .det-valor { font-size: 15px; color: var(--texto); }
     .det-valor + .det-valor { margin-top: 4px; }
     .det-valor b { font-weight: 600; color: var(--titulo); }
+    /* Responsáveis: lista discreta, uma pessoa por linha, com iniciais na cor da função */
+    .resp-lista { display: grid; gap: 5px; margin-top: 3px; }
+    .resp { display: flex; align-items: center; gap: 8px; }
+    .resp-av { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 9px; font-weight: 700; letter-spacing: .2px; color: var(--resp-cor); background: var(--resp-fundo); }
+    .resp-tx { min-width: 0; line-height: 1.2; }
+    .resp-nome { font-size: 14px; color: var(--texto); overflow-wrap: anywhere; }
+    .resp-papel { display: block; font-size: 11px; color: var(--suave); }
+    .resp.r-local { --resp-cor: #0A91CC; --resp-fundo: rgba(10,145,204,.12); }
+    .resp.r-suporte { --resp-cor: #E07B00; --resp-fundo: rgba(224,123,0,.12); }
+    .resp.r-regional { --resp-cor: #038B59; --resp-fundo: rgba(3,139,89,.12); }
+    .resp.r-exam { --resp-cor: #CA3438; --resp-fundo: rgba(202,52,56,.1); }
+    [data-tema="escuro"] .resp.r-local { --resp-cor: #8FA9EE; --resp-fundo: rgba(103,140,231,.16); }
+    [data-tema="escuro"] .resp.r-suporte { --resp-cor: #F0A955; --resp-fundo: rgba(224,123,0,.16); }
+    [data-tema="escuro"] .resp.r-regional { --resp-cor: #4CC795; --resp-fundo: rgba(3,139,89,.2); }
+    [data-tema="escuro"] .resp.r-exam { --resp-cor: #EC8487; --resp-fundo: rgba(202,52,56,.18); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .chip {
       padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;
@@ -1050,6 +1084,10 @@
         <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <span class="mt">Secretários da Música</span>
       </button>
+      <button type="button" class="menu-item" data-acao="relatorios">
+        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <span class="mt">Relatórios dos Ensaios<small>Ensaios regionais que já aconteceram</small></span>
+      </button>
       <button type="button" class="menu-item" data-acao="imprimir">
         <span class="mi" style="--c:#5B6B7D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
         <span class="mt">Imprimir Agenda<small>Gerar PDF dos próximos eventos</small></span>
@@ -1186,6 +1224,7 @@
           <span class="val" id="setoresValor2">Todos</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
+        <div class="chips-setores" id="chipsSetores" role="group" aria-label="Setores" hidden><div class="chips-trilho" id="chipsTrilho"></div></div>
         <button class="btn-setores btn-ano" id="btnAno" type="button" hidden aria-label="Escolher o ano">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
           <span class="val" id="anoValor"></span>
@@ -1391,7 +1430,7 @@
     var DADOS = { textoVazio: 'Aguardando Informações' };
     var VAZIO = DADOS.textoVazio || 'Aguardando Informações';
 
-    var NOMES_SECOES = { todos: 'Todos', locais: 'Ensaios Locais', regionais: 'Ensaios Regionais', reunioes: 'Reuniões' };
+    var NOMES_SECOES = { todos: 'Todos', locais: 'Ensaios Locais', regionais: 'Ensaios Regionais', reunioes: 'Reuniões', relatorios: 'Relatórios dos Ensaios' };
     var cacheSecoes = {}; // dados de cada seção, baixados uma única vez
 
     var ICONES = {
@@ -1673,6 +1712,22 @@
       d.appendChild(el('span', vazio(valor) ? 'aguardando' : null, vazio(valor) ? VAZIO : valor));
       return d;
     }
+    // Responsáveis: cartãozinho por pessoa (iniciais + nome + função)
+    function iniciais(nome) {
+      var p = String(nome).trim().split(/\s+/).filter(function (x) { return !/^(d[aeo]s?|e)$/i.test(x); });
+      if (!p.length) return '?';
+      return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+    }
+    function pessoaResp(nome, papel, classe) {
+      var sem = vazio(nome);
+      var d = el('div', 'resp r-' + classe);
+      d.appendChild(el('span', 'resp-av', sem ? '?' : iniciais(nome)));
+      var tx = el('div', 'resp-tx');
+      tx.appendChild(el('span', 'resp-nome' + (sem ? ' aguardando' : ''), sem ? VAZIO : nome));
+      tx.appendChild(el('span', 'resp-papel', papel));
+      d.appendChild(tx);
+      return d;
+    }
     function chipsDe(lista) {
       if (!lista || !lista.length) return valorTexto('');
       var c = el('div', 'chips');
@@ -1816,9 +1871,9 @@
       var detalhes = [
         itemDetalhe(ICONES.local, 'Local da reunião', valorTexto(r.localidade)),
         itemDetalhe(ICONES.area, 'Abrangência', valorTexto(r.abrangencia)),
-        itemDetalhe(ICONES.pessoas, 'Convocados', chipsDe(r.convocados)),
-        itemDetalhe(ICONES.nota, 'Observações', el('div', 'det-valor', vazio(r.observacoes) ? 'NDA' : r.observacoes))
+        itemDetalhe(ICONES.pessoas, 'Convocados', chipsDe(r.convocados))
       ];
+      if (!vazio(r.observacoes)) detalhes.push(itemDetalhe(ICONES.nota, 'Observações', el('div', 'det-valor', r.observacoes)));
       var ev = r._inicio ? {
         titulo: r.tipo,
         inicio: r._inicio,
@@ -1828,8 +1883,8 @@
         descricao: [
           'Convocados: ' + (r.convocados.length ? r.convocados.join(', ') : VAZIO),
           'Abrangência: ' + (r.abrangencia || VAZIO),
-          'Observações: ' + (vazio(r.observacoes) ? 'NDA' : r.observacoes)
-        ].join('\n'),
+          vazio(r.observacoes) ? '' : 'Observações: ' + r.observacoes
+        ].filter(Boolean).join('\n'),
         mapa: r.mapa
       } : null;
       return montarCard({
@@ -1980,11 +2035,11 @@
     }
 
     function cardEnsaio(e) {
-      var responsaveis = [];
-      if (e._encLocais.length) responsaveis.push(linhaRotulada(e._encLocais.length > 1 ? 'Encarregados Locais' : 'Encarregado Local', e._encLocais.join(' e ')));
-      if (!vazio(e.suporte)) responsaveis.push(linhaRotulada('Encarregado Suporte', e.suporte));
-      responsaveis.push(linhaRotulada('Encarregado Regional', e.regional));
-      responsaveis.push(linhaRotulada('Examinadora', e.examinadora));
+      var responsaveis = el('div', 'resp-lista');
+      e._encLocais.forEach(function (n) { responsaveis.appendChild(pessoaResp(n, 'Encarregado Local', 'local')); });
+      if (!vazio(e.suporte)) responsaveis.appendChild(pessoaResp(e.suporte, 'Encarregado Suporte', 'suporte'));
+      responsaveis.appendChild(pessoaResp(e.regional, 'Encarregado Regional', 'regional'));
+      responsaveis.appendChild(pessoaResp(e.examinadora, 'Examinadora', 'exam'));
 
       var orig = e._inicio && e._inicio._original;
       var detalhes = [];
@@ -2372,7 +2427,7 @@
       todos: {
         funcao: 'obterTodos', campo: null, modos: true,
         sub: 'Ensaios Locais · Ensaios Regionais · Reuniões',
-        abas: ['Passados', 'Próximos'], abaInicial: 1,
+        semAbas: true, abas: ['Passados', 'Próximos'], abaInicial: 1,
         busca: 'Buscar evento ou igreja',
         vazio: ['Nenhum evento passado.', 'Nenhum próximo evento cadastrado.'],
         preparar: prepararTodos, card: cardTodos,
@@ -2406,7 +2461,7 @@
       reunioes: {
         funcao: 'obterReunioes', campo: 'reunioes', modos: true, tipo: 'reuniao',
         sub: 'Toque em "Ver detalhes" para saber mais',
-        abas: ['Passadas', 'Próximas'], abaInicial: 1,
+        semAbas: true, abas: ['Passadas', 'Próximas'], abaInicial: 1,
         busca: 'Buscar reunião ou local',
         vazio: ['Nenhuma reunião passada.', 'Nenhuma próxima reunião cadastrada.'],
         preparar: prepararReunioes, card: cardReuniao,
@@ -2429,7 +2484,7 @@
       regionais: {
         funcao: 'obterEnsaiosRegionais', campo: 'ensaios', modos: true, tipo: 'regional',
         sub: 'Toque em "Ver detalhes" para saber mais',
-        abas: ['Passados', 'Próximos'], abaInicial: 1,
+        semAbas: true, abas: ['Passados', 'Próximos'], abaInicial: 1,
         busca: 'Buscar igreja ou cidade',
         vazio: ['Nenhum ensaio regional passado.', 'Nenhum próximo ensaio regional neste ano.'],
         preparar: prepararRegionais, card: cardRegional,
@@ -2485,6 +2540,12 @@
         ]
       }
     };
+    // Relatórios (menu ☰): os ensaios regionais que já aconteceram, do mais recente para o mais antigo
+    SECOES.relatorios = Object.assign({}, SECOES.regionais, {
+      sub: 'Ensaios regionais que já aconteceram',
+      semAbas: true, abaInicial: 0, modos: false, soPassados: true, cache: 'regionais',
+      vazio: ['Nenhum ensaio regional realizado neste ano.', '']
+    });
 
     /* ============================================================
      * Tela interna: abrir, buscar, filtrar, abas, Infinite Scroll
@@ -2746,11 +2807,10 @@
     // Quadro "Opções" aberto (Listagem/Calendário, Passados/Próximos, Filtros, PDF)
     function msOpcoes(alvo, passados, cal) {
       return '<div class="ms-op"><div class="ms-modos"><span class="' + (cal ? '' : 'on') + '">Listagem</span><span class="' + (cal ? 'on' : '') + (alvo === 'cal' ? ' alvo' : '') + '">Calendário</span></div>' +
-        '<div class="ms-abas"><span class="' + (passados ? 'on' : '') + (alvo === 'passados' ? ' alvo' : '') + '">Passados</span><span class="' + (passados ? '' : 'on') + '">Próximos</span></div>' +
         '<div class="ms-op-bt"><span' + (alvo === 'filtros' ? ' class="alvo"' : '') + '>Filtros</span><span>Baixar PDF</span></div></div>';
     }
     function msMenu(alvo) {
-      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['sup', 'Suporte']];
+      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['rel', 'Relatórios dos Ensaios'], ['sup', 'Suporte']];
       return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
     }
     function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
@@ -2779,10 +2839,10 @@
           msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('cal') + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
-      relatorio: { passos: ['Em <b>Ensaios Regionais</b>, toque em <b>Opções</b>.', 'Toque em <b>Passados</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
-        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 0, 1) + msCard() + '</div>',
-          msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('passados') + '</div>',
-          msTopo() + '<div class="ms-corpo">' + msBusca() + '<div class="ms-abas"><span class="on">Passados</span><span>Próximos</span></div>' + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
+      relatorio: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Relatórios dos Ensaios</b>.', 'Toque no botão verde <b>Relatório</b>.', 'O relatório do ensaio abre.'],
+        cenas: [msTopo(1) + msLista(),
+          msTopo() + msLista() + msMenu('rel'),
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
           '<div class="m-status"></div><div class="ms-doc"><b>Relatório do Ensaio Regional</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
       atualizar: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Atualizar dados</b>.', 'Aparece “Informações atualizadas”.'],
         cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('atualizar'),
@@ -2956,7 +3016,7 @@
     });
 
     /* ---------- PDF da tela aberta (completa ou só o que está filtrado) ---------- */
-    var NOMES_ABAS = { todos: ['Passados', 'Próximos'], reunioes: ['Passadas', 'Próximas'], regionais: ['Passados', 'Próximos'], locais: ['', ''] };
+    var NOMES_ABAS = { todos: ['Passados', 'Próximos'], reunioes: ['Passadas', 'Próximas'], regionais: ['Passados', 'Próximos'], locais: ['', ''], relatorios: ['Realizados', ''] };
     // A região padrão (a da agenda) não conta como filtro
     function filtrosDoUsuario() {
       var f = copiarFiltros(estado.filtros);
@@ -3157,6 +3217,7 @@
       else if (acao === 'instalar') { menuAberto(false); iniciarInstalacao(); }
       else if (acao === 'compartilhar') { menuAberto(false); abrirCompartilhar(); }
       else if (acao === 'imprimir') { menuAberto(false); abrirImpressao(); }
+      else if (acao === 'relatorios') { menuAberto(false); abrirSecao('relatorios'); }
     });
     // o ícone de "Atualizar dados" gira enquanto busca
     new MutationObserver(function () {
@@ -3404,7 +3465,7 @@
         '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
-        '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, Passados/Próximos, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
+        '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
         '<li><b>Filtros:</b> escolha tipo, data, cidade, dia da semana, horário e outros. Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu.</li>' +
         '<li><b>Data:</b> escolha um ou mais <b>meses</b>, ou um <b>período</b> (De / Até).</li>' +
         '<li><b>Cidade:</b> nos ensaios regionais, escolha a regional e depois as cidades. Dá para buscar a cidade pelo nome.</li>' +
@@ -3419,11 +3480,11 @@
         '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
       { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', anim: 'relatorio', r:
-        '<p>Em <b>Ensaios Regionais</b>, toque em <b>Passados</b>. Nos ensaios que já aconteceram aparece o botão <span class="ex verde">Relatório</span>.</p>' +
+        '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Relatórios dos Ensaios</b>. Lá ficam todos os ensaios regionais que já aconteceram, cada um com o botão <span class="ex verde">Relatório</span>.</p>' +
         '<p>Se o botão estiver <span class="ex vermelho">⊘ Relatório</span>, o relatório ainda não foi publicado.</p>' +
         '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
-      { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'O que são “Passados” e “Próximos”?', r:
-        '<p><b>Próximos</b> mostra o que ainda vai acontecer, do mais perto para o mais longe. <b>Passados</b> mostra o que já aconteceu.</p>' +
+      { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'Onde vejo os eventos que já passaram?', r:
+        '<p>As telas mostram só o que ainda vai acontecer, do mais perto para o mais longe. Os <b>ensaios regionais</b> que já aconteceram ficam no <b>menu ☰ → Relatórios dos Ensaios</b>.</p>' +
         '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', p: 'Como vejo as informações mais recentes?', anim: 'atualizar', r:
         '<p>Toque no <b>menu ☰</b>, no canto superior direito, e depois em <b>Atualizar dados</b>. O site busca tudo de novo e mostra “Informações atualizadas”.</p>' +
@@ -3520,12 +3581,14 @@
       if (secao === 'todos' && !cacheSecoes.todos && cacheSecoes.reunioes && cacheSecoes.locais && cacheSecoes.regionais) {
         cacheSecoes.todos = { reunioes: cacheSecoes.reunioes.reunioes, ensaiosLocais: cacheSecoes.locais.ensaios, ensaiosRegionais: cacheSecoes.regionais.ensaios };
       }
+      if (cfg.cache && !cacheSecoes[secao] && cacheSecoes[cfg.cache]) cacheSecoes[secao] = cacheSecoes[cfg.cache];
       if (cacheSecoes[secao]) { prepararSecao(); return; } // já baixado: instantâneo
 
       mostrarCarregando();
       google.script.run
         .withSuccessHandler(function (dados) {
           cacheSecoes[secao] = dados;
+          if (cfg.cache) cacheSecoes[cfg.cache] = cacheSecoes[cfg.cache] || dados;
           if (dados && dados.fuso) DADOS.fuso = dados.fuso;
           if (secao === 'todos' && dados) { // aproveita para as outras telas
             cacheSecoes.reunioes = cacheSecoes.reunioes || { reunioes: dados.reunioes || [] };
@@ -4215,34 +4278,70 @@
     }
     function atualizarBotaoSetores() {
       var sels = estado.secao ? seletoresDe(SECOES[estado.secao]) : [];
-      var dica = null;
-      BOTOES_SEL.forEach(function (b, i) {
-        var btn = document.getElementById(b.btn), sel = sels[i];
-        if (!sel || !estado.todos) { btn.hidden = true; btn.classList.remove('convite'); return; }
-        var id = sel.id, nomes = Object.keys(estado.filtros[id] || {}), opcoes = opcoesSeletor(sel);
-        var soDaqui = id === 'regiao' && nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
-        var escolhaDaPessoa = nomes.length > 0 && !soDaqui;
-        btn.hidden = opcoes.length < 2 && !escolhaDaPessoa;
-        btn.setAttribute('data-sel', id);
-        if (btn.hidden) { btn.classList.remove('convite'); return; }
-        document.getElementById(b.rot).textContent = sel.rotulo + ':';
-        document.getElementById(b.val).textContent = !nomes.length ? sel.todosCurto
-          : soDaqui ? (regionalDoSite().length > 12 ? regionalDoSite().split(' ').pop() : regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' ' + sel.titulo.toLowerCase();
-        btn.classList.toggle('ativo', nomes.length > 0);
-        // Setinha pulando: há eventos de outras regionais / dá para escolher um setor
-        var outras = soDaqui && opcoes.some(function (v) { return nomeRegional(v) !== regionalDoSite(); });
-        var convidaSetor = id !== 'regiao' && !nomes.length && opcoes.length > 1 && !estado.viuSetores;
-        btn.classList.toggle('convite', (outras && !estado.viuRegioes) || convidaSetor);
+      var dica = null, b = BOTOES_SEL[0], btn = document.getElementById(b.btn);
+      document.getElementById('btnSetores2').hidden = true;
+      var caixaChips = document.getElementById('chipsSetores');
+      var selReg = sels.filter(function (x) { return x.id === 'regiao'; })[0];
+      var selSetor = sels.filter(function (x) { return x.id !== 'regiao'; })[0];
+
+      // Região: aparece sempre (mesmo com uma só); só abre a lista quando há 2 ou mais
+      if (!selReg || !estado.todos) { btn.hidden = true; btn.classList.remove('convite'); }
+      else {
+        var nomes = Object.keys(estado.filtros.regiao || {}), opcoes = opcoesSeletor(selReg);
+        var soDaqui = nomes.length > 0 && nomes.every(function (n) { return nomeRegional(n) === regionalDoSite(); });
+        var unico = opcoes.length < 2 && !(nomes.length && !soDaqui);
+        btn.hidden = !opcoes.length && !nomes.length;
+        btn.setAttribute('data-sel', 'regiao');
+        btn.classList.toggle('unico', unico);
+        var curto = function (n) { return n.length > 12 ? n.split(' ').pop() : n; };
+        document.getElementById(b.rot).textContent = 'Região:';
+        document.getElementById(b.val).textContent = unico ? curto(nomes[0] || opcoes[0] || regionalDoSite())
+          : !nomes.length ? selReg.todosCurto : soDaqui ? curto(regionalDoSite()) : nomes.length === 1 ? nomes[0] : nomes.length + ' regiões';
+        btn.classList.toggle('ativo', nomes.length > 0 && !unico);
+        var outras = !unico && soDaqui && opcoes.some(function (v) { return nomeRegional(v) !== regionalDoSite(); });
+        btn.classList.toggle('convite', outras && !estado.viuRegioes);
         btn.setAttribute('aria-label', outras ? 'Região: ' + regionalDoSite() + '. Toque para ver as outras regionais' : '');
-        if (!dica && (outras || convidaSetor)) dica = id;
-      });
-      // Dois botões lado a lado: sem o rótulo, para caber o nome escolhido
-      var visiveis = BOTOES_SEL.filter(function (b) { return !document.getElementById(b.btn).hidden; }).length;
-      document.querySelector('.linha-seletores').classList.toggle('duplo', visiveis > 1);
-      if (visiveis > 1) BOTOES_SEL.forEach(function (b, i) {
-        if (sels[i] && !Object.keys(estado.filtros[sels[i].id] || {}).length) document.getElementById(b.val).textContent = sels[i].todos;
-      });
+        if (outras && !estado.viuRegioes) dica = 'regiao';
+      }
+
+      // Setores: nomes lado a lado, rolando para o lado; só com 2 ou mais
+      var trilho = document.getElementById('chipsTrilho'), antes = trilho.scrollLeft;
+      trilho.innerHTML = '';
+      var setores = selSetor && estado.todos ? opcoesSeletor(selSetor).sort(function (a, c) { return a.localeCompare(c, 'pt-BR'); }) : [];
+      caixaChips.hidden = setores.length < 2;
+      if (!caixaChips.hidden) {
+        var esc = estado.filtros[selSetor.id] || {};
+        var chip = function (rot, on, fn) {
+          var c = el('button', 'chip-setor' + (on ? ' on' : ''), rot);
+          c.type = 'button'; c.setAttribute('aria-pressed', String(on));
+          c.addEventListener('click', fn); trilho.appendChild(c);
+        };
+        chip('Todos', !Object.keys(esc).length, function () { escolherSetor(selSetor.id, null); });
+        setores.forEach(function (n) { chip(n, !!esc[n], function () { escolherSetor(selSetor.id, n); }); });
+        trilho.scrollLeft = antes;
+        if (!Object.keys(esc).length && !estado.viuSetores && !dica) dica = 'setor';
+        requestAnimationFrame(marcarFimChips);
+      }
+      document.querySelector('.linha-seletores').classList.toggle('duplo', !btn.hidden && !caixaChips.hidden);
       mostrarDicaSeletor(dica, !!dica);
+    }
+    function marcarFimChips() {
+      var c = document.getElementById('chipsTrilho');
+      c.classList.toggle('fim', c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
+    }
+    document.getElementById('chipsTrilho').addEventListener('scroll', marcarFimChips, { passive: true });
+    // Toque no nome do setor: liga/desliga (dá para escolher mais de um). "Todos" limpa.
+    function escolherSetor(id, nome) {
+      estado.viuSetores = true;
+      if (!document.getElementById('dicaSeletor').hidden) fecharDicaSeletor(false);
+      estado.filtros = copiarFiltros(estado.filtros);
+      var f = Object.assign({}, estado.filtros[id] || {});
+      if (nome === null) f = {};
+      else if (f[nome]) delete f[nome]; else f[nome] = true;
+      if (Object.keys(f).length) estado.filtros[id] = f; else delete estado.filtros[id];
+      salvarFiltros();
+      atualizarBadge();
+      aplicar();
     }
     var dicasFechadas = {};
     function mostrarDicaSeletor(id, faz) {
@@ -4251,9 +4350,9 @@
       if (!faz || nunca || dicasFechadas[id]) { d.hidden = true; return; }
       document.getElementById('dicaSeletorTx').textContent = id === 'regiao'
         ? 'Aqui aparecem só os eventos da Regional ' + regionalDoSite() + '. Para ver outras regionais, toque em Região.'
-        : 'Para ver só os ensaios de um setor, toque em Setores.';
+        : 'Para ver só os ensaios de um setor, toque no nome dele. Passe o dedo para o lado para ver todos.';
       // A dica aponta para o botão certo
-      var alvo = document.querySelector('[data-sel="' + id + '"]');
+      var alvo = null;
       d.style.left = alvo && alvo.offsetLeft ? alvo.offsetLeft + 'px' : '';
       d.style.maxWidth = alvo && alvo.offsetLeft ? 'calc(100% - ' + alvo.offsetLeft + 'px)' : '';
       d.hidden = false; d.setAttribute('data-id', id);
@@ -4321,6 +4420,7 @@
     BOTOES_SEL.forEach(function (b) {
       document.getElementById(b.btn).addEventListener('click', function () {
         var id = this.getAttribute('data-sel');
+        if (this.classList.contains('unico')) return;
         if (!estado.secao || !cacheSecoes[estado.secao] || !seletorPorId(id)) return;
         estado.selAtual = id;
         var sel = seletorPorId(id);
@@ -4347,6 +4447,7 @@
         Object.keys(f).forEach(function (v) { if (!existe[v]) delete f[v]; });
         if (!Object.keys(f).length) delete estado.filtros[o.id];
       });
+      if (id === 'regiao') document.getElementById('chipsTrilho').scrollLeft = 0;
       salvarFiltros();
       atualizarBadge();
       fecharPainel(fundoSetores);
@@ -4371,7 +4472,13 @@
       var variosAnos = Object.keys(anos).length >= 2;
       document.getElementById('btnAno').hidden = !variosAnos;
       if (!variosAnos) estado.ano = null;
-      else if (estado.ano === undefined || (estado.ano === null && !(estado.secao in estado.anosSalvos))) estado.ano = new Date().getFullYear();
+      else if (estado.ano === undefined || (estado.ano === null && !(estado.secao in estado.anosSalvos))) {
+        estado.ano = new Date().getFullYear();
+        // Relatórios: o ano mais recente com ensaio realizado. Próximos: o ano do próximo ensaio.
+        var passado = !!SECOES[estado.secao].soPassados;
+        var anosTela = estado.todos.filter(function (it) { return it._inicio && it._aba === (passado ? 1 : 0); }).map(function (it) { return it._inicio.getFullYear(); });
+        if (anosTela.length && anosTela.indexOf(estado.ano) < 0) estado.ano = passado ? Math.max.apply(null, anosTela) : Math.min.apply(null, anosTela);
+      }
       atualizarBotaoAno();
     }
     function atualizarBotaoAno() {
