@@ -1853,7 +1853,7 @@
       if (fer) {
         var selos = el('div', 'selos');
         if (opcoes.selo) selos.appendChild(opcoes.selo);
-        var sf = el('span', 'situacao feriado', 'Feriado');
+        var sf = el('span', 'situacao feriado', /^Feriado nacional/.test(fer.tipo) ? 'Feriado nacional' : 'Ponto facultativo');
         sf.title = fer.nome; sf.setAttribute('aria-label', 'Feriado: ' + fer.nome);
         selos.appendChild(sf);
         opcoes.selo = selos;
@@ -2431,18 +2431,8 @@
       });
       return (cacheFeriados[ano] = lista);
     }
-    // Feriado na data: os nacionais (calculados) e os da aba "Feriados" da planilha (por cidade; em branco = todas)
-    function feriadoDe(data, cidade) {
-      var nac = feriadosDoAno(data.getFullYear())[iso(data)];
-      if (nac) return nac;
-      var d = iso(data), c = semAcento(cidade || '').trim();
-      var achou = (DADOS.feriados || []).filter(function (f) {
-        if (f.data !== d) return false;
-        var fc = semAcento(f.cidade || '').trim();
-        return !fc || fc === c;
-      })[0];
-      return achou ? { nome: achou.cidade ? 'Feriado municipal em ' + achou.cidade : 'Feriado', tipo: 'Feriado municipal' } : null;
-    }
+    // Feriados nacionais (calculados pelo site), mais Carnaval e Corpus Christi (pontos facultativos)
+    function feriadoDe(data) { return feriadosDoAno(data.getFullYear())[iso(data)] || null; }
     function cidadeDoItem(it) {
       if (!vazio(it.cidade)) return it.cidade;
       var p = String(it.localidade || '').split(/\s+[–—-]\s+/);
@@ -3685,7 +3675,7 @@
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
         '<li><span class="ex azul">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
         '<li><span class="ex verde">● Em andamento</span> o evento está acontecendo agora. Ele fica no topo da lista até terminar e depois sai.</li>' +
-        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado</span> o evento cai num feriado (nacional, Carnaval, Corpus Christi ou feriado da cidade).</li>' +
+        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado nacional</span> o evento cai num feriado nacional. No Carnaval e no Corpus Christi aparece <b>Ponto facultativo</b>.</li>' +
         '<li><span class="ex azul">Hoje</span> o evento é hoje, mas ainda não tem horário definido.</li>' +
         '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
         '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
