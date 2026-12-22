@@ -807,6 +807,44 @@
     .painel .icone-aviso svg { width: 30px; height: 30px; }
     .painel h3 { margin: 0 0 8px; font-size: 21px; color: var(--titulo); }
     .painel p { margin: 0 0 22px; font-size: 16px; color: var(--suave); }
+    /* Equipe Musical */
+    .bast-carregando, .bast-vazio { color: var(--suave); font-size: 14px; text-align: center; padding: 10px 0; }
+    .bast-sec { --c: var(--cl); background: var(--cartao); border: 1px solid var(--borda); border-left: 4px solid var(--c); border-radius: 16px; padding: 14px 14px 8px; margin-bottom: 14px; box-shadow: var(--sombra); }
+    [data-tema="escuro"] .bast-sec { --c: var(--ce); }
+    .bast-tit { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; color: var(--titulo); }
+    .bast-tit i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+    .bast-tit small { margin-left: auto; min-width: 26px; padding: 2px 8px; border-radius: 10px; background: var(--fundo); color: var(--suave); font-size: 12px; text-align: center; }
+    .bast-lista { list-style: none; margin: 0; padding: 0; }
+    .bast-p { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--borda); }
+    .bast-p:first-child { border-top: 0; }
+    .bast-av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #FFFFFF; background: var(--c); }
+    [data-tema="escuro"] .bast-av { color: #141619; }
+    #telaBastidores .painel-opcoes { margin-bottom: 14px; }
+    #telaBastidores .linha-busca { margin-bottom: 10px; }
+    .bast-tx { min-width: 0; }
+    .bast-tx b { display: block; font-size: 15px; font-weight: 600; color: var(--texto); }
+    .bast-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .bast-chips span { padding: 2px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--texto); background: var(--fundo); border: 1px solid var(--borda); }
+    /* Lembrar-me: próximo ensaio ou outro mês */
+    .lemb-tit { margin: 4px 0 14px; text-align: center; font-size: 18px; color: var(--titulo); }
+    .lemb-opcoes { display: grid; gap: 10px; margin-bottom: 6px; }
+    .lemb-op { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--cartao); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+    .lemb-op svg { flex: none; width: 24px; height: 24px; color: #4285F4; }
+    .lemb-op b { display: block; font-size: 15px; color: var(--titulo); }
+    .lemb-op small { display: block; font-size: 13px; color: var(--suave); margin-top: 2px; }
+    .lemb-ano { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 12px; }
+    .lemb-ano b { font-size: 18px; color: var(--titulo); min-width: 56px; text-align: center; }
+    .lemb-ano button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--borda); background: var(--cartao); color: var(--azul); font-size: 22px; line-height: 1; cursor: pointer; }
+    .lemb-ano button:disabled { opacity: .35; cursor: default; }
+    .lemb-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .lemb-mes { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); color: var(--texto); font: inherit; cursor: pointer; }
+    .lemb-mes b { font-size: 14px; color: var(--titulo); }
+    .lemb-mes small { font-size: 11.5px; color: var(--suave); }
+    .lemb-mes.sem { opacity: .45; }
+    .lemb-mes.on { background: #4285F4; border-color: #4285F4; }
+    .lemb-mes.on b, .lemb-mes.on small { color: #FFFFFF; }
+    #lembOk { background: #4285F4; color: #FFFFFF; }
+    .lemb-cancelar { display: block; width: 100%; margin-top: 8px; padding: 10px; border: 0; background: none; color: var(--suave); font: inherit; font-weight: 600; cursor: pointer; }
     .btn-ok {
       width: 100%; min-height: 52px; border: 0; border-radius: 14px;
       background: var(--azul-escuro); color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
@@ -1131,13 +1169,9 @@
         <span class="mt"><span id="menuTemaTx">Tema escuro</span><small>Trocar entre claro e escuro</small></span>
       </button>
       <div class="menu-sep"></div>
-      <button type="button" class="menu-item" data-acao="ancioes">
-        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></svg></span>
-        <span class="mt">Anciães Responsáveis</span>
-      </button>
-      <button type="button" class="menu-item" data-acao="secretarios">
-        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-        <span class="mt">Secretários da Música</span>
+      <button type="button" class="menu-item" data-acao="bastidores">
+        <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 4v7.5"/><circle cx="15.2" cy="12" r="1.9"/><path d="M17 4l3 1"/></svg></span>
+        <span class="mt">Equipe Musical<small>Anciães, Encarregados Regionais, Encarregados Locais, Examinadoras e Secretários</small></span>
       </button>
       <button type="button" class="menu-item" data-acao="relatorios">
         <span class="mi" style="--c:#038B59"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z" fill="currentColor"/><path d="M9 17v-3M12 17v-6M15 17v-4.5"/></svg></span>
@@ -1225,6 +1259,37 @@
         <div class="sub">Toque em uma pergunta para ver a resposta</div>
       </header>
       <div class="ajuda-lista" id="ajudaLista"></div>
+    </div>
+
+    <!-- ================= BASTIDORES DA MÚSICA ================= -->
+    <div id="telaBastidores" hidden>
+      <header class="cab-secao">
+        <h2>Equipe Musical</h2>
+        <div class="sub" id="bastSub">Anciães, Encarregados Regionais, Encarregados Locais, Examinadoras e Secretários</div>
+      </header>
+      <div class="linha-busca">
+        <label class="busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="bastBusca" type="search" placeholder="Buscar nome, setor ou igreja" autocomplete="off" enterkeyhint="search">
+        </label>
+        <button class="btn-filtro btn-opcoes" id="bastOpcoes" type="button" aria-expanded="false" aria-controls="bastPainelOp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          <span class="op-tx">Opções</span> <span class="badge" id="bastBadge" hidden>0</span>
+        </button>
+      </div>
+      <div class="painel-opcoes" id="bastPainelOp" hidden>
+        <div class="op-linha">
+          <button class="btn-filtro" id="bastBtnFiltro" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filtros <span class="badge" id="bastBadgeF" hidden>0</span>
+          </button>
+          <button class="btn-filtro btn-pdf" id="btnPdfBast" type="button" aria-label="Baixar esta lista em PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>
+            <span class="pdf-tx">Baixar PDF</span>
+          </button>
+        </div>
+      </div>
+      <div id="bastLista"><div class="bast-carregando">Carregando…</div></div>
     </div>
 
     <!-- ================= TELA INTERNA ================= -->
@@ -1414,6 +1479,20 @@
   </div>
 
   <!-- Filtros -->
+  <div class="fundo-aviso" id="fundoFiltrosEq" aria-hidden="true">
+    <div class="painel filtros" id="eqPainel" role="dialog" aria-modal="true" aria-labelledby="eqFiltrosTitulo">
+      <div class="alca"></div>
+      <div class="filtros-topo">
+        <button class="filtros-voltar" type="button" id="eqVoltar" aria-label="Voltar para a lista de filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <h3 id="eqFiltrosTitulo">Filtros</h3>
+        <button class="btn-limpar" type="button" id="eqLimpar">Limpar tudo</button>
+      </div>
+      <div class="filtros-corpo" id="eqFiltrosCorpo"></div>
+      <div class="filtros-rodape">
+        <button class="btn-ok" type="button" id="eqAplicar">Mostrar</button>
+      </div>
+    </div>
+  </div>
   <div class="fundo-aviso" id="fundoFiltros" aria-hidden="true">
     <div class="painel filtros" id="painelFiltros" role="dialog" aria-modal="true" aria-labelledby="filtrosTitulo">
       <div class="alca"></div>
@@ -1726,7 +1805,14 @@
         linha.appendChild(b);
       }
 
-      if (ev && ev.inicio) {
+      if (ev && ev.inicio && ev.outroMes) { // Ensaio Local: escolher o próximo ou outro mês
+        var cm = el('button', 'btn-discreto agenda');
+        cm.type = 'button';
+        cm.innerHTML = ICONES.agenda;
+        cm.appendChild(document.createTextNode('Lembrar-me'));
+        cm.addEventListener('click', function (e) { e.stopPropagation(); abrirLembrete(ev); });
+        linha.appendChild(cm);
+      } else if (ev && ev.inicio) {
         var c = el('a', 'btn-discreto agenda');
         var la = linkAgenda(ev);
         c.href = la.href; c.target = la.alvo; c.rel = 'noopener';
@@ -1744,6 +1830,94 @@
         linha.appendChild(d);
       }
       return linha;
+    }
+
+    /* ---------- Lembrar-me: próximo ensaio ou outro mês ---------- */
+    var fundoLembrete = null, lemb = { ev: null, ano: 0, mes: -1 };
+    // Data do ensaio local num mês (regra + ocorrências). Devolve { data } ou { motivo }
+    function ensaioNoMes(e, ano, mes) {
+      var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
+      if (!mesPermitido(mes, freq)) return { motivo: 'Não tem ensaio neste mês.' };
+      var d = diaNoMes(ano, mes, dia, pos);
+      if (!d) return { motivo: 'Não tem ensaio neste mês.' };
+      var h = parseHora(e.hora) || [0, 0];
+      var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
+      if (data._semEnsaio) return { motivo: 'O ensaio deste mês foi cancelado.' };
+      if (fimDoEvento(data, !!parseHora(e.hora), 'local') < new Date()) return { motivo: 'O ensaio deste mês já aconteceu.' };
+      return { data: data };
+    }
+    function abrirAgendaPara(ev) {
+      var la = linkAgenda(ev), a = document.createElement('a');
+      a.href = la.href; a.target = la.alvo; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function abrirLembrete(ev) {
+      if (!fundoLembrete) montarPainelLembrete();
+      lemb.ev = ev;
+      var hoje = new Date();
+      lemb.ano = ev.inicio.getFullYear(); lemb.mes = -1;
+      if (document.getElementById('lembTitulo')) document.getElementById('lembTitulo').textContent = 'Lembrar-me';
+      document.getElementById('lembProxData').textContent = capitalizar(textoQuando(ev.inicio, ev.comHora));
+      document.getElementById('lembEscolha').hidden = false;
+      document.getElementById('lembMeses').hidden = true;
+      document.getElementById('lembOk').hidden = true;
+      abrirPainel(fundoLembrete);
+    }
+    function desenharMesesLembrete() {
+      var e = lemb.ev.outroMes, hoje = new Date();
+      document.getElementById('lembAno').textContent = lemb.ano;
+      document.getElementById('lembAnoAnt').disabled = lemb.ano <= hoje.getFullYear();
+      var g = document.getElementById('lembGrade'); g.innerHTML = '';
+      for (var m = 0; m < 12; m++) (function (m) {
+        var r = ensaioNoMes(e, lemb.ano, m);
+        var b = el('button', 'lemb-mes' + (lemb.mes === m ? ' on' : '') + (r.data ? '' : ' sem'));
+        b.type = 'button';
+        b.appendChild(el('b', null, MESES_CURTOS[m]));
+        b.appendChild(el('small', null, r.data ? pad(r.data.getDate()) + '/' + pad(m + 1) : (/cancel/.test(r.motivo) ? 'Cancelado' : '—')));
+        b.addEventListener('click', function () {
+          if (!r.data) { mostrarToast(r.motivo); return; }
+          lemb.mes = m; desenharMesesLembrete();
+          var ok = document.getElementById('lembOk');
+          ok.hidden = false;
+          ok.textContent = 'OK · ' + dataCurta(r.data) + (lemb.ev.comHora ? ' às ' + horaTx(r.data) : '');
+        });
+        g.appendChild(b);
+      })(m);
+    }
+    function montarPainelLembrete() {
+      fundoLembrete = el('div', 'fundo-aviso'); fundoLembrete.id = 'fundoLembrete'; fundoLembrete.setAttribute('aria-hidden', 'true');
+      fundoLembrete.innerHTML =
+        '<div class="painel" role="dialog" aria-modal="true" aria-labelledby="lembTitulo"><div class="alca"></div>' +
+        '<h3 id="lembTitulo" class="lemb-tit">Lembrar-me</h3>' +
+        '<div id="lembEscolha" class="lemb-opcoes">' +
+          '<button type="button" class="lemb-op" id="lembProx">' + ICONES.agenda + '<span><b>Próximo ensaio</b><small id="lembProxData"></small></span></button>' +
+          '<button type="button" class="lemb-op" id="lembOutro">' + ICONES.calendario + '<span><b>Escolher outro mês</b><small>Para ensaios dos meses seguintes</small></span></button>' +
+        '</div>' +
+        '<div id="lembMeses" hidden>' +
+          '<div class="lemb-ano"><button type="button" id="lembAnoAnt" aria-label="Ano anterior">‹</button><b id="lembAno"></b><button type="button" id="lembAnoProx" aria-label="Próximo ano">›</button></div>' +
+          '<div class="lemb-grade" id="lembGrade"></div>' +
+        '</div>' +
+        '<button type="button" class="btn-ok" id="lembOk" hidden>OK</button>' +
+        '<button type="button" class="lemb-cancelar" id="lembCancelar">Cancelar</button></div>';
+      document.body.appendChild(fundoLembrete);
+      document.getElementById('lembProx').addEventListener('click', function () { fecharPainel(fundoLembrete); abrirAgendaPara(lemb.ev); });
+      document.getElementById('lembOutro').addEventListener('click', function () {
+        document.getElementById('lembEscolha').hidden = true;
+        document.getElementById('lembMeses').hidden = false;
+        document.getElementById('lembTitulo').textContent = 'Escolha o mês e o ano';
+        desenharMesesLembrete();
+      });
+      document.getElementById('lembAnoAnt').addEventListener('click', function () { lemb.ano--; lemb.mes = -1; document.getElementById('lembOk').hidden = true; desenharMesesLembrete(); });
+      document.getElementById('lembAnoProx').addEventListener('click', function () { lemb.ano++; lemb.mes = -1; document.getElementById('lembOk').hidden = true; desenharMesesLembrete(); });
+      document.getElementById('lembOk').addEventListener('click', function () {
+        var r = ensaioNoMes(lemb.ev.outroMes, lemb.ano, lemb.mes);
+        if (!r.data) return;
+        var ev = Object.assign({}, lemb.ev, { inicio: r.data });
+        fecharPainel(fundoLembrete);
+        abrirAgendaPara(ev);
+      });
+      document.getElementById('lembCancelar').addEventListener('click', function () { fecharPainel(fundoLembrete); });
+      fundoLembrete.addEventListener('click', function (e) { if (e.target === fundoLembrete) fecharPainel(fundoLembrete); });
     }
 
     /* ============================================================
@@ -2228,6 +2402,8 @@
         ].filter(String).join('\n'),
         mapa: e.mapa
       } : null;
+      // Lembrar-me: próximo ensaio ou outro mês (só para ensaios com regra fixa)
+      if (ev && !ehEsporadico(e) && diaIndice(e.dia) >= 0 && posicaoNum(e.posicao) && tipoFrequencia(e.frequencia)) ev.outroMes = e;
 
       return montarCard({ data: e._inicio, cidade: e.cidade,
         titulo: e.comum,
@@ -2983,7 +3159,7 @@
         '<div class="ms-op-bt"><span' + (alvo === 'filtros' ? ' class="alvo"' : '') + '>Filtros</span><span>Baixar PDF</span></div></div>';
     }
     function msMenu(alvo) {
-      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['ancioes', 'Anciães Responsáveis'], ['sec', 'Secretários da Música'], ['rel', 'Contagem de Músicos'], ['sup', 'Suporte']];
+      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['sec', 'Equipe Musical'], ['rel', 'Contagem de Músicos'], ['sup', 'Suporte']];
       return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
     }
     function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
@@ -3023,11 +3199,10 @@
       tema: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Tema escuro</b> (ou Tema claro).', 'A tela muda de cor. O site lembra a sua escolha.'],
         cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('tema'),
           '<div class="ms-escuro-tudo">' + msTopo() + msLista() + '</div>'] },
-      secretarios: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Secretários da Música</b>.', 'Toque em <b>WhatsApp</b> para falar com um deles.'],
+      secretarios: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Equipe Musical</b>.', 'Os <b>Secretários da Música</b> estão no fim da lista.'],
         cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('sec'),
-          msTopo() + msLista() + '<div class="m-escuro"></div><div class="ms-painel"><b>Secretários da Música</b>' +
-            ['Secretário 1', 'Secretário 2', 'Secretário 3'].map(function (n, i) { return '<div class="ms-pessoa"><span>' + n + '</span><em' + (i === 0 ? ' class="alvo"' : '') + '>WhatsApp</em></div>'; }).join('') + '</div>',
-          '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok" style="color:#038B59">' + MS.check + '<b>Conversa aberta no WhatsApp</b></div></div>'] }
+          msTopo() + '<div class="ms-corpo"><div class="ms-painel" style="position:static"><b>Secretários da Música</b>' +
+            ['Secretário 1', 'Secretário 2', 'Secretário 3'].map(function (n, i) { return '<div class="ms-pessoa' + (i === 0 ? ' alvo' : '') + '"><span>' + n + '</span><em style="background:none;color:#038B59">Secretário da Música</em></div>'; }).join('') + '</div></div>'] }
     };
     function msCalendario() {
       var h = '<div class="ms-cal"><div class="ms-cal-cab">‹ <b>Janeiro 2027</b> ›</div><div class="ms-cal-grade">';
@@ -3415,8 +3590,7 @@
       var acao = item.getAttribute('data-acao');
       if (acao === 'atualizar') document.getElementById('btnAtualizar').click();
       else if (acao === 'tema') { document.getElementById('btnTema').click(); menuAberto(true); }
-      else if (acao === 'ancioes') document.querySelector('[data-lista="listaAncioes"]').click();
-      else if (acao === 'secretarios') document.querySelector('[data-lista="listaSecretarios"]').click();
+      else if (acao === 'bastidores') { menuAberto(false); abrirBastidores(); }
       else if (acao === 'suporte') { menuAberto(false); document.getElementById('btnAjuda').click(); }
       else if (acao === 'instalar') { menuAberto(false); iniciarInstalacao(); }
       else if (acao === 'compartilhar') { menuAberto(false); abrirCompartilhar(); }
@@ -3614,6 +3788,7 @@
       document.getElementById('telaSecao').hidden = false;
       document.getElementById('telaSecao').setAttribute('data-secao', secao);
       document.getElementById('telaAjuda').hidden = true;
+      document.getElementById('telaBastidores').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
       document.getElementById('btnDicas').hidden = false;
@@ -3670,7 +3845,7 @@
       { cor: '#0A91CC', ic: ICONES.calendario, p: 'O que tem na página inicial?', r:
         '<ul><li><b>Todos:</b> todos os eventos juntos (ensaios locais, ensaios regionais e reuniões).</li>' +
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
-        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
+        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Equipe Musical</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
         '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) <b>dos próximos 30 dias</b>, separados por tipo, e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
@@ -3745,9 +3920,15 @@
         '<ul><li><b>iPhone:</b> Compartilhar → Ver Mais → Adicionar à Tela de Início → Adicionar.</li>' +
         '<li><b>Android:</b> três pontinhos → Instalar e criar atalho → Instalar.</li></ul>' +
         '<p>Assim a agenda fica com um ícone, como um aplicativo.</p>' },
-      { cor: '#038B59', ic: ICONE_WHATS, p: 'Achei uma informação errada. O que faço?', anim: 'secretarios', r:
-        '<p>Fale com um dos <b>Secretários da Música</b> pelo WhatsApp. As informações do site são atualizadas por eles.</p>' +
-        '<button class="btn-tentar" type="button" data-abrir="secretarios">Ver Secretários da Música</button>' }
+      { cor: '#038B59', ic: ICONES.pessoas, p: 'Achei uma informação errada. O que faço?', anim: 'secretarios', r:
+        '<p>Fale com um dos <b>Secretários da Música</b>. As informações do site são atualizadas por eles. Os nomes estão no <b>menu ☰ → Equipe Musical</b>.</p>' +
+        '<button class="btn-tentar" type="button" data-abrir="secretarios">Ver Equipe Musical</button>' },
+      { cor: '#033D60', ic: ICONES.pessoas, p: 'O que tem em Equipe Musical?', r:
+        '<p>No <b>menu ☰ → Equipe Musical</b> estão as pessoas que cuidam da música na regional, nesta ordem:</p>' +
+        '<ul><li><b>Anciães</b>, com os setores que atendem.</li><li><b>Encarregados Regionais</b>, com os setores que atendem.</li>' +
+        '<li><b>Encarregados Locais</b>, com a igreja de cada um.</li><li><b>Examinadoras</b>, com os setores que atendem.</li><li><b>Secretários da Música</b>, com o cargo.</li></ul>' +
+        '<p>Use a <b>busca</b> ou <b>Opções → Filtros</b> (Cargo e Setor) para achar alguém. O PDF sai com o que estiver na tela.</p>' +
+        '<p>Para guardar ou enviar a lista, toque em <b>Baixar PDF</b>.</p>' }
     ];
 
     var videosAjuda = [];
@@ -3791,10 +3972,214 @@
       if (botaoInst) botaoInst.addEventListener('click', function () { pararVideosAjuda(); mostrarEscolha(); abrirPainel(fundoInstalar); });
       var botaoSec = lista.querySelector('[data-abrir="secretarios"]');
       // Abre o card dos secretários por cima da tela de suporte (ao fechar, continua no suporte)
-      if (botaoSec) botaoSec.addEventListener('click', function () {
-        document.querySelector('.sanfona[data-lista="listaSecretarios"]').click();
+      if (botaoSec) botaoSec.addEventListener('click', function () { pararVideosAjuda(); abrirBastidores(); });
+    }
+
+    /* ---------- Equipe Musical: anciães, encarregados regionais, encarregados locais e secretários ---------- */
+    var BAST = null;
+    function nomesDe(v) { // "Fulano e Beltrano", "Fulano, Beltrano" -> lista
+      if (vazio(v)) return [];
+      return String(v).split(/\s*(?:,|;|\/|\s+e\s+)\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !vazio(x); });
+    }
+    function listaSetores(v) { return vazio(v) ? [] : String(v).split(/\s*[,;]\s*/).filter(Boolean); }
+    function montarDadosBastidores(locaisBrutos) {
+      var site = regionalDoSite();
+      var locs = prepararEnsaios(locaisBrutos || []).map(function (e) { e._tipo = 'local'; return e; })
+        .filter(function (e) { return !e.regiao || regiaoDoItem(e) === site; });
+      var regs = {}, locsP = {}, exams = {};
+      locs.forEach(function (e) {
+        var setor = !vazio(e.setor) ? String(e.setor) : 'Regional ' + site;
+        nomesDe(e.regional).forEach(function (n) {
+          var k = semAcento(n); regs[k] = regs[k] || { nome: n, setores: [] };
+          if (regs[k].setores.indexOf(setor) < 0) regs[k].setores.push(setor);
+        });
+        nomesDe(e.examinadora).forEach(function (n) {
+          var k = semAcento(n); exams[k] = exams[k] || { nome: n, setores: [] };
+          if (exams[k].setores.indexOf(setor) < 0) exams[k].setores.push(setor);
+        });
+        var igreja = e.comum + (vazio(e.cidade) ? '' : ' – ' + e.cidade);
+        (e._encLocais || []).forEach(function (n) {
+          var k = semAcento(n); locsP[k] = locsP[k] || { nome: n, igrejas: [], setores: [] };
+          if (locsP[k].igrejas.indexOf(igreja) < 0) locsP[k].igrejas.push(igreja);
+          if (!vazio(e.setor) && locsP[k].setores.indexOf(String(e.setor)) < 0) locsP[k].setores.push(String(e.setor));
+        });
+      });
+      var porNome = function (a, b) { return semAcento(a.nome).localeCompare(semAcento(b.nome)); };
+      var ordSet = function (p) { p.setores.sort(function (a, b) { return semAcento(a).localeCompare(semAcento(b)); }); return p; };
+      return {
+        ancioes: (DADOS.ancioes || []).filter(function (p) { return !vazio(p.nome); }).map(function (p) { return { nome: p.nome, setores: listaSetores(p.setor) }; }),
+        regionais: Object.keys(regs).map(function (k) { return ordSet(regs[k]); }).sort(porNome),
+        locais: Object.keys(locsP).map(function (k) { return locsP[k]; })
+          .sort(function (a, b) { return semAcento(a.igrejas[0]).localeCompare(semAcento(b.igrejas[0])) || porNome(a, b); }),
+        examinadoras: Object.keys(exams).map(function (k) { return ordSet(exams[k]); }).sort(porNome),
+        secretarios: (DADOS.secretarios || []).filter(function (p) { return !vazio(p.nome); }).map(function (p) { return { nome: p.nome, cargo: p.cargo || '', setores: [] }; })
+      };
+    }
+    var GRUPOS_BAST = [
+      { id: 'ancioes', titulo: 'Anciães', cor: '#033D60', corEsc: '#678CE7', chips: function (p) { return p.setores; }, rot: 'Setores' },
+      { id: 'regionais', titulo: 'Encarregados Regionais', cor: '#CA3438', corEsc: '#E0666A', chips: function (p) { return p.setores; }, rot: 'Setores' },
+      { id: 'locais', titulo: 'Encarregados Locais', cor: '#0A91CC', corEsc: '#5FB8E6', chips: function (p) { return p.igrejas; }, rot: 'Igreja' },
+      { id: 'examinadoras', titulo: 'Examinadoras', cor: '#C2185B', corEsc: '#F07AA8', chips: function (p) { return p.setores; }, rot: 'Setores' },
+      { id: 'secretarios', titulo: 'Secretários da Música', cor: '#038B59', corEsc: '#2FB27E', chips: function (p) { return p.cargo ? [p.cargo] : []; }, rot: 'Cargo' }
+    ];
+    var bastFiltro = { tipo: '', setor: '', busca: '' };
+    function pessoasFiltradas(g) {
+      var q = semAcento(bastFiltro.busca).trim();
+      if (bastFiltro.tipo && bastFiltro.tipo !== g.id) return [];
+      return (BAST[g.id] || []).filter(function (p) {
+        if (bastFiltro.setor && (p.setores || []).indexOf(bastFiltro.setor) < 0) return false;
+        if (!q) return true;
+        return semAcento([p.nome].concat(g.chips(p), p.setores || []).join(' ')).indexOf(q) >= 0;
       });
     }
+    // Painel de filtros da Equipe (igual às outras telas): rascunho -> Mostrar
+    var eqRascunho = null, fundoFiltrosEq = document.getElementById('fundoFiltrosEq');
+    function setoresDaEquipe() {
+      var t = {};
+      ['ancioes', 'regionais', 'locais', 'examinadoras'].forEach(function (id) { (BAST[id] || []).forEach(function (p) { (p.setores || []).forEach(function (x) { t[x] = true; }); }); });
+      return Object.keys(t).sort(function (a, b) { return semAcento(a).localeCompare(semAcento(b)); });
+    }
+    function contarEquipe(f) {
+      var guard = bastFiltro; bastFiltro = Object.assign({}, bastFiltro, f);
+      var n = 0; GRUPOS_BAST.forEach(function (g) { n += pessoasFiltradas(g).length; });
+      bastFiltro = guard; return n;
+    }
+    var eqAberto = null; // filtro aberto (tipo/setor) ou null = lista de filtros
+    function montarFiltrosEq() {
+      var corpo = document.getElementById('eqFiltrosCorpo'); corpo.innerHTML = '';
+      var st = setoresDaEquipe();
+      var grupos = [{ id: 'tipo', rot: 'Cargo', todos: 'Todos os cargos', ops: GRUPOS_BAST.map(function (g) { return [g.id, g.titulo]; }) }];
+      if (st.length > 1 && eqRascunho.tipo !== 'secretarios') grupos.push({ id: 'setor', rot: 'Setor', todos: 'Todos os setores', ops: st.map(function (x) { return [x, x]; }) });
+      var aberto = grupos.filter(function (g) { return g.id === eqAberto; })[0];
+      if (!aberto) eqAberto = null;
+      document.getElementById('eqPainel').classList.toggle('sub', !!aberto);
+      document.getElementById('eqFiltrosTitulo').textContent = aberto ? aberto.rot : 'Filtros';
+      document.getElementById('eqLimpar').textContent = aberto ? 'Limpar' : 'Limpar tudo';
+      var n = contarEquipe(eqRascunho), txt = n === 1 ? '1 pessoa' : n + ' pessoas';
+      document.getElementById('eqAplicar').textContent = aberto ? 'OK · ' + txt : 'Mostrar ' + txt;
+      if (aberto) {
+        var b = el('div', 'grupo-filtro'), l = el('div', 'opcoes'), atual = eqRascunho[aberto.id];
+        l.appendChild(botaoTodos('Todos', !atual, function () { eqRascunho[aberto.id] = ''; montarFiltrosEq(); }));
+        aberto.ops.forEach(function (o) {
+          var f = {}; f[aberto.id] = o[0];
+          l.appendChild(botaoOpcao(o[1], atual === o[0], function () {
+            eqRascunho[aberto.id] = atual === o[0] ? '' : o[0];
+            if (aberto.id === 'tipo' && eqRascunho.tipo === 'secretarios') eqRascunho.setor = '';
+            montarFiltrosEq();
+          }, contarEquipe(Object.assign({}, eqRascunho, f))));
+        });
+        b.appendChild(l); corpo.appendChild(b);
+        return;
+      }
+      grupos.forEach(function (g) {
+        var v = eqRascunho[g.id], nome = v ? g.ops.filter(function (o) { return o[0] === v; })[0][1] : g.todos;
+        var linha = el('button', 'campo-filtro' + (v ? ' cheio' : '')); linha.type = 'button';
+        var tx = el('span', 'cf-tx');
+        tx.appendChild(el('span', 'cf-rot', g.rot));
+        tx.appendChild(el('span', 'cf-val', nome));
+        linha.appendChild(tx);
+        linha.appendChild(el('span', 'cf-acao', v ? 'Alterar' : 'Selecionar'));
+        linha.addEventListener('click', function () { eqAberto = g.id; montarFiltrosEq(); });
+        corpo.appendChild(linha);
+      });
+    }
+    document.getElementById('eqVoltar').addEventListener('click', function () { eqAberto = null; montarFiltrosEq(); });
+    document.getElementById('bastOpcoes').addEventListener('click', function () {
+      var p = document.getElementById('bastPainelOp'), abrir = p.hidden;
+      p.hidden = !abrir; this.setAttribute('aria-expanded', String(abrir));
+    });
+    document.getElementById('bastBtnFiltro').addEventListener('click', function () {
+      if (!BAST) return;
+      eqRascunho = { tipo: bastFiltro.tipo, setor: bastFiltro.setor }; eqAberto = null;
+      montarFiltrosEq(); abrirPainel(fundoFiltrosEq);
+    });
+    document.getElementById('eqLimpar').addEventListener('click', function () {
+      if (eqAberto) eqRascunho[eqAberto] = ''; else eqRascunho = { tipo: '', setor: '' };
+      montarFiltrosEq();
+    });
+    document.getElementById('eqAplicar').addEventListener('click', function () {
+      if (eqAberto) { eqAberto = null; montarFiltrosEq(); return; }
+      bastFiltro.tipo = eqRascunho.tipo; bastFiltro.setor = eqRascunho.setor;
+      fecharPainel(fundoFiltrosEq); desenharBastidores();
+    });
+    fundoFiltrosEq.addEventListener('click', function (e) { if (e.target === fundoFiltrosEq) fecharPainel(fundoFiltrosEq); });
+    function desenharBastidores() {
+      var nf = (bastFiltro.tipo ? 1 : 0) + (bastFiltro.setor ? 1 : 0);
+      ['bastBadge', 'bastBadgeF'].forEach(function (id) { var b = document.getElementById(id); b.hidden = !nf; b.textContent = nf; });
+      var caixa = document.getElementById('bastLista'); caixa.innerHTML = '';
+      var total = 0;
+      GRUPOS_BAST.forEach(function (g) {
+        if (bastFiltro.tipo && bastFiltro.tipo !== g.id) return;
+        var pessoas = pessoasFiltradas(g);
+        if ((bastFiltro.busca || bastFiltro.setor) && !pessoas.length) return;
+        total += pessoas.length;
+        var sec = el('section', 'bast-sec'); sec.style.setProperty('--cl', g.cor); sec.style.setProperty('--ce', g.corEsc);
+        var h = el('h3', 'bast-tit'); h.appendChild(el('i')); h.appendChild(el('span', null, g.titulo)); h.appendChild(el('small', null, String(pessoas.length)));
+        sec.appendChild(h);
+        if (!pessoas.length) sec.appendChild(el('p', 'bast-vazio', VAZIO));
+        var ul = el('ul', 'bast-lista');
+        pessoas.forEach(function (p) {
+          var li = el('li', 'bast-p');
+          li.appendChild(el('span', 'bast-av', iniciais(p.nome)));
+          var tx = el('div', 'bast-tx');
+          tx.appendChild(el('b', null, p.nome));
+          var cs = g.chips(p);
+          if (cs.length) {
+            var ch = el('div', 'bast-chips');
+            cs.forEach(function (c) { ch.appendChild(el('span', null, c)); });
+            tx.appendChild(ch);
+          }
+          li.appendChild(tx); ul.appendChild(li);
+        });
+        sec.appendChild(ul);
+        caixa.appendChild(sec);
+      });
+      if (!caixa.childNodes.length) caixa.appendChild(el('p', 'bast-vazio', 'Ninguém encontrado com essa busca ou filtro.'));
+      var filtrado = !!(bastFiltro.tipo || bastFiltro.setor || bastFiltro.busca.trim());
+      document.getElementById('btnPdfBast').querySelector('.pdf-tx').textContent = 'Baixar PDF';
+    }
+    document.getElementById('bastBusca').addEventListener('input', function () { bastFiltro.busca = this.value; desenharBastidores(); });
+    function abrirBastidores() {
+      estado.secao = null;
+      document.getElementById('telaHome').hidden = true;
+      document.getElementById('telaSecao').hidden = true;
+      document.getElementById('telaAjuda').hidden = true;
+      document.getElementById('telaBastidores').hidden = false;
+      document.getElementById('btnFiltroTopo').hidden = true;
+      document.getElementById('btnVoltar').hidden = false;
+      document.getElementById('marca').hidden = true;
+      window.scrollTo(0, 0);
+      var pronto = function (d) { BAST = montarDadosBastidores((d && d.ensaios) || []); desenharBastidores(); };
+      if (cacheSecoes.locais) { pronto(cacheSecoes.locais); return; }
+      document.getElementById('bastLista').innerHTML = '<div class="bast-carregando">Carregando…</div>';
+      google.script.run
+        .withSuccessHandler(function (d) { cacheSecoes.locais = d; pronto(d); })
+        .withFailureHandler(function () { BAST = montarDadosBastidores([]); desenharBastidores(); mostrarToast('Não consegui carregar os encarregados. Tente de novo.'); })
+        .obterEnsaiosLocais();
+    }
+    // PDF dos Bastidores
+    function pdfBastidores() {
+      var partes = GRUPOS_BAST.filter(function (g) { return pessoasFiltradas(g).length; }).map(function (g) {
+        var cor = g.cor.match(/\w\w/g).map(function (x) { return parseInt(x, 16); });
+        return { nome: g.titulo, cor: cor, cab: ['NOME', g.rot.toUpperCase()], larg: [70, 0], itens: pessoasFiltradas(g),
+          linha: function (p) { return [{ content: p.nome, styles: { fontStyle: 'bold' } }, g.chips(p).join(', ') || '—']; } };
+      });
+      var f = [];
+      if (bastFiltro.tipo) f.push(GRUPOS_BAST.filter(function (g) { return g.id === bastFiltro.tipo; })[0].titulo);
+      if (bastFiltro.setor) f.push('Setor ' + bastFiltro.setor);
+      if (bastFiltro.busca.trim()) f.push('Busca: “' + bastFiltro.busca.trim() + '”');
+      return criarPdfGeral('Equipe Musical · Regional ' + regionalDoSite(),
+        f.length ? 'Filtro: ' + f.join(' · ') : 'Anciães, Encarregados Regionais, Encarregados Locais, Examinadoras e Secretários', partes);
+    }
+    document.getElementById('btnPdfBast').addEventListener('click', function () {
+      if (!BAST) return;
+      if (!GRUPOS_BAST.some(function (g) { return pessoasFiltradas(g).length; })) { mostrarToast('Não há ninguém na tela para o PDF.'); return; }
+      var b = this; b.disabled = true;
+      var extra = bastFiltro.setor ? ' ' + bastFiltro.setor : bastFiltro.tipo ? ' ' + GRUPOS_BAST.filter(function (g) { return g.id === bastFiltro.tipo; })[0].titulo : '';
+      carregarPdfLib().then(function () { entregarPdf(pdfBastidores(), semAcento('Equipe Musical' + extra).replace(/[^a-z0-9 ]/gi, '').replace(/\b\w/g, function (c) { return c.toUpperCase(); })); })
+        .catch(function () { mostrarToast('Não foi possível gerar o PDF agora.'); })
+        .then(function () { b.disabled = false; });
+    });
 
     function abrirAjuda() {
       montarAjuda();
@@ -3802,6 +4187,7 @@
       document.getElementById('telaHome').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaAjuda').hidden = false;
+      document.getElementById('telaBastidores').hidden = true;
       document.getElementById('btnFiltroTopo').hidden = true;
       document.getElementById('btnVoltar').hidden = false;
       document.getElementById('marca').hidden = true;
@@ -3813,6 +4199,7 @@
       pararVideosAjuda();
       estado.secao = null;
       document.getElementById('telaAjuda').hidden = true;
+      document.getElementById('telaBastidores').hidden = true;
       document.getElementById('telaSecao').hidden = true;
       document.getElementById('telaHome').hidden = false;
       document.getElementById('btnFiltroTopo').hidden = true;
