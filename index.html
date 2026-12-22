@@ -3695,6 +3695,12 @@
       var itens = cfg.campo ? dados[cfg.campo] || [] : dados;
       estado.todos = cfg.preparar(itens);
       if (cfg.tipo) estado.todos.forEach(function (it) { it._tipo = cfg.tipo; }); // usado no calendário e na regional
+      // Cada tela só trabalha com o seu tempo: Contagem de Músicos = só passados; as outras = só próximos.
+      // Assim contagens, Região, Setores, filtros e ano nunca misturam passados e futuros.
+      if (cfg.semAbas && cfg.mapaAba) {
+        var abaDaTela = cfg.mapaAba[cfg.abaInicial];
+        estado.todos = estado.todos.filter(function (it) { return it._aba === abaDaTela; });
+      }
       if (estado.padraoRegiao && seletorPorId('regiao')) {
         estado.padraoRegiao = false;
         var daqui = {};
