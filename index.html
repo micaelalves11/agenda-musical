@@ -219,6 +219,83 @@
     .tut-acoes button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid var(--borda); background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .tut-acoes .btn-ok { border: 0; background: var(--azul-escuro); color: #FFFFFF; font-weight: 700; }
     [data-tema="escuro"] .tut-acoes .btn-ok { background: var(--azul); color: #0B121D; }
+    /* ===== Vídeo de apresentação ===== */
+    .video-fundo { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: #0B1016; padding: 10px; }
+    .video-fundo.aberto { display: flex; }
+    .video-caixa { width: 100%; max-width: 440px; max-height: 100%; display: flex; flex-direction: column; align-items: center; color: #FFFFFF; }
+    .video-topo { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .video-topo b { font-size: 15px; }
+    .video-topo button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #FFF; font-size: 16px; cursor: pointer; }
+    .video-palco { position: relative; flex: none; }
+    .video-palco .cel-mock { position: absolute; left: 0; top: 0; transform-origin: top left; }
+    .video-legenda { min-height: 3.9em; margin: 12px 4px 8px; text-align: center; font-size: 15px; line-height: 1.35; color: #FFFFFF; }
+    .video-barra { width: 100%; display: flex; gap: 4px; margin-bottom: 10px; }
+    .video-barra .vb { flex: 1; height: 14px; padding: 5px 0; border: 0; background: none; cursor: pointer; }
+    .video-barra .vb i { display: block; height: 4px; width: 0; border-radius: 2px; background: #FFFFFF; box-shadow: 0 0 0 100vmax rgba(255,255,255,.25) inset; }
+    .video-barra .vb { position: relative; }
+    .video-barra .vb::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); }
+    .video-barra .vb i { position: relative; box-shadow: none; }
+    .video-barra .vb.feito i { width: 100%; transition: none !important; }
+    .video-ctrl { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .video-ctrl button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #FFF; font-size: 17px; cursor: pointer; }
+    .video-ctrl button.grande { width: 60px; height: 60px; background: #FFFFFF; color: #033D60; font-size: 20px; font-weight: 700; }
+    .video-acoes { width: 100%; display: flex; gap: 10px; }
+    .video-acoes button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: none; color: #FFF; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .video-acoes .btn-ok { background: #038B59; border-color: #038B59; color: #FFF; }
+    .boas-vindas { text-align: center; }
+    .boas-vindas h3 { margin: 6px 0 6px; font-size: 19px; color: var(--titulo); }
+    .boas-vindas p { margin: 0 0 14px; color: var(--suave); font-size: 14.5px; line-height: 1.45; }
+    .boas-vindas .btn-ok { width: 100%; }
+    .bv-play { width: 58px; height: 58px; margin: 4px auto 6px; border-radius: 50%; display: grid; place-items: center; background: #CA3438; color: #FFF; font-size: 22px; padding-left: 4px; box-shadow: 0 6px 18px rgba(202,52,56,.35); }
+    .bv-dica { font-size: 12.5px !important; margin: 4px 0 0 !important; }
+    .prox-item > i.p-video { background: #CA3438; }
+    /* telas desenhadas do vídeo */
+    .v-marca { display: flex; align-items: center; gap: 4px; margin-right: auto; font-size: 9.5px; font-weight: 800; }
+    .v-marca svg { width: 18px; height: 18px; }
+    .v-home-tit { text-align: center; font-size: 13px; font-weight: 800; margin: 8px 0 10px; line-height: 1.15; }
+    .v-home-tit small { display: block; font-size: 8.5px; font-weight: 500; color: #5B6B7D; margin-top: 3px; }
+    .v-home-bt { position: relative; margin: 0 8px 7px; padding: 9px 10px; border-radius: 10px; color: #FFF; }
+    .v-home-bt b { display: block; font-size: 10px; } .v-home-bt small { font-size: 7px; opacity: .9; }
+    .v-home-bt span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; }
+    .v-fab { position: absolute; right: 10px; bottom: 14px; background: #033D60; color: #FFF; font-size: 8.5px; font-weight: 700; padding: 6px 10px; border-radius: 14px; }
+    .v-tit { text-align: center; font-size: 12px; font-weight: 800; margin: 2px 0 7px; }
+    .v-tit small { display: block; font-size: 7.5px; font-weight: 500; color: #5B6B7D; }
+    .v-tipo { font-size: 7px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 2px; }
+    .v-selos { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .v-tag { display: inline-block; margin-top: 4px; padding: 2px 6px; border-radius: 6px; font-size: 7px; font-weight: 700; }
+    .v-resp { display: flex; align-items: center; gap: 5px; font-size: 8.5px; flex-wrap: wrap; }
+    .v-resp span { width: 14px; height: 14px; border-radius: 50%; color: #FFF; font-size: 5.5px; font-weight: 700; display: grid; place-items: center; }
+    .v-resp small { width: 100%; padding-left: 19px; margin-top: -2px; }
+    .v-2bt { display: flex; gap: 5px; } .v-2bt .ms-btn { flex: 1; }
+    .v-regiao { border: 1px solid #E07B00; border-radius: 9px; margin-bottom: 7px; overflow: hidden; }
+    .v-reg-l { display: flex; align-items: center; gap: 4px; padding: 5px 7px; font-size: 8.5px; border-bottom: 1px dashed #D4D9E2; }
+    .v-reg-l svg { width: 9px; height: 9px; color: #0A91CC; }
+    .v-chips { display: flex; gap: 4px; padding: 5px 7px; overflow: hidden; white-space: nowrap; }
+    .v-chips span { border: 1px solid #D4D9E2; border-radius: 9px; padding: 2px 7px; font-size: 7.5px; }
+    .v-chips span.on { background: #033D60; color: #FFF; border-color: #033D60; }
+    .v-menu { top: 40px; width: 140px; }
+    .v-eq { border: 1px solid #D4D9E2; border-left: 3px solid; border-radius: 9px; padding: 5px 7px; margin-bottom: 6px; }
+    .v-eq > b { display: block; font-size: 8.5px; margin-bottom: 3px; }
+    .v-eq-p { display: flex; align-items: center; gap: 5px; font-size: 8px; padding: 2px 0; }
+    .v-eq-p span { width: 14px; height: 14px; border-radius: 50%; color: #FFF; font-size: 5.5px; font-weight: 700; display: grid; place-items: center; flex: none; }
+    .v-eq-p em { margin-left: auto; font-style: normal; font-size: 6.5px; color: #5B6B7D; }
+    .v-not { display: flex; gap: 5px; font-size: 8px; font-weight: 600; padding: 3px 0; }
+    .v-not i { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; flex: none; }
+    .v-not em { display: block; font-style: normal; font-weight: 500; font-size: 7px; color: #5B6B7D; }
+    .v-op { border: 1px solid #D4D9E2; border-radius: 9px; padding: 6px 8px; margin-top: 5px; font-size: 8.5px; }
+    .v-op small { display: block; font-size: 7px; color: #5B6B7D; margin: 0; font-weight: 500; }
+    .v-ano { text-align: center; font-size: 9px; margin-bottom: 5px; }
+    .v-meses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .v-meses span { border: 1px solid #D4D9E2; border-radius: 6px; text-align: center; font-size: 6.5px; padding: 3px 0; color: #5B6B7D; }
+    .v-meses span b { display: block; font-size: 8px; color: #033D60; }
+    .v-meses span.on { background: #4285F4; border-color: #4285F4; color: #FFF; } .v-meses span.on b { color: #FFF; }
+    .v-cf { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #EEF1F5; font-size: 8.5px; font-weight: 700; }
+    .v-cf small { display: block; font-size: 7px; font-weight: 500; color: #5B6B7D; margin: 0; }
+    .v-cf em { font-style: normal; font-size: 7.5px; color: #0A91CC; border: 1px solid #D4D9E2; border-radius: 6px; padding: 3px 6px; }
+    .v-abertura { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: linear-gradient(160deg, #033D60, #0A91CC); color: #FFF; text-align: center; padding: 16px; }
+    .v-abertura b { font-size: 17px; } .v-abertura span { font-size: 9.5px; opacity: .95; } .v-abertura small { font-size: 8.5px; opacity: .8; }
+    .v-logo { width: 54px; height: 54px; border-radius: 14px; background: #FFF; display: grid; place-items: center; margin-bottom: 8px; animation: surgeApp .6s ease; }
+    .v-logo svg { width: 44px; height: 44px; }
     /* Vídeos do Suporte (telas do site desenhadas) */
     .ajuda-video { display: flex; justify-content: center; margin: 4px 0 6px; }
     .ajuda-video .tutorial { width: 100%; }
@@ -1193,6 +1270,10 @@
       <button type="button" class="menu-item" data-acao="compartilhar">
         <span class="mi" style="--c:#25A55F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
         <span class="mt">Compartilhar Agenda<small>Enviar pelo WhatsApp</small></span>
+      </button>
+      <button type="button" class="menu-item" data-acao="video">
+        <span class="mi" style="--c:#CA3438"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></span>
+        <span class="mt">Vídeo de apresentação<small>Conheça tudo o que a agenda faz</small></span>
       </button>
       <button type="button" class="menu-item" data-acao="instalar" id="menuInstalar">
         <span class="mi" style="--c:#E07B00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg></span>
@@ -3221,6 +3302,303 @@
       return h + '</div></div>';
     }
 
+    /* ================= VÍDEO DE APRESENTAÇÃO (tour animado com narração do aparelho) ================= */
+    var CHAVE_VIDEO = 'agenda_video_v1', CHAVE_BOASVINDAS = 'agenda_boasvindas_v1';
+    function videoVisto() { try { return localStorage.getItem(CHAVE_VIDEO) === 'visto'; } catch (e) { return false; } }
+    function marcarVideoVisto() { try { localStorage.setItem(CHAVE_VIDEO, 'visto'); } catch (e) {} atualizarSino(); }
+
+    // --- telas desenhadas para o vídeo (dados reais da Regional GV) ---
+    function vHome(alvo, fab) {
+      var b = function (id, cor, t, sub) { return '<div class="v-home-bt' + (alvo === id ? ' alvo' : '') + '" style="background:' + cor + '"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '<span>›</span></div>'; };
+      return '<div class="m-status"></div><div class="ms-topo"><span class="v-marca"><svg viewBox="0 0 64 64"><use href="#logoSimbolo"/></svg>Agenda Musical</span><span class="ms-redondo laranja' + (alvo === 'sino' ? ' alvo' : '') + '">' + MS.sino + '</span><span class="ms-redondo' + (alvo === 'menu' ? ' alvo' : '') + '">' + MS.menu + '</span></div>' +
+        '<div class="v-home-tit">Regional Governador<br>Valadares<small>Ano 2027</small></div>' +
+        b('todos', '#0A91CC', 'Todos', 'Locais · Regionais · Reuniões') + b('locais', '#033D60', 'Ensaios Locais') + b('regionais', '#CA3438', 'Ensaios Regionais') + b('reunioes', '#038B59', 'Reuniões') +
+        (fab ? '<div class="v-fab' + (fab === 'alvo' ? ' alvo' : '') + '">? Suporte</div>' : '');
+    }
+    function vCard(o) {
+      o = o || {};
+      var selo = '<span class="ms-selo" style="' + (o.seloCor ? 'background:' + o.seloCor + ';color:#FFF' : '') + '">' + (o.selo || 'Faltam 11 dias') + '</span>';
+      if (o.selo2) selo = '<span class="v-selos">' + selo + '<span class="ms-selo" style="background:#EFE7FF;color:#5B34B5">' + o.selo2 + '</span></span>';
+      return '<div class="ms-card"' + (o.tipo ? ' style="border-left:3px solid ' + o.cor + '"' : '') + '>' + (o.tipo ? '<div class="v-tipo" style="color:' + o.cor + '">● ' + o.tipo + '</div>' : '') +
+        '<div class="ms-card-cab"><b>' + (o.nome || 'Turmalina') + '</b>' + selo + '</div>' +
+        '<div class="ms-cid">' + (o.cidade || 'Governador Valadares') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Próximo: Sábado, 02 de janeiro · 17:00') + '</div>' +
+        (o.tag ? '<div class="v-tag" style="background:' + (o.tagFundo || 'rgba(224,123,0,.14)') + ';color:' + (o.tagCor || '#A85A00') + '">' + o.tag + '</div>' : '') +
+        (o.aberto ? '<div class="ms-det"><div><small>Quando acontece</small>Todo 1º sábado do mês, às 17:00</div><div><small>Setor</small>Santa Rita</div>' +
+          '<div class="v-resp"><span style="background:#0A91CC">DK</span>Dyllam Klysman<small>Encarregado Local</small></div>' +
+          '<div class="v-resp"><span style="background:#038B59">AP</span>Anézio de Paula<small>Encarregado Regional</small></div>' +
+          '<div class="v-resp"><span style="background:#CA3438">SG</span>Sandra Gama<small>Examinadora</small></div></div>' +
+          '<div class="v-2bt"><div class="ms-btn' + (o.alvoLocal ? ' alvo' : '') + '" style="background:#34A853">' + MS.pino + 'Localização</div>' +
+          '<div class="ms-btn' + (o.alvoAgenda ? ' alvo' : '') + '" style="background:#4285F4">' + MS.sino + 'Lembrar-me</div></div>'
+          : o.semVer ? '' : '<div class="ms-ver' + (o.alvoVer ? ' alvo' : '') + '">Ver detalhes ⌄</div>') + '</div>';
+    }
+    function vTopo(alvo) { return msTopo(alvo === 'menu') .replace('ms-redondo laranja"', 'ms-redondo laranja' + (alvo === 'sino' ? ' alvo' : '') + '"'); }
+    function vTitulo(t, sub) { return '<div class="v-tit">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+    function vRegiao(alvoSetor) {
+      return '<div class="v-regiao"><div class="v-reg-l">' + MS.pino + '<b>Região:</b> Valadares</div><div class="v-chips">' +
+        ['Todos', 'Santa Rita', 'Centro', 'Vila Isa', 'Coroaci'].map(function (n) { return '<span class="' + (n === (alvoSetor === 'on' ? 'Santa Rita' : 'Todos') ? 'on' : '') + (alvoSetor === 'alvo' && n === 'Santa Rita' ? ' alvo' : '') + '">' + n + '</span>'; }).join('') + '</div></div>';
+    }
+    function vMenu(alvo) {
+      var itens = [['', 'Atualizar dados'], ['', 'Tema escuro'], ['eq', 'Equipe Musical'], ['cont', 'Contagem de Músicos'], ['', 'Imprimir Agenda'], ['', 'Compartilhar Agenda'], ['', 'Instalar o app'], ['', 'Vídeo de apresentação']];
+      return '<div class="ms-menu v-menu">' + itens.map(function (i) { return '<div' + (i[0] && i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
+    }
+    function vEquipe() {
+      var g = function (t, cor, pessoas) {
+        return '<div class="v-eq" style="border-left-color:' + cor + '"><b>' + t + '</b>' + pessoas.map(function (p) {
+          return '<div class="v-eq-p"><span style="background:' + cor + '">' + p[0].split(' ').filter(function (x) { return /^[A-ZÀ-Ý]/.test(x); }).map(function (x) { return x[0]; }).join('').slice(0, 2) + '</span>' + p[0] + '<em>' + p[1] + '</em></div>';
+        }).join('') + '</div>';
+      };
+      return vTopo() + '<div class="ms-corpo">' + vTitulo('Equipe Musical') +
+        g('Anciães', '#033D60', [['Daniel Sabino', 'Itanhomi'], ['Reginaldo Chaves', 'Santa Rita · Vila Isa']]) +
+        g('Encarregados Regionais', '#CA3438', [['Anézio de Paula', 'Coroaci · Santa Rita'], ['Welington Alves', 'Vila Isa']]) +
+        g('Examinadoras', '#C2185B', [['Sandra Gama', 'Centro · Santa Rita']]) +
+        g('Secretários da Música', '#038B59', [['Joelson Santos', 'Secretário do SAM'], ['Samuel Gama', 'Secretário da Música']]) + '</div>';
+    }
+    function vSino() {
+      return vTopo() + '<div class="ms-corpo">' + vCard() + '</div><div class="m-escuro"></div><div class="ms-painel v-sino"><b>Notificações</b>' +
+        '<small>Ensaios Locais</small><div class="v-not"><i style="background:#033D60"></i><div>Central – São José da Safira<em>Seria em Sex, 01/01 · Adiado para 08/01</em></div></div>' +
+        '<small>Ensaios Regionais</small><div class="v-not"><i style="background:#CA3438"></i><div>Central – Governador Valadares<em>Domingo, 07 de março · 09:30</em></div></div>' +
+        '<small>Reuniões</small><div class="v-not"><i style="background:#038B59"></i><div>Reunião Musical Regional<em>Sábado, 13 de março · 14:00</em></div></div></div>';
+    }
+    function vLembrar(meses) {
+      if (!meses) return vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Lembrar-me</b>' +
+        '<div class="v-op alvo"><b>Próximo ensaio</b><small>Sábado, 02 de janeiro de 2027 · 17:00</small></div><div class="v-op"><b>Escolher outro mês</b><small>Para ensaios dos meses seguintes</small></div></div>';
+      var m = ['Jan 02', 'Fev 06', 'Mar 06', 'Abr 03', 'Mai 01', 'Jun 05', 'Jul 03', 'Ago 07', 'Set 04', 'Out 02', 'Nov 06', 'Dez 04'];
+      return vTopo() + '<div class="ms-corpo">' + vCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Escolha o mês e o ano</b><div class="v-ano">‹ <b>2027</b> ›</div><div class="v-meses">' +
+        m.map(function (x, i) { return '<span class="' + (i === 3 ? 'on alvo' : '') + '"><b>' + x.split(' ')[0] + '</b>' + x.split(' ')[1] + '/' + ('0' + (i + 1)).slice(-2) + '</span>'; }).join('') +
+        '</div><div class="ms-mostrar" style="background:#4285F4">OK · Sáb, 03/04/2027 às 17:00</div></div>';
+    }
+
+    var CAPITULOS_VIDEO = [
+      { fala: 'A paz de Deus! Esta é a nova Agenda Musical da Regional Governador Valadares. Em poucos minutos, você vai conhecer tudo o que ela faz.',
+        cenas: ['<div class="v-abertura"><div class="v-logo"><svg viewBox="0 0 64 64"><use href="#logoSimbolo"/></svg></div><b>Agenda Musical</b><span>Regional Governador Valadares</span><small>Ano 2027</small></div>'] },
+      { fala: 'Na página inicial, escolha o que quer ver: todos os eventos juntos, os ensaios locais, os ensaios regionais ou as reuniões.',
+        cenas: [vHome('locais'), vTopo() + '<div class="ms-corpo">' + vTitulo('Ensaios Locais', 'Sempre com a data do próximo ensaio') + msBusca() + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
+      { fala: 'Cada evento aparece num card, com a data, o horário e quanto tempo falta. Toque em Ver detalhes para ver como o ensaio acontece, o setor, os encarregados e a examinadora.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vCard({ alvoVer: 1 }) + vCard({ nome: 'Penha', data: 'Próximo: Domingo, 17 de janeiro · 17:00', selo: 'Faltam 26 dias' }) + '</div>',
+          vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div>'] },
+      { fala: 'As etiquetas coloridas avisam o que é importante: evento em andamento, a contagem das últimas horas, feriado, e mudanças de data, como ensaio adiado, antecipado ou cancelado.',
+        cenas: [vTopo() + '<div class="ms-corpo">' +
+          vCard({ tipo: 'Reunião', cor: '#038B59', nome: 'Reunião Musical Regional', cidade: 'Central – Gov. Valadares', data: 'Sábado, 13 de março · 14:00', selo: '● Em andamento', seloCor: '#038B59', semVer: 1 }) +
+          vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 07 de março · 09:30', selo: 'Em 05:20:10', seloCor: '#1F6FC4', semVer: 1 }) +
+          vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Ensaio adiado só em janeiro', semVer: 1 }) +
+          vCard({ nome: 'Central', cidade: 'Marilac', data: 'Próximo: Sábado, 02 de janeiro · 17:00', selo: 'Faltam 11 dias', selo2: 'Feriado', tag: 'Sem ensaio em fevereiro', tagFundo: 'rgba(202,52,56,.12)', tagCor: '#B02A2F', semVer: 1 }) + '</div>'] },
+      { fala: 'Logo abaixo da busca fica a região. Nos ensaios locais, toque no nome do setor, como Santa Rita, Centro ou Vila Isa. Se não couber na tela, é só passar o dedo para o lado.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('alvo') + vCard({ nome: 'Central', cidade: 'Marilac' }) + '</div>',
+          vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('on') + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
+      { fala: 'Para achar uma igreja ou cidade, use a busca. Em Opções, toque em Filtros. Em cada filtro, toque em Selecionar, marque as opções e confirme no OK. No fim, toque em Mostrar.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi', 0, 1) + vCard({ nome: 'Central', cidade: 'Itanhomi', data: 'Próximo: Sexta-feira, 22 de janeiro · 19:30', selo: 'Faltam 31 dias' }) + '</div>',
+          vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + msOpcoes('filtros') + '</div>',
+          vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Filtros</b><div class="v-cf"><span>Tipo de evento<small>Todos</small></span><em>Selecionar</em></div><div class="v-cf"><span>Dia da semana<small>Todos</small></span><em class="alvo">Selecionar</em></div><div class="v-cf"><span>Cidade<small>Todas as cidades</small></span><em>Selecionar</em></div></div>',
+          vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + '</div><div class="m-escuro"></div><div class="ms-painel"><b>‹ Dia da semana</b><div class="ms-chips"><span>Todos</span><span>Sexta-feira 2</span><span class="on">Sábado 4</span><span>Domingo 1</span><span>Feriados 1</span></div><div class="ms-mostrar alvo">OK · 4 resultados</div></div>'] },
+      { fala: 'Prefere ver o mês inteiro? Em Opções, escolha Calendário. Cada bolinha é um evento, e as lilás são feriados. Toque no dia para ver os eventos.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('cal') + '</div>',
+          vTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>'] },
+      { fala: 'Nos detalhes, o botão Localização abre o caminho até a igreja no Google Maps. E o Lembrar-me salva o ensaio na agenda do celular: o próximo, ou o de outro mês que você escolher.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1, alvoLocal: 1 }) + '</div>',
+          '<div class="ms-mapa"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span class="pino">' + MS.pino + '</span><span class="ms-mapa-tag">Turmalina · Governador Valadares</span></div>',
+          vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1, alvoAgenda: 1 }) + '</div>', vLembrar(), vLembrar(1)] },
+      { fala: 'O sino mostra as reuniões, os ensaios regionais e as mudanças nos ensaios locais dos próximos trinta dias. Quando ele pisca com um número, tem novidade.',
+        cenas: [vHome('sino'), vSino()] },
+      { fala: 'No menu, você encontra a Equipe Musical, com anciães, encarregados, examinadoras e secretários, e a Contagem de Músicos de cada ensaio regional. Também dá para imprimir, compartilhar, trocar o tema e instalar o app.',
+        cenas: [vHome('menu'), vHome() + vMenu('eq'), vEquipe(), vHome() + vMenu('cont'),
+          vTopo() + '<div class="ms-corpo">' + vTitulo('Contagem de Músicos', 'Relatórios dos ensaios regionais passados') + vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 01 de novembro de 2026 · 09:30', selo: 'Realizado', semVer: 1 }) + '<div class="ms-btn verde">' + MS.doc + 'Contagem de Músicos</div></div>'] },
+      { fala: 'Em qualquer lista, o botão Baixar PDF gera um arquivo com exatamente o que está na tela, pronto para enviar pelo WhatsApp.',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes().replace('<span>Baixar PDF</span>', '<span class="alvo">Baixar PDF</span>') + vCard() + '</div>',
+          '<div class="m-status"></div><div class="ms-doc"><b>Agenda Musical · Regional Governador Valadares</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
+      { fala: 'Ficou com alguma dúvida? Toque no botão Suporte, no canto da tela. Deus abençoe, e bom uso da Agenda Musical!',
+        cenas: [vHome('', 'alvo'), '<div class="v-abertura"><div class="v-logo"><svg viewBox="0 0 64 64"><use href="#logoSimbolo"/></svg></div><b>Bom uso!</b><span>Agenda Musical · Regional Governador Valadares</span></div>'] }
+    ];
+
+    // --- player ---
+    var VP = { i: 0, tocando: false, mudo: false, timers: [], voz: null, fundo: null, arq: null, arqPronto: false, arqTestado: false, ini: [] };
+    // Narração gravada (ElevenLabs ou voz real): um arquivo só, "audio-video.mp3", no GitHub junto do index.html.
+    // O roteiro tem uma pausa de 1 segundo entre as partes; o vídeo divide o áudio pelas partes pelo tamanho de cada fala.
+    // Se o arquivo não existir, o vídeo usa a voz do próprio aparelho.
+    var ARQUIVO_AUDIO = 'audio-video.mp3', PAUSA_ENTRE_PARTES = 1.0;
+    function carregarAudioVideo(pronto) {
+      if (VP.arqTestado) { pronto(); return; }
+      var a = new Audio(ARQUIVO_AUDIO), feito = false;
+      a.preload = 'auto';
+      var fim = function (ok) {
+        if (feito) return; feito = true; VP.arqTestado = true; VP.arqPronto = ok;
+        if (ok) {
+          VP.arq = a;
+          var n = CAPITULOS_VIDEO.length, letras = CAPITULOS_VIDEO.map(function (c) { return c.fala.length; });
+          var total = letras.reduce(function (x, y) { return x + y; }, 0);
+          var fala = Math.max(1, a.duration - (n - 1) * PAUSA_ENTRE_PARTES), soma = 0;
+          VP.ini = letras.map(function (l, k) { var t = soma / total * fala + k * PAUSA_ENTRE_PARTES; soma += l; return t; });
+          a.onended = function () { if (VP.tocando) terminarVideo(); };
+        }
+        pronto();
+      };
+      a.onloadedmetadata = function () { fim(isFinite(a.duration) && a.duration > 5); };
+      a.onerror = function () { fim(false); };
+      setTimeout(function () { fim(false); }, 3500);
+      a.load();
+    }
+    function fimDaParte(i) { return i < CAPITULOS_VIDEO.length - 1 ? VP.ini[i + 1] : VP.arq.duration; }
+    function vozPt() {
+      if (!window.speechSynthesis) return null;
+      var vs = speechSynthesis.getVoices().filter(function (v) { return /^pt(-|_)?BR/i.test(v.lang) || /^pt/i.test(v.lang); });
+      var pref = ['Luciana', 'Google português do Brasil', 'Francisca', 'Thalita', 'Felipe', 'Daniel'];
+      for (var k = 0; k < pref.length; k++) { var a = vs.filter(function (v) { return v.name.indexOf(pref[k]) >= 0; })[0]; if (a) return a; }
+      return vs.filter(function (v) { return /BR/i.test(v.lang); })[0] || vs[0] || null;
+    }
+    if (window.speechSynthesis) { try { speechSynthesis.onvoiceschanged = function () { VP.voz = vozPt(); }; } catch (e) {} }
+    function pararVideo() {
+      VP.timers.forEach(clearTimeout); VP.timers = [];
+      if (VP.arq) VP.arq.ontimeupdate = null;
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    }
+    function falar(texto, aoFim) {
+      var estimado = Math.max(3500, texto.length * 72); // ~14 letras por segundo
+      if (VP.mudo || !window.speechSynthesis) { VP.timers.push(setTimeout(aoFim, estimado)); return estimado; }
+      var frases = texto.match(/[^.!?]+[.!?]*/g) || [texto], k = 0, acabou = false, t0 = Date.now();
+      var fim = function () {
+        if (acabou) return;
+        var falta = estimado * 0.6 - (Date.now() - t0); // a voz falhou rápido demais: segura o tempo da legenda
+        if (falta > 0) { VP.timers.push(setTimeout(fim, falta)); return; }
+        acabou = true; aoFim();
+      };
+      VP.timers.push(setTimeout(fim, estimado * 1.8 + 2500)); // segurança se o aparelho não avisar o fim
+      (function proxima() {
+        if (k >= frases.length) { fim(); return; }
+        var u = new SpeechSynthesisUtterance(frases[k++].trim());
+        u.lang = 'pt-BR'; u.rate = 1.02; u.pitch = 1;
+        VP.voz = VP.voz || vozPt(); if (VP.voz) u.voice = VP.voz;
+        u.onend = function () { if (VP.tocando && !acabou) proxima(); };
+        u.onerror = function () { if (VP.tocando && !acabou) proxima(); };
+        speechSynthesis.speak(u);
+      })();
+      return estimado;
+    }
+    function montarPlayer() {
+      var f = el('div', 'video-fundo'); f.id = 'fundoVideo'; f.setAttribute('aria-hidden', 'true');
+      f.innerHTML = '<div class="video-caixa" role="dialog" aria-modal="true" aria-label="Vídeo de apresentação">' +
+        '<div class="video-topo"><b>Conheça a Agenda Musical</b><button type="button" id="vFechar" aria-label="Fechar o vídeo">✕</button></div>' +
+        '<div class="video-palco" id="vPalco"><div class="cel-mock" id="vCel"><div class="cel-tela" id="vTela"></div></div></div>' +
+        '<p class="video-legenda" id="vLegenda"></p>' +
+        '<div class="video-barra" id="vBarra"></div>' +
+        '<div class="video-ctrl">' +
+          '<button type="button" id="vVoltar" aria-label="Voltar">⏮</button>' +
+          '<button type="button" id="vPlay" class="grande" aria-label="Pausar">❚❚</button>' +
+          '<button type="button" id="vAvancar" aria-label="Avançar">⏭</button>' +
+          '<button type="button" id="vSom" aria-label="Desligar o som">🔊</button>' +
+        '</div>' +
+        '<div class="video-acoes"><button type="button" id="vPular">Pular vídeo</button><button type="button" id="vVisto" class="btn-ok">✓ Marcar como visto</button></div>' +
+      '</div>';
+      document.body.appendChild(f);
+      VP.fundo = f;
+      var barra = document.getElementById('vBarra');
+      CAPITULOS_VIDEO.forEach(function (c, i) {
+        var s = el('button', 'vb'); s.type = 'button'; s.setAttribute('aria-label', 'Ir para a parte ' + (i + 1));
+        s.appendChild(el('i')); s.addEventListener('click', function () { irPara(i, true); }); barra.appendChild(s);
+      });
+      document.getElementById('vFechar').addEventListener('click', fecharVideo);
+      document.getElementById('vPular').addEventListener('click', fecharVideo);
+      document.getElementById('vVisto').addEventListener('click', function () { marcarVideoVisto(); fecharVideo(); mostrarToast('Vídeo marcado como visto. Ele continua no menu ☰.'); });
+      document.getElementById('vVoltar').addEventListener('click', function () { irPara(Math.max(0, VP.i - 1), true); });
+      document.getElementById('vAvancar').addEventListener('click', function () { if (VP.i < CAPITULOS_VIDEO.length - 1) irPara(VP.i + 1, true); else terminarVideo(); });
+      document.getElementById('vPlay').addEventListener('click', function () { if (VP.tocando) pausarVideo(); else irPara(VP.i >= CAPITULOS_VIDEO.length ? 0 : VP.i, true); });
+      document.getElementById('vSom').addEventListener('click', function () {
+        VP.mudo = !VP.mudo;
+        this.textContent = VP.mudo ? '🔇' : '🔊'; this.setAttribute('aria-label', VP.mudo ? 'Ligar o som' : 'Desligar o som');
+        if (VP.arqPronto) VP.arq.muted = VP.mudo; // áudio gravado: só silencia, sem recomeçar
+        else if (VP.tocando) irPara(VP.i, true);
+      });
+      window.addEventListener('resize', function () { if (f.classList.contains('aberto')) ajustarPalco(); });
+    }
+    function ajustarPalco() {
+      var cel = document.getElementById('vCel'), palco = document.getElementById('vPalco');
+      var esc = Math.max(0.6, Math.min((window.innerHeight - 330) / 420, (window.innerWidth - 40) / 210, 1.45));
+      cel.style.transform = 'scale(' + esc + ')';
+      palco.style.width = (210 * esc) + 'px'; palco.style.height = (420 * esc) + 'px';
+    }
+    function pausarVideo() {
+      VP.tocando = false; pararVideo();
+      if (VP.arq) VP.arq.pause();
+      var p = document.getElementById('vPlay'); p.textContent = '▶'; p.setAttribute('aria-label', 'Continuar');
+    }
+    function atualizarBarra() {
+      Array.prototype.forEach.call(document.querySelectorAll('#vBarra .vb'), function (b, k) {
+        b.classList.toggle('feito', k < VP.i); b.classList.toggle('atual', k === VP.i);
+      });
+    }
+    function irPara(i, tocar, continuar) {
+      pararVideo();
+      VP.i = i; VP.tocando = !!tocar;
+      var cap = CAPITULOS_VIDEO[i], tela = document.getElementById('vTela');
+      tela.innerHTML = '';
+      cap.cenas.forEach(function (h) { var c = el('div', 'cena'); c.innerHTML = h; tela.appendChild(c); });
+      var dedo = el('div', 'dedo'); tela.appendChild(dedo);
+      document.getElementById('vLegenda').textContent = cap.fala;
+      var p = document.getElementById('vPlay'); p.textContent = VP.tocando ? '❚❚' : '▶'; p.setAttribute('aria-label', VP.tocando ? 'Pausar' : 'Continuar');
+      atualizarBarra();
+      var barraAtual = document.querySelector('#vBarra .vb.atual i');
+      var cenas = tela.querySelectorAll('.cena');
+      var mostrar = function (k) {
+        Array.prototype.forEach.call(cenas, function (c, n) { c.classList.toggle('ativa', n === k); });
+        dedo.classList.remove('visivel', 'toque');
+      };
+      mostrar(0);
+      if (!VP.tocando) { if (VP.arq) VP.arq.pause(); return; }
+      if (VP.arqPronto) { // áudio gravado: um arquivo só, cada parte tem seu trecho
+        var a = VP.arq, ini = VP.ini[i], fim = fimDaParte(i);
+        a.muted = VP.mudo;
+        if (!continuar) { try { a.currentTime = ini; } catch (e) {} }
+        var tocar = a.play(); if (tocar && tocar.catch) tocar.catch(function () {});
+        a.ontimeupdate = function () {
+          if (!VP.tocando || VP.i !== i) return;
+          if (a.currentTime >= fim - 0.05 && i < CAPITULOS_VIDEO.length - 1) irPara(i + 1, true, true);
+        };
+        animarCenas(Math.max(1000, (fim - (continuar ? ini : (a.currentTime || ini))) * 1000));
+        return;
+      }
+      var proximo = function () { VP.timers.push(setTimeout(function () { if (VP.i < CAPITULOS_VIDEO.length - 1) irPara(VP.i + 1, true); else terminarVideo(); }, 700)); };
+      animarCenas(falar(cap.fala, proximo));
+      function animarCenas(total) {
+      if (barraAtual) { barraAtual.style.transition = 'none'; barraAtual.style.width = '0'; void barraAtual.offsetWidth; barraAtual.style.transition = 'width ' + (total / 1000) + 's linear'; barraAtual.style.width = '100%'; }
+      var fatia = total / cenas.length;
+      Array.prototype.forEach.call(cenas, function (c, k) {
+        var t0 = k * fatia;
+        if (k > 0) VP.timers.push(setTimeout(function () { mostrar(k); }, t0));
+        var alvo = c.querySelector('.alvo');
+        if (!alvo) return;
+        VP.timers.push(setTimeout(function () {
+          var r = alvo.getBoundingClientRect(), base = tela.getBoundingClientRect(), esc = base.width / tela.offsetWidth || 1;
+          dedo.style.left = ((r.left - base.left + r.width / 2) / esc) + 'px';
+          dedo.style.top = ((r.top - base.top + r.height / 2) / esc) + 'px';
+          dedo.classList.add('visivel');
+        }, t0 + fatia * 0.3));
+        VP.timers.push(setTimeout(function () { alvo.classList.add('realce'); dedo.classList.add('toque'); }, t0 + fatia * 0.6));
+        VP.timers.push(setTimeout(function () { dedo.classList.remove('toque'); }, t0 + fatia * 0.6 + 260));
+      });
+      }
+    }
+    function terminarVideo() {
+      pararVideo(); VP.tocando = false; VP.i = CAPITULOS_VIDEO.length;
+      if (VP.arq) VP.arq.pause();
+      atualizarBarra();
+      document.getElementById('vLegenda').textContent = 'Fim! Toque em “Marcar como visto” ou assista de novo.';
+      var p = document.getElementById('vPlay'); p.textContent = '↻'; p.setAttribute('aria-label', 'Ver de novo');
+    }
+    function abrirVideo() {
+      if (!VP.fundo) montarPlayer();
+      if (typeof menuAberto === 'function') menuAberto(false);
+      try { fecharPainel(fundoDicas); } catch (e) {}
+      VP.fundo.classList.add('aberto'); VP.fundo.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('travado');
+      ajustarPalco();
+      document.getElementById('vLegenda').textContent = 'Carregando…';
+      carregarAudioVideo(function () { irPara(0, true); });
+    }
+    function fecharVideo() {
+      pararVideo(); VP.tocando = false;
+      if (VP.arq) VP.arq.pause();
+      VP.fundo.classList.remove('aberto'); VP.fundo.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('travado');
+    }
+
     /* ---------- Imprimir a agenda (PDF) ---------- */
     var telaImpressao = document.getElementById('telaImpressao');
     function abrirImpressao() {
@@ -3597,6 +3975,7 @@
       // O menu continua aberto; só fecha ao ir para outra tela (Suporte), ao tocar fora ou no ☰
       var acao = item.getAttribute('data-acao');
       if (acao === 'atualizar') document.getElementById('btnAtualizar').click();
+      else if (acao === 'video') { menuAberto(false); abrirVideo(); }
       else if (acao === 'tema') { document.getElementById('btnTema').click(); menuAberto(true); }
       else if (acao === 'bastidores') { menuAberto(false); abrirBastidores(); }
       else if (acao === 'suporte') { menuAberto(false); document.getElementById('btnAjuda').click(); }
@@ -3752,6 +4131,7 @@
       // Número = eventos (reuniões, ensaios regionais e alterações de ensaios locais dos próximos 30 dias) ainda não lidos
       var novos = PROXIMOS.filter(function (it) { return vistos.indexOf(chaveEvento(it)) < 0; }).length;
       if (!novos && !dicasVistas()) novos = DICAS.length; // sem eventos novos: avisa das dicas
+      if (!videoVisto()) novos += 1; // vídeo de apresentação ainda não visto
       b.classList.toggle('nova', novos > 0);
       document.getElementById('dicasQtd').textContent = novos || '';
       b.setAttribute('aria-label', novos ? 'Notificações: ' + novos + ' novas' : 'Notificações');
@@ -3760,6 +4140,17 @@
     document.getElementById('btnDicas').addEventListener('click', function () {
       var lista = document.getElementById('listaDicas');
       lista.innerHTML = '';
+      if (!videoVisto()) { // Novidade: vídeo de apresentação (até marcar como visto)
+        lista.appendChild(el('h4', 'sino-sec', 'Novidade'));
+        var nv = el('div', 'prox-item sino-video');
+        nv.appendChild(el('i', 'p-video'));
+        var tv = el('div');
+        tv.appendChild(el('b', null, 'Conheça a nova Agenda Musical'));
+        tv.appendChild(el('span', null, 'Vídeo de cerca de 2 minutos com tudo o que ela faz'));
+        var bv = el('button', 'prox-ver', '▶ Ver o vídeo'); bv.type = 'button';
+        bv.addEventListener('click', function () { fecharPainel(fundoDicas); abrirVideo(); });
+        tv.appendChild(bv); nv.appendChild(tv); lista.appendChild(nv);
+      }
       // Separado por categoria: Ensaios Locais (mudanças), Ensaios Regionais e Reuniões
       [['local', 'Ensaios Locais'], ['regional', 'Ensaios Regionais'], ['reuniao', 'Reuniões']].forEach(function (cat) {
         var itens = PROXIMOS.filter(function (it) { return it._tipo === cat[0]; });
