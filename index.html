@@ -120,6 +120,15 @@
     .dica b { display: block; font-size: 15px; color: var(--titulo); margin-bottom: 2px; }
     .dica span { font-size: 14px; color: var(--suave); line-height: 1.4; }
     /* ================= Instalar o app ================= */
+    .fab-suporte { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
+      display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 16px 0 12px; border: 0; border-radius: 23px;
+      background: var(--azul-escuro); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(3, 61, 96, .3); transition: transform .2s, opacity .2s; }
+    .fab-suporte svg { width: 22px; height: 22px; }
+    [data-tema="escuro"] .fab-suporte { background: var(--azul); color: #0B121D; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+    body:has(#telaAjuda:not([hidden])) .fab-suporte, body:has(.faixa-instalar:not([hidden])) .fab-suporte, body.travado .fab-suporte { opacity: 0; pointer-events: none; transform: translateY(10px); }
+    @media print { .fab-suporte { display: none !important; } }
+    #rodape { margin-bottom: 64px; } /* espaço para o botão de Suporte não cobrir o fim da página */
     .faixa-instalar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 6;
       max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px;
       background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
@@ -1189,11 +1198,6 @@
         <span class="mi" style="--c:#E07B00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg></span>
         <span class="mt">Instalar o app<small>Abrir direto da tela do celular</small></span>
       </button>
-      <div class="menu-sep"></div>
-      <button type="button" class="menu-item" data-acao="suporte">
-        <span class="mi" style="--c:#CA3438"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></span>
-        <span class="mt">Suporte<small>Como usar o site</small></span>
-      </button>
     </nav>
 
     <!-- ================= HOME ================= -->
@@ -1388,6 +1392,8 @@
   </div>
 
   <!-- Instalar o app -->
+  <!-- Botão flutuante de Suporte (canto inferior direito) -->
+  <button type="button" class="fab-suporte" id="fabSuporte" aria-label="Abrir o Suporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.2.9-1.2 1.7v.5"/><path d="M12 17.3v.1"/></svg><span>Suporte</span></button>
   <div class="faixa-instalar" id="faixaInstalar" role="dialog" aria-label="Instalar o app" hidden>
     <svg class="logo-mini" viewBox="0 0 64 64" aria-hidden="true"><use href="#logoSimbolo"/></svg>
     <div class="fi-tx"><b>Instale o app da Agenda</b><small>Abra mais rápido, direto da tela do celular</small></div>
@@ -3159,7 +3165,7 @@
         '<div class="ms-op-bt"><span' + (alvo === 'filtros' ? ' class="alvo"' : '') + '>Filtros</span><span>Baixar PDF</span></div></div>';
     }
     function msMenu(alvo) {
-      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['sec', 'Equipe Musical'], ['rel', 'Contagem de Músicos'], ['sup', 'Suporte']];
+      var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['sec', 'Equipe Musical'], ['rel', 'Contagem de Músicos']];
       return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
     }
     function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
@@ -3845,7 +3851,8 @@
       { cor: '#0A91CC', ic: ICONES.calendario, p: 'O que tem na página inicial?', r:
         '<ul><li><b>Todos:</b> todos os eventos juntos (ensaios locais, ensaios regionais e reuniões).</li>' +
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
-        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Equipe Musical</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>.</li></ul>' },
+        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Equipe Musical</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b> e <b>Instalar o app</b>.</li>' +
+        '<li><b>Botão “? Suporte”</b> (canto inferior direito, em qualquer tela): abre esta ajuda.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
         '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) <b>dos próximos 30 dias</b>, separados por tipo, e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
@@ -4221,6 +4228,7 @@
       window.scrollTo(0, 0);
     }
     document.getElementById('btnAjuda').addEventListener('click', abrirAjuda);
+    document.getElementById('fabSuporte').addEventListener('click', abrirAjuda);
 
     function voltarHome() {
       pararVideosAjuda();
