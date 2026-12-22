@@ -2468,6 +2468,7 @@
       todos: {
         funcao: 'obterTodos', campo: null, modos: true,
         sub: 'Ensaios Locais · Ensaios Regionais · Reuniões',
+        porAno: true, anoTodos: true,
         semAbas: true, abas: ['Passados', 'Próximos'], abaInicial: 1,
         busca: 'Buscar evento ou igreja',
         vazio: ['Nenhum evento passado.', 'Nenhum próximo evento cadastrado.'],
@@ -2502,6 +2503,7 @@
       reunioes: {
         funcao: 'obterReunioes', campo: 'reunioes', modos: true, tipo: 'reuniao',
         sub: 'Toque em "Ver detalhes" para saber mais',
+        porAno: true, anoTodos: true,
         semAbas: true, abas: ['Passadas', 'Próximas'], abaInicial: 1,
         busca: 'Buscar reunião ou local',
         vazio: ['Nenhuma reunião passada.', 'Nenhuma próxima reunião cadastrada.'],
@@ -2584,7 +2586,7 @@
     // Relatórios (menu ☰): os ensaios regionais que já aconteceram, do mais recente para o mais antigo
     SECOES.relatorios = Object.assign({}, SECOES.regionais, {
       sub: 'Acessar relatórios dos ensaios regionais passados',
-      semAbas: true, abaInicial: 0, modos: false, soPassados: true, semPdf: true, cache: 'regionais',
+      semAbas: true, abaInicial: 0, modos: false, soPassados: true, semPdf: true, porAno: true, cache: 'regionais',
       vazio: ['Nenhum ensaio regional realizado neste ano.', '']
     });
 
@@ -2869,7 +2871,7 @@
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoAgenda: 1 }) + '</div>',
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-agenda-cab"><span>Cancelar</span><b>Novo evento</b><span class="alvo">Adicionar</span></div><div class="ms-agenda-campo">Ensaio Local · Central</div><div class="ms-agenda-campo">Resplendor</div><div class="ms-agenda-campo">Dom, 03 jan · 09:30 – 11:00</div></div>',
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok">' + MS.check + '<b>Evento salvo na agenda</b></div></div>'] },
-      buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Opções</b>.', 'Toque em <b>Filtros</b>.', 'Escolha e toque em <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
+      buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Opções</b>.', 'Toque em <b>Filtros</b>.', 'No filtro, toque em <b>Selecionar</b>, escolha e toque em <b>OK</b>. Depois, <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 1) + msCard() + msCard({ cidade: 'Tarumirim' }) + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor', 0, 1) + msCard() + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca('Resplendor') + msOpcoes('filtros') + msCard() + '</div>',
@@ -3487,13 +3489,13 @@
       { cor: '#0A91CC', ic: ICONES.calendario, p: 'O que tem na página inicial?', r:
         '<ul><li><b>Todos:</b> todos os eventos juntos (ensaios locais, ensaios regionais e reuniões).</li>' +
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
-        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
+        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
         '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
       { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
-        '<p>Em qualquer tela de eventos, toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
-        '<p>Se você usou busca ou filtros, dá para <b>dar um nome ao arquivo</b> antes de salvar. Para a agenda completa, use <b>☰ → Imprimir Agenda</b>.</p>' },
+        '<p>Nas telas de eventos (Todos, Ensaios Locais, Ensaios Regionais e Reuniões), toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
+        '<p>Se você usou busca ou filtros, dá para <b>dar um nome ao arquivo</b> antes de salvar: toque no nome para mudar, ou no <b>×</b> para apagar e escrever outro. Para a agenda completa, use <b>☰ → Imprimir Agenda</b>.</p>' },
       { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', anim: 'detalhes', r:
         '<p>Toque em <b>Ver detalhes</b> no card do evento. Aparecem o setor, os responsáveis, os convocados e os botões.</p>' +
         '<p>Para fechar, toque em <b>Ocultar detalhes</b>, no fim do card.</p>' },
@@ -3515,12 +3517,23 @@
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
         '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
-        '<li><b>Filtros:</b> escolha tipo, data, cidade, dia da semana, horário e outros. Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu.</li>' +
+        '<li><b>Filtros:</b> aparecem todos os filtros em lista (tipo, data, cidade, dia da semana, horário e outros). Toque em <b>Selecionar</b>, escolha as opções e toque em <b>OK</b>. Faça isso em quantos filtros quiser e, no fim, toque em <b>Mostrar resultados</b>.</li>' +
+        '<li>Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu. O filtro escolhido aparece em azul, com o botão <b>Alterar</b>.</li>' +
         '<li><b>Data:</b> escolha um ou mais <b>meses</b>, ou um <b>período</b> (De / Até).</li>' +
         '<li><b>Cidade:</b> nos ensaios regionais, escolha a regional e depois as cidades. Dá para buscar a cidade pelo nome.</li>' +
         '<li><b>Todos:</b> o botão azul-claro marca todas as opções de uma vez.</li>' +
-        '<li><b>Setores:</b> nos ensaios locais, escolha um ou mais setores.</li></ul>' +
-        '<p>Ao rolar a lista, aparece um <b>funil</b> no topo para abrir os filtros sem voltar para cima. Para ver tudo de novo, abra <b>Filtros</b> e toque em <b>Limpar tudo</b>.</p>' },
+        '<li><b>Região e Setores:</b> veja a pergunta “Como escolho a região e o setor?”.</li></ul>' +
+        '<p>Ao rolar a lista, aparece um <b>funil</b> no topo para abrir os filtros sem voltar para cima. Dentro de um filtro, <b>Limpar</b> apaga só ele; na lista de filtros, <b>Limpar tudo</b> apaga todos.</p>' },
+      { cor: '#E07B00', ic: ICONES.pino, p: 'Como escolho a região e o setor?', r:
+        '<p>Logo abaixo da busca fica o bloco da <b>Região</b>. A agenda já abre na regional dela.</p>' +
+        '<ul><li>Se houver mais de uma regional, toque em <b>Região</b> para ver as outras. Se houver só uma, aparece só o nome dela.</li>' +
+        '<li>Nos <b>Ensaios Locais</b>, logo abaixo aparecem os <b>nomes dos setores</b> da região escolhida. Toque no nome para ver só aquele setor (dá para marcar mais de um). <b>Todos</b> volta a mostrar todos.</li>' +
+        '<li>Se os setores não couberem na tela, <b>passe o dedo para o lado</b>. No computador, arraste com o mouse ou use as <b>setinhas</b> ‹ ›.</li></ul>' },
+      { cor: '#033D60', ic: ICONES.calendario, p: 'Para que serve o botão do ano?', r:
+        '<p>Ele aparece ao lado da Região <b>só quando os eventos da tela caem em dois anos ou mais</b> (por exemplo, dezembro de um ano e janeiro do outro). Se for tudo no mesmo ano, ele não aparece.</p>' +
+        '<ul><li><b>Todos</b> e <b>Reuniões:</b> abrem com todos os anos.</li>' +
+        '<li><b>Ensaios Regionais:</b> abre no ano do próximo ensaio.</li>' +
+        '<li><b>Contagem de Músicos:</b> abre no ano mais recente com ensaio realizado.</li></ul>' },
       { cor: '#033D60', ic: ICONES.calendario, p: 'Como uso o calendário?', anim: 'calendario', r:
         '<p>Toque em <b>Opções</b> (ao lado da busca) e depois em <b>Calendário</b>. Os dias com evento têm bolinhas coloridas:</p>' +
         '<ul><li><span class="bola" style="background:var(--cor-reuniao)"></span> Reunião</li>' +
@@ -3528,10 +3541,11 @@
         '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li>' +
         '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
-      { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo o relatório de um ensaio regional?', anim: 'relatorio', r:
-        '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Contagem de Músicos</b>. Lá ficam todos os ensaios regionais que já aconteceram, cada um com o botão verde da contagem.</p>' +
-        '<p>Se o botão estiver <span class="ex vermelho">⊘ Relatório</span>, o relatório ainda não foi publicado.</p>' +
-        '<p>Para ver ensaios de outro ano, toque no botão com o <b>ano</b> e escolha.</p>' },
+      { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo a contagem de músicos de um ensaio regional?', anim: 'relatorio', r:
+        '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Contagem de Músicos</b>. Lá ficam os ensaios regionais que já aconteceram, do mais recente para o mais antigo.</p>' +
+        '<p>Toque no botão <span class="ex verde">Contagem de Músicos</span> do ensaio para abrir o relatório com quantos músicos tocaram.</p>' +
+        '<p>Se o botão estiver <span class="ex vermelho">⊘ Contagem de Músicos</span>, o relatório ainda não foi publicado.</p>' +
+        '<p>Se houver ensaios de mais de um ano, aparece o botão do <b>ano</b> para escolher.</p>' },
       { cor: '#038B59', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/></svg>', p: 'Onde vejo os eventos que já passaram?', r:
         '<p>As telas mostram só o que ainda vai acontecer, do mais perto para o mais longe. Os <b>ensaios regionais</b> que já aconteceram ficam no <b>menu ☰ → Contagem de Músicos</b>.</p>' +
         '<p>Nos <b>Ensaios Locais</b>, cada igreja aparece sempre com a data do <b>próximo ensaio</b>.</p>' },
@@ -4564,26 +4578,27 @@
 
     /* ---------- Seletor de ano (Ensaios Regionais) ---------- */
     var fundoAnos = document.getElementById('fundoAnos');
-    function anosDisponiveis() {
-      var anos = {};
-      anos[new Date().getFullYear()] = 0; // o ano atual sempre aparece na lista
-      estado.todos.forEach(function (it) { if (it._inicio) anos[it._inicio.getFullYear()] = (anos[it._inicio.getFullYear()] || 0) + 1; });
-      return anos;
-    }
+    function anosDisponiveis() { return anosFuturos(true); }
     // Botão do ano: só aparece se houver ensaios de 2 ou mais anos (aí abre no ano atual).
     // Com um ano só, mostra tudo e esconde o botão.
+    // Botão do ano: só aparece quando os eventos da tela (próximos; ou passados na Contagem de Músicos)
+    // caem em 2 ou mais anos diferentes
+    function anosFuturos(comFiltros) {
+      var anos = {}, cfg = SECOES[estado.secao], aba = cfg.soPassados ? 1 : 0;
+      estado.todos.forEach(function (it) { if (it._inicio && it._aba === aba && (!comFiltros || (passaBusca(it) && passaFiltros(it, estado.filtros, cfg)))) anos[it._inicio.getFullYear()] = (anos[it._inicio.getFullYear()] || 0) + 1; });
+      return anos;
+    }
     function iniciarAno() {
-      var anos = {};
-      estado.todos.forEach(function (it) { if (it._inicio) anos[it._inicio.getFullYear()] = true; });
-      var variosAnos = Object.keys(anos).length >= 2;
+      var anos = Object.keys(anosFuturos()).map(Number);
+      var variosAnos = anos.length >= 2;
       document.getElementById('btnAno').hidden = !variosAnos;
       if (!variosAnos) estado.ano = null;
-      else if (estado.ano === undefined || (estado.ano === null && !(estado.secao in estado.anosSalvos))) {
-        estado.ano = new Date().getFullYear();
-        // Relatórios: o ano mais recente com ensaio realizado. Próximos: o ano do próximo ensaio.
-        var passado = !!SECOES[estado.secao].soPassados;
-        var anosTela = estado.todos.filter(function (it) { return it._inicio && it._aba === (passado ? 1 : 0); }).map(function (it) { return it._inicio.getFullYear(); });
-        if (anosTela.length && anosTela.indexOf(estado.ano) < 0) estado.ano = passado ? Math.max.apply(null, anosTela) : Math.min.apply(null, anosTela);
+      else if (estado.ano != null && anos.indexOf(estado.ano) < 0) estado.ano = undefined; // ano salvo que não tem mais eventos
+      if (variosAnos && (estado.ano === undefined || (estado.ano === null && !(estado.secao in estado.anosSalvos)))) {
+        // Todos e Reuniões: abre com todos os anos. Ensaios Regionais: abre no ano do próximo ensaio.
+        // Contagem de Músicos: abre no ano mais recente.
+        var c = SECOES[estado.secao];
+        estado.ano = c.anoTodos ? null : c.soPassados ? Math.max.apply(null, anos) : Math.min.apply(null, anos);
       }
       atualizarBotaoAno();
     }
@@ -4632,7 +4647,7 @@
       };
       var total = Object.keys(anos).reduce(function (s, a) { return s + anos[a]; }, 0);
       linha('Todos os anos', total, estado.ano == null, null);
-      Object.keys(anos).map(Number).sort(function (a, b) { return b - a; }).forEach(function (a) {
+      Object.keys(anos).map(Number).sort(function (a, b) { return SECOES[estado.secao].soPassados ? b - a : a - b; }).forEach(function (a) {
         linha(String(a), anos[a], estado.ano === a, a);
       });
       abrirPainel(fundoAnos);
