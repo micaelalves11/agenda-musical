@@ -2975,16 +2975,29 @@
         },
         linha: function (e) { return [{ content: txt(e.comum), styles: { fontStyle: 'bold' } }, txt(e.cidade), textoRegra(e).replace(/, às .*$/, ''), parseHora(e.hora) ? e.hora : '—']; } }
     };
+    // Logo no PDF: o mesmo desenho do site (calendário com dois aros em cima), em vetor
+    function desenharLogoPdf(doc, x, y) {
+      var k = 0.25, ox = x - 6 * k, oy = y - 10 * k;           // 1 unidade do desenho = 0,25 mm
+      var X = function (v) { return ox + v * k; }, Y = function (v) { return oy + v * k; };
+      doc.setFillColor(255, 255, 255); doc.setDrawColor.apply(doc, PDF_AZUL); doc.setLineWidth(3 * k);
+      doc.roundedRect(X(6), Y(10), 52 * k, 48 * k, 9 * k, 9 * k, 'FD');               // folha
+      doc.setFillColor.apply(doc, PDF_AZUL);
+      doc.roundedRect(X(7.5), Y(11.5), 49 * k, 14.5 * k, 7.5 * k, 7.5 * k, 'F');     // faixa de cima (cantos de cima redondos)
+      doc.rect(X(7.5), Y(19), 49 * k, 7 * k, 'F');                                    // base da faixa reta
+      doc.roundedRect(X(17), Y(5), 5 * k, 9 * k, 2.5 * k, 2.5 * k, 'F');              // aros
+      doc.roundedRect(X(42), Y(5), 5 * k, 9 * k, 2.5 * k, 2.5 * k, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5 * k * 2.835); doc.setTextColor(255, 255, 255);
+      doc.text('CCB', X(32), Y(23.6), { align: 'center' });
+      [13, 23.5, 34, 44.5].forEach(function (cx, c) {
+        [32, 41.5].forEach(function (cy, r) {
+          if (r === 1 && c === 2) doc.setFillColor(10, 145, 204); else doc.setFillColor(212, 217, 226);
+          doc.roundedRect(X(cx), Y(cy), 7 * k, 6 * k, 1.6 * k, 1.6 * k, 'F');
+        });
+      });
+    }
     function criarPdfGeral(titulo, subtitulo, partes) {
       var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), M = 14, W = 210;
-      doc.setDrawColor.apply(doc, PDF_AZUL); doc.setLineWidth(.7); doc.setFillColor(255, 255, 255);
-      doc.roundedRect(M, 12, 13, 12, 2, 2, 'FD');
-      doc.setFillColor.apply(doc, PDF_AZUL); doc.rect(M, 12, 13, 4, 'F');
-      doc.setFontSize(6); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.text('CCB', M + 6.5, 15.2, { align: 'center' });
-      for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) {
-        if (r === 1 && c === 2) doc.setFillColor(10, 145, 204); else doc.setFillColor(212, 217, 226);
-        doc.rect(M + 1.6 + c * 2.6, 17.8 + r * 2.6, 1.8, 1.6, 'F');
-      }
+      desenharLogoPdf(doc, M, 12);
       doc.setTextColor.apply(doc, PDF_AZUL); doc.setFontSize(15);
       doc.text(titulo, M + 17, 18);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, PDF_CINZA);
