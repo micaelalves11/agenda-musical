@@ -219,6 +219,33 @@
     .tut-acoes button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid var(--borda); background: var(--cartao); color: var(--titulo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .tut-acoes .btn-ok { border: 0; background: var(--azul-escuro); color: #FFFFFF; font-weight: 700; }
     [data-tema="escuro"] .tut-acoes .btn-ok { background: var(--azul); color: #0B121D; }
+    /* ===== Convite suspenso para o vídeo (estilo notificação do celular) ===== */
+    .convite-video { position: fixed; z-index: 60; left: 50%; top: calc(10px + env(safe-area-inset-top)); width: min(400px, calc(100% - 20px));
+      transform: translate(-50%, -130%); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15), opacity .3s; touch-action: none;
+      background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+      color: #000000; border-radius: 20px; box-shadow: 0 12px 34px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.05); padding: 12px 12px 12px 14px; }
+    [data-tema="escuro"] .convite-video { background: rgba(46,48,55,.9); color: #FFFFFF; box-shadow: 0 12px 34px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06); }
+    .convite-video.aberto { transform: translate(-50%, 0); opacity: 1; }
+    .convite-video .cv-topo { display: flex; align-items: center; gap: 7px; font-size: 12px; opacity: .7; margin-bottom: 8px; }
+    .convite-video .cv-topo svg { width: 18px; height: 18px; border-radius: 5px; }
+    .convite-video .cv-topo .cv-x { margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(127,127,127,.18); color: inherit; font-size: 12px; cursor: pointer; }
+    .convite-video .cv-corpo { display: flex; gap: 12px; align-items: center; }
+    .cv-miniatura { flex: none; position: relative; width: 54px; height: 64px; border-radius: 12px; overflow: hidden;
+      background: linear-gradient(160deg, #033D60, #0A91CC); display: flex; align-items: center; justify-content: center; }
+    .cv-miniatura i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.95); display: flex; align-items: center; justify-content: center; animation: cvPulso 1.8s ease-in-out infinite; }
+    .cv-miniatura i svg { width: 12px; height: 12px; margin-left: 2px; color: #CA3438; }
+    .cv-miniatura small { position: absolute; right: 4px; bottom: 3px; font-size: 9px; font-weight: 700; color: #FFFFFF; }
+    .convite-video .cv-txt b { display: block; font-size: 15px; line-height: 1.25; }
+    .convite-video .cv-txt span { display: block; font-size: 13px; line-height: 1.35; opacity: .78; margin-top: 2px; }
+    .convite-video .cv-botoes { display: flex; gap: 8px; margin-top: 12px; }
+    .convite-video .cv-botoes button { flex: 1; height: 38px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .convite-video .cv-assistir { background: #CA3438; color: #FFFFFF; }
+    .convite-video .cv-assistir svg { width: 14px; height: 14px; }
+    .convite-video .cv-depois { background: rgba(127,127,127,.16); color: inherit; }
+    .convite-video .cv-alca { display: block; width: 36px; height: 4px; border-radius: 2px; background: rgba(127,127,127,.4); margin: 10px auto -4px; }
+    @keyframes cvPulso { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    @media (prefers-reduced-motion: reduce) { .convite-video { transition: opacity .2s; } .convite-video .cv-miniatura i { animation: none; } }
+
     /* ===== Vídeo de Apresentação ===== */
     .video-fundo { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: #0B1016; padding: 10px; }
     .video-fundo.aberto { display: flex; }
@@ -266,13 +293,14 @@
     .boas-vindas .btn-ok { width: 100%; }
     .bv-play { width: 58px; height: 58px; margin: 4px auto 6px; border-radius: 50%; display: grid; place-items: center; background: #CA3438; color: #FFF; font-size: 22px; padding-left: 4px; box-shadow: 0 6px 18px rgba(202,52,56,.35); }
     .bv-dica { font-size: 12.5px !important; margin: 4px 0 0 !important; }
-    .video-aviso { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 14px 14px; margin-bottom: 10px;
+    .video-aviso { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 0; padding: 12px; margin-bottom: 10px;
       border-radius: 14px; border: 1px solid var(--borda); background: var(--cartao); }
-    .video-aviso b { font-size: 16px; }
-    .video-aviso span { font-size: 13px; opacity: .75; }
-    .btn-assistir { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 22px; border: 0; border-radius: 999px;
+        .video-aviso .va-corpo { display: flex; gap: 12px; align-items: center; }
+    .video-aviso b { display: block; font-size: 15px; line-height: 1.25; }
+    .video-aviso .va-txt span { display: block; font-size: 13px; line-height: 1.35; opacity: .75; margin-top: 2px; }
+    .btn-assistir { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 0; border-radius: 12px;
       background: #CA3438; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-assistir svg { width: 16px; height: 16px; }
+    .btn-assistir svg { width: 14px; height: 14px; }
     /* telas desenhadas do vídeo */
     .v-marca { display: flex; align-items: center; gap: 4px; margin-right: auto; font-size: 9.5px; font-weight: 800; }
     .v-marca svg { width: 18px; height: 18px; }
@@ -3328,6 +3356,40 @@
 
     /* ================= VÍDEO DE APRESENTAÇÃO (tour animado com narração do aparelho) ================= */
     var CHAVE_VIDEO = 'agenda_video_v1', CHAVE_BOASVINDAS = 'agenda_boasvindas_v1';
+    // Convite suspenso: aparece ao abrir o site enquanto o vídeo não foi marcado como visto.
+    // "Agora Não" esconde só nesta visita; o vídeo continua no sino até ser marcado como visto.
+    function mostrarConviteVideo() {
+      var jaFechou = false; try { jaFechou = sessionStorage.getItem('convite_video_fechado') === '1'; } catch (e) {}
+      if (videoVisto() || jaFechou || document.getElementById('conviteVideo')) return;
+      var c = el('div', 'convite-video'); c.id = 'conviteVideo'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Convite para assistir ao vídeo');
+      c.innerHTML =
+        '<div class="cv-topo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logoSimbolo"/></svg><span>Agenda Musical · agora</span>' +
+          '<button type="button" class="cv-x" aria-label="Fechar">✕</button></div>' +
+        '<div class="cv-corpo">' +
+          '<div class="cv-miniatura" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg></i><small>2 min</small></div>' +
+          '<div class="cv-txt"><b>Conheça a Agenda Musical</b><span>Veja em um vídeo rápido como encontrar ensaios, receber avisos e muito mais.</span></div>' +
+        '</div>' +
+        '<div class="cv-botoes"><button type="button" class="cv-depois">Agora Não</button>' +
+          '<button type="button" class="cv-assistir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>Assistir Vídeo</button></div>' +
+        '<span class="cv-alca" aria-hidden="true"></span>';
+      document.body.appendChild(c);
+      var fechar = function (lembrar) {
+        if (lembrar) { try { sessionStorage.setItem('convite_video_fechado', '1'); } catch (e) {} }
+        c.classList.remove('aberto'); setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 450);
+      };
+      c.querySelector('.cv-assistir').addEventListener('click', function () { fechar(false); abrirVideo(); });
+      c.querySelector('.cv-depois').addEventListener('click', function () { fechar(true); });
+      c.querySelector('.cv-x').addEventListener('click', function () { fechar(true); });
+      // Arrastar para cima fecha, como no celular
+      var y0 = null, dy = 0;
+      c.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; c.style.transition = 'none'; });
+      window.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.min(0, e.clientY - y0); c.style.transform = 'translate(-50%, ' + dy + 'px)'; });
+      window.addEventListener('pointerup', function () {
+        if (y0 === null) return; y0 = null; c.style.transition = ''; c.style.transform = '';
+        if (dy < -40) fechar(true);
+      });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.add('aberto'); }); });
+    }
     function videoVisto() { try { return localStorage.getItem(CHAVE_VIDEO) === 'visto'; } catch (e) { return false; } }
     function marcarVideoVisto() { try { localStorage.setItem(CHAVE_VIDEO, 'visto'); } catch (e) {} atualizarSino(); }
 
@@ -3560,7 +3622,7 @@
           '<button type="button" id="vPlay" class="grande" aria-label="Pausar">' + ICONE_SOM.pausar + '</button>' +
           '<button type="button" id="vSom" class="v-som" aria-label="Desligar o som">' + ICONE_SOM.ligado + '</button>' +
         '</div>' +
-        '<div class="video-acoes"><button type="button" id="vPular">Pular vídeo</button><button type="button" id="vVisto" class="btn-ok">✓ Marcar como visto</button></div>' +
+        '<div class="video-acoes"><button type="button" id="vPular">Pular Vídeo</button><button type="button" id="vVisto" class="btn-ok">✓ Marcar como Visto</button></div>' +
       '</div>';
       document.body.appendChild(f);
       VP.fundo = f;
@@ -3655,7 +3717,7 @@
       pararVideo(); VP.tocando = false; VP.i = CAPITULOS_VIDEO.length;
       if (VP.arq) VP.arq.pause();
       atualizarBarra();
-      avisoLegenda('Fim! Toque em “Marcar como visto” ou assista de novo.');
+      avisoLegenda('Fim! Toque em “Marcar como Visto” ou assista de novo.');
       var p = document.getElementById('vPlay'); p.innerHTML = ICONE_SOM.denovo; p.setAttribute('aria-label', 'Ver de novo');
     }
     function abrirVideo() {
@@ -4220,10 +4282,10 @@
       if (!videoVisto()) { // Novidade: vídeo de apresentação (até marcar como visto)
         lista.appendChild(el('h4', 'sino-sec', 'Novidade'));
         var nv = el('div', 'video-aviso');
-        nv.appendChild(el('b', null, 'Conheça a Agenda Musical'));
-        nv.appendChild(el('span', null, 'Conheça as principais funções da Agenda Musical'));
+        nv.innerHTML = '<div class="va-corpo"><div class="cv-miniatura" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg></i><small>2 min</small></div>' +
+          '<div class="va-txt"><b>Conheça a Agenda Musical</b><span>Conheça as principais funções da Agenda Musical em um vídeo rápido.</span></div></div>';
         var bv = el('button', 'btn-assistir'); bv.type = 'button';
-        bv.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Assistir';
+        bv.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>Assistir Vídeo';
         bv.addEventListener('click', function () { fecharPainel(fundoDicas); abrirVideo(); });
         nv.appendChild(bv); lista.appendChild(nv);
       }
@@ -5855,6 +5917,10 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
     }
+    // Convite para o vídeo, um pouco depois de o site abrir
+    window.addEventListener('load', function () {
+      setTimeout(function () { if (!(VP.fundo && VP.fundo.classList.contains('aberto'))) mostrarConviteVideo(); }, 1400);
+    });
   </script>
 </body>
 </html>
