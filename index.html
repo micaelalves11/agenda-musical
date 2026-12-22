@@ -680,6 +680,10 @@
     .situacao svg { width: 12px; height: 12px; flex: none; }
     .situacao.contagem { font-variant-numeric: tabular-nums; }
     .situacao.verde { background: var(--verde); }
+    .situacao.azul { background: #1F6FC4; }
+    .situacao.andamento { background: var(--verde); display: inline-flex; align-items: center; gap: 6px; }
+    .situacao.andamento .pulso { width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF; animation: pulsoVivo 1.2s ease-in-out infinite; }
+    @keyframes pulsoVivo { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
     .situacao.vermelho { background: var(--vermelho); }
     .situacao.laranja { background: #E07B00; }
     .situacao.cinza { background: rgba(3, 61, 96, .1); color: var(--titulo); }
@@ -1033,7 +1037,7 @@
     .ajuda-texto b { color: var(--titulo); }
     .ajuda-texto .ex { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #FFFFFF; vertical-align: 1px; }
     .ajuda-texto .ex.cinza { background: #9AA3AF; } .ajuda-texto .ex.laranja { background: #E07B00; }
-    .ajuda-texto .ex.verde { background: var(--verde); } .ajuda-texto .ex.vermelho { background: var(--vermelho); }
+    .ajuda-texto .ex.verde { background: var(--verde); } .ajuda-texto .ex.vermelho { background: var(--vermelho); } .ajuda-texto .ex.azul { background: #1F6FC4; }
     .ajuda-texto .ex.maps { background: #34A853; } .ajuda-texto .ex.agenda { background: #4285F4; }
     .ajuda-texto .bola { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 1px; }
     .ajuda-texto .btn-tentar { margin-top: 4px; }
@@ -1780,6 +1784,18 @@
       return c;
     }
 
+    // Fim do evento: início + duração (sem horário: fim do dia). Até lá ele continua na lista ("Em andamento").
+    function fimDoEvento(inicio, comHora, tipo) {
+      if (!inicio) return null;
+      if (!comHora) return new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate(), 23, 59, 59);
+      return new Date(inicio.getTime() + (DURACAO[tipo] || 90) * 60000);
+    }
+    function emAndamento(item, agora) {
+      if (!item._inicio || !item._comHora) return false;
+      agora = agora || new Date();
+      var fim = fimDoEvento(item._inicio, true, item._tipo || 'local');
+      return item._inicio <= agora && agora < fim;
+    }
     // Selo no canto do card com o tempo que falta:
     //   24 horas ou mais  -> "Faltam X dias" (cinza; laranja quando faltam menos de 7 dias)
     //   menos de 24 horas -> contagem regressiva com relógio (verde)
@@ -1789,12 +1805,16 @@
       var falta = item._inicio.getTime() - agora.getTime();
 
       if (!item._comHora) { // sem horário: só dá para contar dias
-        if (mesmoDia(item._inicio, agora)) return el('span', 'situacao verde', 'Hoje');
+        if (mesmoDia(item._inicio, agora)) return el('span', 'situacao azul', 'Hoje');
         if (falta < 0) return null;
       } else if (falta <= 0) {
-        return null;
+        if (!emAndamento(item, agora)) return null;
+        var a = el('span', 'situacao andamento');
+        a.appendChild(el('i', 'pulso'));
+        a.appendChild(el('span', null, 'Em andamento'));
+        return a;
       } else if (falta < 24 * 3600000) {
-        var t = el('span', 'situacao verde contagem');
+        var t = el('span', 'situacao azul contagem');
         t.innerHTML = ICONES.relogio;
         var s = el('span');
         s.setAttribute('data-contagem', String(item._inicio.getTime()));
@@ -1808,7 +1828,7 @@
       return el('span', 'situacao ' + (dias < 7 ? 'laranja' : 'cinza'), dias === 1 ? 'Falta 1 dia' : 'Faltam ' + dias + ' dias');
     }
     function textoContagem(ms) {
-      if (ms <= 0) return 'Começou';
+      if (ms <= 0) return 'Em andamento';
       var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
       return 'Em ' + pad(h) + ':' + pad(m) + ':' + pad(s % 60);
     }
@@ -1900,8 +1920,8 @@
         o._comHora = !!parseHora(r.hora);
         o._inicio = r.data ? dataDeIso(r.data, r.hora) : null;
         if (o._inicio) {
-          // Fica em "Futuras" até o horário da reunião (sem horário: até 23h59 do dia)
-          var limite = o._comHora ? o._inicio : new Date(o._inicio.getFullYear(), o._inicio.getMonth(), o._inicio.getDate(), 23, 59, 59);
+          // Fica na lista até a reunião terminar (início + duração; sem horário: até 23h59 do dia)
+          var limite = fimDoEvento(o._inicio, o._comHora, 'reuniao');
           o._aba = limite > agora ? 0 : 1;
         } else {
           o._aba = 0;
@@ -2054,7 +2074,7 @@
     function calcularEnsaio(e, agora) {
       if (ehEsporadico(e)) {
         var datas = datasEsporadicas(e), prox = null;
-        for (var k = 0; k < datas.length; k++) if (datas[k] > agora) { prox = datas[k]; break; }
+        for (var k = 0; k < datas.length; k++) if (fimDoEvento(datas[k], !datas[k]._semHora, 'local') > agora) { prox = datas[k]; break; }
         return { temRegra: !!prox, esporadico: true, desteMes: null, proximo: prox };
       }
       var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
@@ -2070,7 +2090,7 @@
         var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
         if (data._semEnsaio) { if (data > agora && !semEnsaio) semEnsaio = data; continue; } // mês sem ensaio: pula
         if (i === 0) r.desteMes = data;
-        if (data > agora) { r.proximo = data; break; }
+        if (fimDoEvento(data, !!parseHora(e.hora) || !!data._original, 'local') > agora) { r.proximo = data; break; } // em andamento ainda conta
       }
       if (r.proximo && semEnsaio && semEnsaio < r.proximo) r.proximo._semEnsaioAntes = semEnsaio;
       return r;
@@ -2194,8 +2214,8 @@
         o._comHora = !!parseHora(e.hora);
         o._inicio = e.data ? dataDeIso(e.data, e.hora) : null;
         if (o._inicio) {
-          // Fica em "Futuros" até o horário do ensaio (sem horário: até 23h59 do dia)
-          var limite = o._comHora ? o._inicio : new Date(o._inicio.getFullYear(), o._inicio.getMonth(), o._inicio.getDate(), 23, 59, 59);
+          // Fica na lista até o ensaio terminar (início + duração; sem horário: até 23h59 do dia)
+          var limite = fimDoEvento(o._inicio, o._comHora, 'regional');
           o._aba = limite > agora ? 0 : 1;
         } else {
           o._aba = 0;
@@ -3381,8 +3401,9 @@
         var quando = a.nova._semEnsaio ? a.orig : a.nova;
         return { _tipo: 'local', _alt: a, _inicio: quando, _aba: 0, comum: a.e.comum + ' (alteração)', cidade: a.e.cidade };
       });
-      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio; }).concat(alts)
-        .filter(function (it) { return it._inicio >= new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()) && it._inicio <= limite; })
+      // Reuniões e ensaios regionais: próximos 30 dias. Mudanças nos ensaios locais: todas as que ainda vão acontecer.
+      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio && it._inicio <= limite; })
+        .concat(alts)
         .sort(function (a, b) { return a._inicio - b._inicio; });
     }
     function carregarProximos() {
@@ -3415,7 +3436,8 @@
         tx.appendChild(el('b', null, 'Ensaio Local · ' + l.igreja));
         tx.appendChild(el('span', null, a.nova._semEnsaio ? dataPorExtenso(a.orig) + ' · ' + horaTx(a.orig)
           : 'Seria ' + dataCurta(a.orig) + ' às ' + horaTx(a.orig)));
-        var tag = el('small', 'prox-alt' + (l.sem ? ' sem' : ''), l.sem ? 'Não haverá ensaio' : l.agora);
+        var hj = new Date(), mesSem = a.orig.getFullYear() === hj.getFullYear() && a.orig.getMonth() === hj.getMonth() ? 'neste mês' : 'em ' + a.orig.toLocaleDateString('pt-BR', { month: 'long' });
+        var tag = el('small', 'prox-alt' + (l.sem ? ' sem' : ''), l.sem ? 'Não haverá ensaio ' + mesSem : l.agora);
         tx.appendChild(tag);
         var verL = el('button', 'prox-ver', 'Ver detalhes ›'); verL.type = 'button';
         verL.addEventListener('click', function () { abrirEvento(a.e); });
@@ -3508,11 +3530,16 @@
     document.getElementById('btnDicas').addEventListener('click', function () {
       var lista = document.getElementById('listaDicas');
       lista.innerHTML = '';
-      if (PROXIMOS.length) {
-        lista.appendChild(el('h4', 'sino-sec', 'Nos próximos 30 dias'));
-        PROXIMOS.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
-        lista.appendChild(el('h4', 'sino-sec', 'Dicas rápidas'));
+      var eventos = PROXIMOS.filter(function (it) { return !it._alt; }), mudancas = PROXIMOS.filter(function (it) { return it._alt; });
+      if (mudancas.length) {
+        lista.appendChild(el('h4', 'sino-sec', 'Mudanças nos Ensaios Locais'));
+        mudancas.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
       }
+      if (eventos.length) {
+        lista.appendChild(el('h4', 'sino-sec', 'Nos próximos 30 dias'));
+        eventos.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
+      }
+      if (PROXIMOS.length) lista.appendChild(el('h4', 'sino-sec', 'Dicas rápidas'));
       DICAS.forEach(function (d, i) {
         var linha = el('div', 'dica surgir');
         linha.style.setProperty('--d', i);
@@ -3598,7 +3625,7 @@
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
-        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais (adiado, antecipado, novo horário ou sem ensaio) dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
+        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b>, <b>todas as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
       { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
         '<p>Nas telas de eventos (Todos, Ensaios Locais, Ensaios Regionais e Reuniões), toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
@@ -3609,7 +3636,9 @@
       { cor: '#E07B00', ic: ICONES.relogio, p: 'O que significam as etiquetas coloridas?', r:
         '<ul><li><span class="ex cinza">Faltam 30 dias</span> faltam 7 dias ou mais.</li>' +
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
-        '<li><span class="ex verde">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
+        '<li><span class="ex azul">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
+        '<li><span class="ex verde">● Em andamento</span> o evento está acontecendo agora. Ele fica no topo da lista até terminar e depois sai.</li>' +
+        '<li><span class="ex azul">Hoje</span> o evento é hoje, mas ainda não tem horário definido.</li>' +
         '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
         '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
         '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' },
