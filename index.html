@@ -673,6 +673,8 @@
     .evento h3 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--titulo); }
     .topo-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .topo-card h3 { flex: 1; min-width: 0; }
+    .topo-card:has(.selos) { align-items: center; } /* com 2 selos: título no meio da altura deles */
+    .tit-card { flex: 1; min-width: 0; }
     .situacao {
       flex: none; max-width: 52%; margin-top: 2px; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 700; line-height: 1.3; text-align: center; color: #FFFFFF;
@@ -699,7 +701,7 @@
       font-size: 12px; font-weight: 600; background: rgba(3, 61, 96, .08); color: var(--titulo);
     }
     [data-tema="escuro"] .etiqueta { background: rgba(212, 217, 226, .14); }
-    .selos { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; margin-bottom: -26px; }
+    .selos { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
     .selos .situacao { white-space: nowrap; max-width: none; margin-top: 0; }
     .selos { margin-top: 2px; max-width: 52%; }
     .situacao.feriado { background: #EFE7FF; color: #5B34B5; box-shadow: inset 0 0 0 1px #CDB9F5; }
@@ -1853,20 +1855,26 @@
       if (fer) {
         var selos = el('div', 'selos');
         if (opcoes.selo) selos.appendChild(opcoes.selo);
-        var sf = el('span', 'situacao feriado', /^Feriado nacional/.test(fer.tipo) ? 'Feriado nacional' : 'Ponto facultativo');
+        var sf = el('span', 'situacao feriado', /^Feriado nacional/.test(fer.tipo) ? 'Feriado' : 'Ponto Facultativo');
         sf.title = fer.nome; sf.setAttribute('aria-label', 'Feriado: ' + fer.nome);
         selos.appendChild(sf);
         opcoes.selo = selos;
       }
+      var subNoTopo = false;
       if (opcoes.selo) {
         var topo = el('div', 'topo-card');
-        topo.appendChild(el('h3', null, opcoes.titulo));
+        if (fer) { // com 2 selos: título (e cidade) centralizados na altura deles
+          var tit = el('div', 'tit-card');
+          tit.appendChild(el('h3', null, opcoes.titulo));
+          if (opcoes.subtitulo) { tit.appendChild(el('div', 'subtitulo', opcoes.subtitulo)); subNoTopo = true; }
+          topo.appendChild(tit);
+        } else topo.appendChild(el('h3', null, opcoes.titulo));
         topo.appendChild(opcoes.selo);
         corpo.appendChild(topo);
       } else {
         corpo.appendChild(el('h3', null, opcoes.titulo));
       }
-      if (opcoes.subtitulo) corpo.appendChild(el('div', 'subtitulo', opcoes.subtitulo));
+      if (opcoes.subtitulo && !subNoTopo) corpo.appendChild(el('div', 'subtitulo', opcoes.subtitulo));
       var quando = el('div', 'quando');
       quando.innerHTML = ICONES.calendario;
       quando.appendChild(el('span', null, opcoes.quando));
@@ -2427,7 +2435,7 @@
       // Datas que dependem da Páscoa: Carnaval (segunda e terça, 48 e 47 dias antes) e Corpus Christi (60 dias depois)
       [[-48, 'Carnaval (segunda-feira)'], [-47, 'Carnaval (terça-feira)'], [60, 'Corpus Christi']].forEach(function (x) {
         var d = pascoa(ano); d.setDate(d.getDate() + x[0]);
-        add(d.getMonth() + 1, d.getDate(), x[1], 'Ponto facultativo');
+        add(d.getMonth() + 1, d.getDate(), x[1], 'Ponto Facultativo');
       });
       return (cacheFeriados[ano] = lista);
     }
@@ -2578,7 +2586,9 @@
      * ============================================================ */
     // Duração ao salvar na agenda: reunião 3h, ensaio local 1h30, ensaio regional 2h10 (ajuste no Code.gs)
     var DURACAO = { reuniao: DADOS.duracaoReuniao || 180, local: DADOS.duracaoLocal || 90, regional: DADOS.duracaoRegional || 130 };
-    var ORDEM_DIA = function (v) { var i = diaIndice(v); return i < 0 ? 99 : (i + 6) % 7; }; // segunda primeiro
+    var ORDEM_DIA = function (v) { if (v === 'Feriados') return 98; var i = diaIndice(v); return i < 0 ? 99 : (i + 6) % 7; }; // segunda primeiro; "Feriados" no fim
+    // Filtro "Dia da semana": além do dia, a opção "Feriados" (feriado nacional, Carnaval ou Corpus Christi)
+    function diaComFeriado(dia, it) { return [dia].concat(it._inicio && feriadoDe(it._inicio) ? ['Feriados'] : []); }
     var POR_HORA = function (v) { return parseHora(v) ? v : 'zz'; };
 
     // Botão "Região": a regional de cada evento (coluna "regional" da planilha)
@@ -2610,7 +2620,7 @@
           { id: 'conv', rotulo: 'Convocados', valores: convocadosTodos,
             ordem: function (v) { return v === MUSICOS ? ' ' : semAcento(v); } },
           { id: 'data', rotulo: 'Data', tipo: 'data' },
-          { id: 'dia', rotulo: 'Dia da semana', valores: function (it) { return [it._diaSemana]; }, ordem: ORDEM_DIA },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (it) { return diaComFeriado(it._diaSemana, it); }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (it) { return [it.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'setor', rotulo: 'Setor', dica: 'ensaios locais', soTipo: 'local', valores: function (it) { return it._tipo === 'local' ? [it.setor] : []; } },
           { id: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
@@ -2663,7 +2673,7 @@
         seletores: [SEL_REGIAO],
         filtros: [
           { id: 'data', rotulo: 'Data', tipo: 'data' },
-          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e._diaSemana]; }, ordem: ORDEM_DIA },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return diaComFeriado(e._diaSemana, e); }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
           { id: 'comum', rotulo: 'Comum congregação', valores: function (e) { return [e.comum]; } }
@@ -2692,7 +2702,7 @@
               return [/^Só em|No próximo/.test(t) ? 'Nos próximos meses' : t];
             },
             ordem: function (v) { return ['Ainda neste mês', 'Nos próximos meses', 'Esporádico', 'Data a definir'].indexOf(v); } },
-          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return [e.dia]; }, ordem: ORDEM_DIA },
+          { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return diaComFeriado(e.dia, e); }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'semana', rotulo: 'Semana do mês', valores: function (e) { return [e.posicao]; },
             ordem: function (v) { var p = posicaoNum(v); return p === -1 ? 5 : (p || 9); } },
@@ -3675,7 +3685,7 @@
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
         '<li><span class="ex azul">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
         '<li><span class="ex verde">● Em andamento</span> o evento está acontecendo agora. Ele fica no topo da lista até terminar e depois sai.</li>' +
-        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado nacional</span> o evento cai num feriado nacional. No Carnaval e no Corpus Christi aparece <b>Ponto facultativo</b>.</li>' +
+        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado</span> o evento cai num feriado nacional. No Carnaval e no Corpus Christi aparece <b>Ponto Facultativo</b>. Para ver só esses eventos, use <b>Filtros → Dia da semana → Feriados</b>.</li>' +
         '<li><span class="ex azul">Hoje</span> o evento é hoje, mas ainda não tem horário definido.</li>' +
         '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
         '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
