@@ -699,6 +699,11 @@
       font-size: 12px; font-weight: 600; background: rgba(3, 61, 96, .08); color: var(--titulo);
     }
     [data-tema="escuro"] .etiqueta { background: rgba(212, 217, 226, .14); }
+    .selos { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; margin-bottom: -26px; }
+    .selos .situacao { white-space: nowrap; max-width: none; margin-top: 0; }
+    .selos { margin-top: 2px; max-width: 52%; }
+    .situacao.feriado { background: #EFE7FF; color: #5B34B5; box-shadow: inset 0 0 0 1px #CDB9F5; }
+    [data-tema="escuro"] .situacao.feriado { background: rgba(169, 139, 240, .18); color: #C9B5FF; box-shadow: inset 0 0 0 1px rgba(169, 139, 240, .45); }
     .etiqueta.hoje { background: var(--vermelho); color: #FFFFFF; text-transform: uppercase; letter-spacing: .5px; }
     .etiqueta.contagem {
       background: rgba(202, 52, 56, .1); color: var(--vermelho); font-variant-numeric: tabular-nums;
@@ -933,8 +938,8 @@
     /* Ensaios Regionais em vermelho */
     .btn-acao.regionais, [data-tema="escuro"] .btn-acao.regionais { background: var(--vermelho); }
     /* ===== Tela "Todos": cores por tipo de evento ===== */
-    :root { --cor-local: #033D60; --cor-regional: #CA3438; --cor-reuniao: #038B59; --cor-feriado: #E0A100; }
-    [data-tema="escuro"] { --cor-local: #678CE7; --cor-feriado: #F5C542; }
+    :root { --cor-local: #033D60; --cor-regional: #CA3438; --cor-reuniao: #038B59; --cor-feriado: #7B4FD6; }
+    [data-tema="escuro"] { --cor-local: #678CE7; --cor-feriado: #A98BF0; }
     .evento.tipo-reuniao { border-left: 4px solid var(--cor-reuniao); }
     .evento.tipo-local { border-left: 4px solid var(--cor-local); }
     .evento.tipo-regional { border-left: 4px solid var(--cor-regional); }
@@ -992,13 +997,13 @@
     /* Feriados (nacionais e de MG): bolinha amarela e número na mesma cor */
     .cal-pontos i.p-feriado { background: var(--cor-feriado); }
     .cal-dia.feriado { cursor: pointer; }
-    .cal-dia.feriado > span:first-child { color: #A87800; font-weight: 700; }
+    .cal-dia.feriado > span:first-child { color: #5B34B5; font-weight: 700; }
     [data-tema="escuro"] .cal-dia.feriado > span:first-child { color: var(--cor-feriado); }
     .aviso-feriado { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
-      background: rgba(224, 161, 0, .14); color: #7A5700; font-size: 14px; line-height: 1.35; }
+      background: #EFE7FF; color: #5B34B5; font-size: 14px; line-height: 1.35; }
     .aviso-feriado b { display: block; font-size: 15px; }
     .aviso-feriado i { width: 10px; height: 10px; border-radius: 50%; background: var(--cor-feriado); flex: none; }
-    [data-tema="escuro"] .aviso-feriado { background: rgba(245, 197, 66, .14); color: #F5D78A; }
+    [data-tema="escuro"] .aviso-feriado { background: rgba(169, 139, 240, .16); color: #C9B5FF; }
     /* Dias passados: sem caixinha, só as bolinhas (mais apagadas) */
     .cal-dia.com-evento.passado { background: transparent !important; font-weight: 400; }
     .cal-dia.passado .cal-pontos { opacity: .55; }
@@ -1843,6 +1848,16 @@
       // opcoes: { passado, titulo, subtitulo, quando, etiquetas, detalhes: [nós], botoes }
       var card = el('article', 'evento' + (opcoes.passado ? ' passado' : ''));
       var corpo = el('div', 'corpo');
+      // Feriado na data do evento: selinho "Feriado" logo abaixo do "Faltam x dias"
+      var fer = opcoes.data && !opcoes.passado ? feriadoDe(opcoes.data, opcoes.cidade) : null;
+      if (fer) {
+        var selos = el('div', 'selos');
+        if (opcoes.selo) selos.appendChild(opcoes.selo);
+        var sf = el('span', 'situacao feriado', 'Feriado');
+        sf.title = fer.nome; sf.setAttribute('aria-label', 'Feriado: ' + fer.nome);
+        selos.appendChild(sf);
+        opcoes.selo = selos;
+      }
       if (opcoes.selo) {
         var topo = el('div', 'topo-card');
         topo.appendChild(el('h3', null, opcoes.titulo));
@@ -1952,7 +1967,7 @@
         ].filter(Boolean).join('\n'),
         mapa: r.mapa
       } : null;
-      return montarCard({
+      return montarCard({ data: r._inicio, cidade: cidadeDoItem(r),
         passado: r._aba === 1,
         titulo: r.tipo,
         quando: textoQuando(r._inicio, r._comHora),
@@ -2206,7 +2221,7 @@
         mapa: e.mapa
       } : null;
 
-      return montarCard({
+      return montarCard({ data: e._inicio, cidade: e.cidade,
         titulo: e.comum,
         subtitulo: e.cidade,
         quando: e._inicio ? (e._ocorrencia ? '' : 'Próximo: ') + textoQuando(e._inicio, e._comHora) : 'Data a definir',
@@ -2258,7 +2273,7 @@
       } : null;
       // Ensaio já realizado: no lugar de "Ver detalhes", o botão "Relatório"
       if (e._aba === 1) {
-        return montarCard({
+        return montarCard({ data: e._inicio, cidade: e.cidade,
           passado: true,
           titulo: e.comum,
           subtitulo: e.cidade,
@@ -2267,7 +2282,7 @@
           rodape: botaoRelatorio(e)
         });
       }
-      return montarCard({
+      return montarCard({ data: e._inicio, cidade: e.cidade,
         titulo: e.comum,
         subtitulo: e.cidade,
         quando: textoQuando(e._inicio, e._comHora),
@@ -2409,9 +2424,30 @@
       add(12, 25, 'Natal');
       var sexta = pascoa(ano); sexta.setDate(sexta.getDate() - 2);
       add(sexta.getMonth() + 1, sexta.getDate(), 'Sexta-feira Santa');
+      // Datas que dependem da Páscoa: Carnaval (segunda e terça, 48 e 47 dias antes) e Corpus Christi (60 dias depois)
+      [[-48, 'Carnaval (segunda-feira)'], [-47, 'Carnaval (terça-feira)'], [60, 'Corpus Christi']].forEach(function (x) {
+        var d = pascoa(ano); d.setDate(d.getDate() + x[0]);
+        add(d.getMonth() + 1, d.getDate(), x[1], 'Ponto facultativo');
+      });
       return (cacheFeriados[ano] = lista);
     }
-    function feriadoDe(data) { return feriadosDoAno(data.getFullYear())[iso(data)] || null; }
+    // Feriado na data: os nacionais (calculados) e os da aba "Feriados" da planilha (por cidade; em branco = todas)
+    function feriadoDe(data, cidade) {
+      var nac = feriadosDoAno(data.getFullYear())[iso(data)];
+      if (nac) return nac;
+      var d = iso(data), c = semAcento(cidade || '').trim();
+      var achou = (DADOS.feriados || []).filter(function (f) {
+        if (f.data !== d) return false;
+        var fc = semAcento(f.cidade || '').trim();
+        return !fc || fc === c;
+      })[0];
+      return achou ? { nome: achou.cidade ? 'Feriado municipal em ' + achou.cidade : 'Feriado', tipo: 'Feriado municipal' } : null;
+    }
+    function cidadeDoItem(it) {
+      if (!vazio(it.cidade)) return it.cidade;
+      var p = String(it.localidade || '').split(/\s+[–—-]\s+/);
+      return p.length > 1 ? p[p.length - 1] : '';
+    }
 
     function renderCalendario() {
       var box = document.getElementById('calendario');
@@ -3649,6 +3685,7 @@
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
         '<li><span class="ex azul">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
         '<li><span class="ex verde">● Em andamento</span> o evento está acontecendo agora. Ele fica no topo da lista até terminar e depois sai.</li>' +
+        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado</span> o evento cai num feriado (nacional, Carnaval, Corpus Christi ou feriado da cidade).</li>' +
         '<li><span class="ex azul">Hoje</span> o evento é hoje, mas ainda não tem horário definido.</li>' +
         '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
         '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
@@ -3687,7 +3724,7 @@
         '<ul><li><span class="bola" style="background:var(--cor-reuniao)"></span> Reunião</li>' +
         '<li><span class="bola" style="background:var(--cor-local)"></span> Ensaio Local</li>' +
         '<li><span class="bola" style="background:var(--cor-regional)"></span> Ensaio Regional</li>' +
-        '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional</li></ul>' +
+        '<li><span class="bola" style="background:var(--cor-feriado)"></span> Feriado nacional, Carnaval ou Corpus Christi</li></ul>' +
         '<p>Toque no dia para ver os eventos. Use as setas para trocar de mês e toque no nome do mês para voltar ao mês atual.</p>' },
       { cor: '#038B59', ic: ICONES.nota, p: 'Onde vejo a contagem de músicos de um ensaio regional?', anim: 'relatorio', r:
         '<p>Toque no <b>menu ☰</b> (canto de cima, em qualquer tela) e depois em <b>Contagem de Músicos</b>. Lá ficam os ensaios regionais que já aconteceram, do mais recente para o mais antigo.</p>' +
