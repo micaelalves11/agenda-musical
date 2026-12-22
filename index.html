@@ -288,7 +288,11 @@
     .lista-prox { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 50vh; overflow-y: auto; text-align: left; }
     .prox-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); text-align: left; }
     .prox-item > i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-    .prox-item > i.p-regional { background: var(--cor-regional); } .prox-item > i.p-reuniao { background: var(--cor-reuniao); }
+    .prox-item > i.p-regional { background: var(--cor-regional); } .prox-item > i.p-reuniao { background: var(--cor-reuniao); } .prox-item > i.p-local { background: var(--cor-local); }
+    .prox-alt { display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(224, 123, 0, .14); color: #A85A00; }
+    .prox-alt.sem { background: rgba(202, 52, 56, .12); color: #B02A2F; }
+    [data-tema="escuro"] .prox-alt { background: rgba(224, 123, 0, .25); color: #FFB561; }
+    [data-tema="escuro"] .prox-alt.sem { background: rgba(202, 52, 56, .25); color: #FF9A9D; }
     .prox-item > div { flex: 1; min-width: 0; }
     .prox-item b { display: block; font-size: 14px; color: var(--titulo); }
     .prox-item span { font-size: 12.5px; color: var(--suave); }
@@ -698,6 +702,8 @@
     .etiqueta svg { width: 13px; height: 13px; }
     .etiqueta.alterado { background: rgba(224, 123, 0, .14); color: #A85A00; }
     [data-tema="escuro"] .etiqueta.alterado { background: rgba(224, 123, 0, .25); color: #FFB561; }
+    .etiqueta.sem-ensaio { background: rgba(202, 52, 56, .12); color: #B02A2F; }
+    [data-tema="escuro"] .etiqueta.sem-ensaio { background: rgba(202, 52, 56, .25); color: #FF9A9D; }
     .etiqueta.dias { background: rgba(10, 145, 204, .12); color: var(--azul-escuro); }
     [data-tema="escuro"] .etiqueta.dias { background: rgba(103, 140, 231, .2); color: #FFFFFF; }
 
@@ -1973,14 +1979,15 @@
       return d <= diasMes ? d : 0;
     }
     // Ocorrências (aba "Ocorrências"): muda a data e/ou o horário de UM ensaio local.
-    // Sem "data_atual": vale para o ensaio do mês atual. Sem "nova_data": mantém o dia e muda só o horário.
+    // "data_original" diz qual ensaio muda (obrigatória). Sem "nova_data": mesmo dia, muda só o horário.
     function aplicarOcorrencia(e, original) {
-      var lista = e.ocorrencias || [], hoje = new Date();
+      var lista = e.ocorrencias || [];
       for (var i = 0; i < lista.length; i++) {
         var oc = lista[i];
-        var alvo = oc.dataAtual ? oc.dataAtual === iso(original)
-          : (original.getFullYear() === hoje.getFullYear() && original.getMonth() === hoje.getMonth());
-        if (!alvo || (!oc.novaData && !parseHora(oc.novoHorario))) continue;
+        if (!oc.dataAtual || oc.dataAtual !== iso(original)) continue;
+        // coluna "adiado" marcada: não haverá ensaio nesse dia (vale mais que nova data/horário)
+        if (oc.semEnsaio) { var c = new Date(original.getTime()); c._semEnsaio = true; return c; }
+        if (!oc.novaData && !parseHora(oc.novoHorario)) continue;
         var dia = oc.novaData ? dataDeIso(oc.novaData) : original;
         var h = parseHora(oc.novoHorario) || [original.getHours(), original.getMinutes()];
         var nova = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h[0], h[1]);
@@ -1989,15 +1996,49 @@
       }
       return original;
     }
-    // "Horário alterado só neste mês" / "Data alterada só em janeiro"
+    // Adiado (nova data depois da original), antecipado (antes) ou só o horário mudou
+    function tipoAlteracao(original, nova) {
+      if (iso(original) === iso(nova)) return 'horario';
+      return nova > original ? 'adiado' : 'antecipado';
+    }
     function textoAlteracao(original, nova) {
-      var mudouDia = iso(original) !== iso(nova);
-      var mudouHora = original.getHours() !== nova.getHours() || original.getMinutes() !== nova.getMinutes();
-      var o_que = mudouDia && mudouHora ? 'Data e horário alterados' : mudouDia ? 'Data alterada' : 'Horário alterado';
+      var t = tipoAlteracao(original, nova);
+      var o_que = t === 'adiado' ? 'Ensaio adiado' : t === 'antecipado' ? 'Ensaio antecipado' : 'Horário alterado';
       var hoje = new Date();
-      var quando = original.getFullYear() === hoje.getFullYear() && original.getMonth() === hoje.getMonth() ? 'só neste mês'
-        : 'só em ' + original.toLocaleDateString('pt-BR', { month: 'long' });
+      var quando = nova.getFullYear() === hoje.getFullYear() && nova.getMonth() === hoje.getMonth() ? 'só neste mês'
+        : 'só em ' + nova.toLocaleDateString('pt-BR', { month: 'long' });
       return o_que + ' ' + quando;
+    }
+    function horaTx(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    // Frase da observação: "Este ensaio seria X, mas foi adiado/antecipado para Y"
+    function fraseAlteracao(original, nova) {
+      var t = tipoAlteracao(original, nova);
+      if (t === 'horario') return 'O horário do ensaio de ' + dataPorExtenso(nova).toLowerCase() + ' foi alterado de ' + horaTx(original) + ' para ' + horaTx(nova) + '.';
+      return 'Este ensaio seria ' + dataPorExtenso(original).toLowerCase() + ' às ' + horaTx(original) + ', mas foi ' + (t === 'adiado' ? 'adiado' : 'antecipado') +
+        ' para ' + dataPorExtenso(nova).toLowerCase() + ' às ' + horaTx(nova) + '.';
+    }
+    // Lista das alterações que ainda vão acontecer (para a impressão e o PDF)
+    function alteracoesFuturas(locs) {
+      var lista = [], hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      locs.forEach(function (e) {
+        if (ehEsporadico(e)) return;
+        var h = parseHora(e.hora) || [0, 0];
+        (e.ocorrencias || []).forEach(function (oc) {
+          if (!oc.dataAtual || (!oc.semEnsaio && !oc.novaData && !parseHora(oc.novoHorario))) return;
+          var orig = dataDeIso(oc.dataAtual); orig.setHours(h[0], h[1], 0, 0);
+          var nova = aplicarOcorrencia(e, orig);
+          if (nova === orig || nova < hoje) return;
+          lista.push({ e: e, orig: orig, nova: nova, _inicio: nova });
+        });
+      });
+      return lista.sort(function (a, b) { return a.nova - b.nova; });
+    }
+    function linhaAlteracao(a) {
+      if (a.nova._semEnsaio) return { igreja: a.e.comum + (vazio(a.e.cidade) ? '' : ' – ' + a.e.cidade), era: dataCurta(a.orig) + ' às ' + horaTx(a.orig), agora: 'Não haverá ensaio', sem: true };
+      var t = tipoAlteracao(a.orig, a.nova);
+      return { igreja: a.e.comum + (vazio(a.e.cidade) ? '' : ' – ' + a.e.cidade),
+        era: dataCurta(a.orig) + ' às ' + horaTx(a.orig),
+        agora: (t === 'adiado' ? 'Adiado para ' : t === 'antecipado' ? 'Antecipado para ' : 'Novo horário: ') + (t === 'horario' ? horaTx(a.nova) : dataCurta(a.nova) + ' às ' + horaTx(a.nova)) };
     }
 
     // Ensaio esporádico: as datas vêm só da aba "Ocorrências" (nova_data + novo_horario)
@@ -2018,7 +2059,7 @@
       }
       var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
       var h = parseHora(e.hora) || [0, 0];
-      var r = { temRegra: dia >= 0 && pos !== 0 && !!freq, desteMes: null, proximo: null };
+      var r = { temRegra: dia >= 0 && pos !== 0 && !!freq, desteMes: null, proximo: null }, semEnsaio = null;
       if (!r.temRegra) return r;
       for (var i = 0; i < 25; i++) {
         var ano = agora.getFullYear() + Math.floor((agora.getMonth() + i) / 12);
@@ -2027,9 +2068,11 @@
         var d = diaNoMes(ano, mes, dia, pos);
         if (!d) continue;
         var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
+        if (data._semEnsaio) { if (data > agora && !semEnsaio) semEnsaio = data; continue; } // mês sem ensaio: pula
         if (i === 0) r.desteMes = data;
         if (data > agora) { r.proximo = data; break; }
       }
+      if (r.proximo && semEnsaio && semEnsaio < r.proximo) r.proximo._semEnsaioAntes = semEnsaio;
       return r;
     }
     // "Todo 2º domingo do mês, às 17:00"
@@ -2081,12 +2124,16 @@
       responsaveis.appendChild(pessoaResp(e.examinadora, 'Examinadora', 'exam'));
 
       var orig = e._inicio && e._inicio._original;
+      var semAntes = e._inicio && e._inicio._semEnsaioAntes;
       var detalhes = [];
+      if (semAntes) {
+        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor',
+          'Não haverá ensaio ' + (semAntes.getDay() === 0 || semAntes.getDay() === 6 ? 'no ' : 'na ') + dataPorExtenso(semAntes).toLowerCase() + ' às ' + horaTx(semAntes) +
+          '. O próximo será ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + horaTx(e._inicio) + '.')));
+      }
       if (orig) {
         detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor',
-          'Este ensaio seria ' + dataPorExtenso(orig).toLowerCase() + ' às ' + pad(orig.getHours()) + ':' + pad(orig.getMinutes()) +
-          ' e foi alterado para ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + pad(e._inicio.getHours()) + ':' + pad(e._inicio.getMinutes()) + '.' +
-          ' A mudança vale só para este ensaio; nos próximos meses volta ao normal.')));
+          fraseAlteracao(orig, e._inicio) + ' A mudança vale só para este ensaio; nos próximos meses volta ao normal.')));
       }
       detalhes = detalhes.concat([
         itemDetalhe(ICONES.repetir, 'Quando acontece', el('div', 'det-valor', textoRegra(e))),
@@ -2095,8 +2142,16 @@
       ]);
       var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
       var etiquetaAlt = null;
-      if (orig) {
+      if (semAntes) {
         etiquetaAlt = el('div', 'etiquetas');
+        var hojeE = new Date();
+        var sx = el('span', 'etiqueta sem-ensaio');
+        sx.innerHTML = ICONES.relogio;
+        sx.appendChild(el('span', null, 'Sem ensaio ' + (semAntes.getFullYear() === hojeE.getFullYear() && semAntes.getMonth() === hojeE.getMonth() ? 'neste mês' : 'em ' + semAntes.toLocaleDateString('pt-BR', { month: 'long' }))));
+        etiquetaAlt.appendChild(sx);
+      }
+      if (orig) {
+        etiquetaAlt = etiquetaAlt || el('div', 'etiquetas');
         var t = el('span', 'etiqueta alterado');
         t.innerHTML = ICONES.relogio;
         t.appendChild(el('span', null, textoAlteracao(orig, e._inicio)));
@@ -2268,12 +2323,18 @@
     function ocorrenciasNoMes(e, ano, mes) {
       if (ehEsporadico(e)) return datasEsporadicas(e).filter(function (d) { return d.getFullYear() === ano && d.getMonth() === mes; });
       var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
-      if (dia < 0 || !pos || !freq || !mesPermitido(mes, freq)) return [];
-      var d = diaNoMes(ano, mes, dia, pos);
-      if (!d) return [];
-      var h = parseHora(e.hora) || [0, 0];
-      var data = aplicarOcorrencia(e, new Date(ano, mes, d, h[0], h[1]));
-      return data.getFullYear() === ano && data.getMonth() === mes ? [data] : [];
+      if (dia < 0 || !pos || !freq) return [];
+      var h = parseHora(e.hora) || [0, 0], datas = [];
+      // olha o mês anterior, o mês e o seguinte: um ensaio adiado/antecipado pode cair em outro mês
+      [-1, 0, 1].forEach(function (k) {
+        var ref = new Date(ano, mes + k, 1), a = ref.getFullYear(), m = ref.getMonth();
+        if (!mesPermitido(m, freq)) return;
+        var d = diaNoMes(a, m, dia, pos);
+        if (!d) return;
+        var data = aplicarOcorrencia(e, new Date(a, m, d, h[0], h[1]));
+        if (!data._semEnsaio && data.getFullYear() === ano && data.getMonth() === mes) datas.push(data);
+      });
+      return datas;
     }
 
     function eventosDoMes(ano, mes) {
@@ -2965,6 +3026,8 @@
     function setorDe(e) { return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, ''); }
     // Partes prontas de cada tipo de evento: cabeçalho, linha, larguras e agrupamento
     var PARTES_PDF = {
+      alteracao: { nome: 'Alterações nos Ensaios Locais', cor: [224, 123, 0], cab: ['IGREJA', 'SERIA EM', 'ALTERAÇÃO'], larg: [0, 40, 62],
+        linha: function (a) { var l = linhaAlteracao(a); return [{ content: l.igreja, styles: { fontStyle: 'bold' } }, l.era, { content: l.agora, styles: { textColor: l.sem ? [202, 52, 56] : [176, 96, 0], fontStyle: 'bold' } }]; } },
       reuniao: { nome: 'Reuniões', cor: [3, 139, 89], cab: ['DATA', 'HORÁRIO', 'REUNIÃO', 'LOCAL', 'CONVOCADOS'], larg: [28, 16], grupo: mesDe,
         linha: function (r) { return [r._inicio ? dataCurta(r._inicio) : 'A definir', horaDe(r), txt(r.tipo), txt(r.localidade), txt((r.convocados || []).join(', '))]; } },
       regional: { nome: 'Ensaios Regionais', cor: [202, 52, 56], cab: ['DATA', 'HORÁRIO', 'IGREJA', 'CIDADE'], larg: [32, 20], grupo: mesDe,
@@ -3046,7 +3109,7 @@
       var d = dadosImpressao;
       return criarPdfGeral('Agenda Musical · Regional ' + regionalDoSite(),
         'Próximos eventos · a partir de ' + pad(d.hoje.getDate()) + '/' + pad(d.hoje.getMonth() + 1) + '/' + d.hoje.getFullYear(),
-        [parte('reuniao', d.reun), parte('regional', d.regs), parte('local', d.locs)]);
+        [parte('reuniao', d.reun), parte('regional', d.regs), parte('local', d.locs)].concat(d.alts.length ? [parte('alteracao', d.alts)] : []));
     }
     // Salva o PDF: no celular abre "compartilhar" (Salvar em Arquivos, WhatsApp, Imprimir); no computador baixa
     function entregarPdf(doc, nome) {
@@ -3125,6 +3188,10 @@
         p.nome = ''; // a tela já é de um tipo só
         partes = [p];
       }
+      // Ensaios Locais na lista: acrescenta as datas alteradas (adiado/antecipado/novo horário)
+      var locsTela = itens.filter(function (it) { return (it._tipo || cfg.tipo) === 'local'; });
+      var alts = alteracoesFuturas(locsTela);
+      if (alts.length) partes.push(parte('alteracao', alts));
       return { doc: function () { return criarPdfGeral(titulo, sub, partes); }, filtrado: filtros.length > 0, total: itens.length,
         nome: nomeSec + (aba ? ' - ' + aba : '') + ' - ' + (filtros.length ? filtros.join(' - ').replace(/[“”]/g, '').replace(/: /g, ' ') : 'Regional ' + regionalDoSite()) };
     }
@@ -3203,9 +3270,14 @@
         tabela(['Igreja', 'Cidade', 'Frequência', 'Horário'], locs, function (e) {
           return ['<b>' + esc(e.comum) + '</b>', esc(e.cidade), esc(textoRegra(e).replace(/, às .*$/, '')), parseHora(e.hora) ? esc(e.hora) : '—'];
         }, false, function (e) { return vazio(e.setor) ? 'Setor a definir' : 'Setor ' + String(e.setor).replace(/^setor\s*/i, ''); }) + '</section>';
+      var alts = alteracoesFuturas(locs);
+      if (alts.length) html += '<section class="imp-sec"><h2><i style="background:#E07B00"></i>Alterações nos Ensaios Locais <small>(' + alts.length + ')</small></h2>' +
+        tabela(['Igreja', 'Seria em', 'Alteração'], alts, function (a) {
+          var l = linhaAlteracao(a); return ['<b>' + esc(l.igreja) + '</b>', esc(l.era), '<b style="color:' + (l.sem ? '#CA3438' : '#B06000') + '">' + esc(l.agora) + '</b>'];
+        }, false) + '</section>';
       html += '<div class="imp-rodape"><span>Congregação Cristã no Brasil · Regional ' + esc(regionalDoSite()) + '</span><span>' + esc(linkDoSite()) + '</span></div>';
       document.getElementById('folhaImpressao').innerHTML = html;
-      dadosImpressao = { reun: reun, regs: regs, locs: locs, hoje: hoje };
+      dadosImpressao = { reun: reun, regs: regs, locs: locs, alts: alts, hoje: hoje };
       ajustarFolha();
     }
     // No celular a folha (tamanho A4) é mostrada reduzida para caber na tela
@@ -3302,7 +3374,15 @@
         .filter(function (r) { return regiaoDoItem(r) === regionalDoSite(); });
       var regs = prepararRegionais(d.ensaiosRegionais || []).map(function (e) { e._tipo = 'regional'; return e; })
         .filter(function (e) { return nomeRegional(e.regional) === regionalDoSite(); });
-      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio && it._inicio <= limite; })
+      // Ensaios Locais com data alterada (adiado, antecipado, novo horário ou sem ensaio) nos próximos 30 dias
+      var locs = prepararEnsaios(d.ensaiosLocais || []).map(function (e) { e._tipo = 'local'; return e; })
+        .filter(function (e) { return regiaoDoItem(e) === regionalDoSite(); });
+      var alts = alteracoesFuturas(locs).map(function (a) {
+        var quando = a.nova._semEnsaio ? a.orig : a.nova;
+        return { _tipo: 'local', _alt: a, _inicio: quando, _aba: 0, comum: a.e.comum + ' (alteração)', cidade: a.e.cidade };
+      });
+      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio; }).concat(alts)
+        .filter(function (it) { return it._inicio >= new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()) && it._inicio <= limite; })
         .sort(function (a, b) { return a._inicio - b._inicio; });
     }
     function carregarProximos() {
@@ -3330,6 +3410,20 @@
       var linha = el('div', 'prox-item');
       linha.appendChild(el('i', 'p-' + it._tipo));
       var tx = el('div');
+      if (it._alt) { // Ensaio Local com data alterada
+        var a = it._alt, l = linhaAlteracao(a);
+        tx.appendChild(el('b', null, 'Ensaio Local · ' + l.igreja));
+        tx.appendChild(el('span', null, a.nova._semEnsaio ? dataPorExtenso(a.orig) + ' · ' + horaTx(a.orig)
+          : 'Seria ' + dataCurta(a.orig) + ' às ' + horaTx(a.orig)));
+        var tag = el('small', 'prox-alt' + (l.sem ? ' sem' : ''), l.sem ? 'Não haverá ensaio' : l.agora);
+        tx.appendChild(tag);
+        var verL = el('button', 'prox-ver', 'Ver detalhes ›'); verL.type = 'button';
+        verL.addEventListener('click', function () { abrirEvento(a.e); });
+        tx.appendChild(verL);
+        linha.appendChild(tx);
+        linha.appendChild(el('em', null, quandoFalta(it._inicio)));
+        return linha;
+      }
       var nome = it._tipo === 'regional' ? 'Ensaio Regional · ' + (vazio(it.comum) ? '' : it.comum + ' – ') + it.cidade : (it.tipo || 'Reunião') + (vazio(it.localidade) ? '' : ' · ' + it.localidade);
       tx.appendChild(el('b', null, nome));
       tx.appendChild(el('span', null, dataPorExtenso(it._inicio) + (it._comHora ? ' · ' + pad(it._inicio.getHours()) + ':' + pad(it._inicio.getMinutes()) : '')));
@@ -3346,7 +3440,7 @@
     function abrirEvento(it) {
       [fundoProximos, fundoDicas].forEach(function (f) { if (f.classList.contains('aberto')) fecharPainel(f); });
       estado.foco = { chave: chaveFoco(it), ano: it._inicio.getFullYear() };
-      abrirSecao(it._tipo === 'regional' ? 'regionais' : 'reunioes');
+      abrirSecao(it._tipo === 'regional' ? 'regionais' : it._tipo === 'local' ? 'locais' : 'reunioes');
     }
     function focarEvento() {
       var f = estado.foco; if (!f) return;
@@ -3403,7 +3497,7 @@
     function atualizarSino() {
       var b = document.getElementById('btnDicas');
       var vistos = eventosVistos();
-      // Número = eventos (reuniões e ensaios regionais dos próximos 30 dias) ainda não lidos
+      // Número = eventos (reuniões, ensaios regionais e alterações de ensaios locais dos próximos 30 dias) ainda não lidos
       var novos = PROXIMOS.filter(function (it) { return vistos.indexOf(chaveEvento(it)) < 0; }).length;
       if (!novos && !dicasVistas()) novos = DICAS.length; // sem eventos novos: avisa das dicas
       b.classList.toggle('nova', novos > 0);
@@ -3504,7 +3598,7 @@
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
-        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
+        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais (adiado, antecipado, novo horário ou sem ensaio) dos próximos 30 dias</b> e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
       { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
         '<p>Nas telas de eventos (Todos, Ensaios Locais, Ensaios Regionais e Reuniões), toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
@@ -3516,7 +3610,8 @@
         '<ul><li><span class="ex cinza">Faltam 30 dias</span> faltam 7 dias ou mais.</li>' +
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
         '<li><span class="ex verde">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
-        '<li><span class="ex laranja">Horário alterado só neste mês</span> o ensaio deste mês mudou de data ou horário. Nos detalhes, a <b>Observação</b> mostra o que mudou. Nos meses seguintes volta ao normal.</li>' +
+        '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
+        '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
         '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' },
       { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', anim: 'localizacao', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. O Google Maps abre com o endereço da igreja.</p>' +
