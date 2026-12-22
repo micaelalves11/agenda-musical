@@ -303,6 +303,7 @@
     .prox-ver { display: block; margin-top: 6px; border: 0; background: none; padding: 0; color: var(--azul); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .evento.em-foco { box-shadow: 0 0 0 3px rgba(224,123,0,.55); transition: box-shadow .4s; }
     .prox-nunca { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--suave); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+    #listaDicas .sino-nota { margin: -2px 0 2px; font-size: 13px; line-height: 1.4; color: var(--suave); text-align: left; }
     .sino-sec { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); text-align: left; }
     /* PDF da tela */
     .btn-pdf { padding: 0 11px; gap: 4px; }
@@ -1634,8 +1635,7 @@
     // Aviso da Localização: aparece ao tocar no botão; o mapa só abre depois do OK
     function avisoLocalizacao(link) {
       document.getElementById('avisoTitulo').textContent = 'Sobre a localização';
-      document.getElementById('avisoTexto').textContent = 'As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. ' +
-        'Em alguns lugares, o Google Maps não encontra o endereço da igreja, então foi usado um endereço bem próximo: chegando lá, a igreja estará à vista.';
+      document.getElementById('avisoTexto').textContent = 'As localizações foram conferidas uma a uma. Em alguns lugares, o Google Maps não encontra o endereço exato da igreja; então, foi usado um endereço bem próximo. Chegando lá, a igreja estará à vista.';
       document.getElementById('btnOk').textContent = 'OK, abrir o mapa';
       acaoOk = function () {
         document.getElementById('btnOk').textContent = 'Entendi';
@@ -2046,12 +2046,30 @@
         (e.ocorrencias || []).forEach(function (oc) {
           if (!oc.dataAtual || (!oc.semEnsaio && !oc.novaData && !parseHora(oc.novoHorario))) return;
           var orig = dataDeIso(oc.dataAtual); orig.setHours(h[0], h[1], 0, 0);
+          if (!ehDiaDeEnsaio(e, orig)) return; // data original que não é dia de ensaio: não vale
           var nova = aplicarOcorrencia(e, orig);
           if (nova === orig || nova < hoje) return;
           lista.push({ e: e, orig: orig, nova: nova, _inicio: nova });
         });
       });
       return lista.sort(function (a, b) { return a.nova - b.nova; });
+    }
+    function ehDiaDeEnsaio(e, d) {
+      var dia = diaIndice(e.dia), pos = posicaoNum(e.posicao), freq = tipoFrequencia(e.frequencia);
+      if (dia < 0 || !pos || !freq || !mesPermitido(d.getMonth(), freq)) return false;
+      return diaNoMes(d.getFullYear(), d.getMonth(), dia, pos) === d.getDate();
+    }
+    // Etiqueta curta de cada mudança: "Sem ensaio em janeiro", "Ensaio adiado só em fevereiro"…
+    function etiquetaDaAlteracao(a) {
+      if (a.nova._semEnsaio) {
+        var hj = new Date();
+        return 'Sem ensaio ' + (a.orig.getFullYear() === hj.getFullYear() && a.orig.getMonth() === hj.getMonth() ? 'neste mês' : 'em ' + a.orig.toLocaleDateString('pt-BR', { month: 'long' }));
+      }
+      return textoAlteracao(a.orig, a.nova);
+    }
+    function fraseDaAlteracao(a) {
+      if (a.nova._semEnsaio) return 'Não haverá ensaio ' + (a.orig.getDay() === 0 || a.orig.getDay() === 6 ? 'no ' : 'na ') + dataPorExtenso(a.orig).toLowerCase() + ' às ' + horaTx(a.orig) + '.';
+      return fraseAlteracao(a.orig, a.nova);
     }
     function linhaAlteracao(a) {
       if (a.nova._semEnsaio) return { igreja: a.e.comum + (vazio(a.e.cidade) ? '' : ' – ' + a.e.cidade), era: dataCurta(a.orig) + ' às ' + horaTx(a.orig), agora: 'Não haverá ensaio', sem: true };
@@ -2143,17 +2161,18 @@
       responsaveis.appendChild(pessoaResp(e.regional, 'Encarregado Regional', 'regional'));
       responsaveis.appendChild(pessoaResp(e.examinadora, 'Examinadora', 'exam'));
 
-      var orig = e._inicio && e._inicio._original;
-      var semAntes = e._inicio && e._inicio._semEnsaioAntes;
+      // Todas as mudanças que ainda vão acontecer nesta igreja (aba Ocorrências): etiqueta + observação
+      var alts = alteracoesFuturas([e]).filter(function (a) { // só a mudança que mexe no próximo ensaio
+        if (!e._inicio) return false;
+        return a.nova._semEnsaio ? (e._inicio._semEnsaioAntes && +a.orig === +e._inicio._semEnsaioAntes) : +a.nova === +e._inicio;
+      });
       var detalhes = [];
-      if (semAntes) {
-        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor',
-          'Não haverá ensaio ' + (semAntes.getDay() === 0 || semAntes.getDay() === 6 ? 'no ' : 'na ') + dataPorExtenso(semAntes).toLowerCase() + ' às ' + horaTx(semAntes) +
-          '. O próximo será ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + horaTx(e._inicio) + '.')));
-      }
-      if (orig) {
-        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor',
-          fraseAlteracao(orig, e._inicio) + ' A mudança vale só para este ensaio; nos próximos meses volta ao normal.')));
+      if (alts.length) {
+        var frases = alts.map(fraseDaAlteracao);
+        var semAntes = e._inicio && e._inicio._semEnsaioAntes;
+        if (semAntes) frases.push('O próximo ensaio será ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + horaTx(e._inicio) + '.');
+        frases.push(alts.length > 1 ? 'As mudanças valem só para essas datas; os demais ensaios seguem o horário normal.' : 'A mudança vale só para este ensaio; os demais seguem o horário normal.');
+        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor', frases.join(' '))));
       }
       detalhes = detalhes.concat([
         itemDetalhe(ICONES.repetir, 'Quando acontece', el('div', 'det-valor', textoRegra(e))),
@@ -2162,20 +2181,14 @@
       ]);
       var nomeIgreja = e.comum + (e.cidade ? ' – ' + e.cidade : '');
       var etiquetaAlt = null;
-      if (semAntes) {
+      if (alts.length) {
         etiquetaAlt = el('div', 'etiquetas');
-        var hojeE = new Date();
-        var sx = el('span', 'etiqueta sem-ensaio');
-        sx.innerHTML = ICONES.relogio;
-        sx.appendChild(el('span', null, 'Sem ensaio ' + (semAntes.getFullYear() === hojeE.getFullYear() && semAntes.getMonth() === hojeE.getMonth() ? 'neste mês' : 'em ' + semAntes.toLocaleDateString('pt-BR', { month: 'long' }))));
-        etiquetaAlt.appendChild(sx);
-      }
-      if (orig) {
-        etiquetaAlt = etiquetaAlt || el('div', 'etiquetas');
-        var t = el('span', 'etiqueta alterado');
-        t.innerHTML = ICONES.relogio;
-        t.appendChild(el('span', null, textoAlteracao(orig, e._inicio)));
-        etiquetaAlt.appendChild(t);
+        alts.forEach(function (a) {
+          var t = el('span', 'etiqueta ' + (a.nova._semEnsaio ? 'sem-ensaio' : 'alterado'));
+          t.innerHTML = ICONES.relogio;
+          t.appendChild(el('span', null, etiquetaDaAlteracao(a)));
+          etiquetaAlt.appendChild(t);
+        });
       }
       var ev = e._inicio ? {
         titulo: 'Ensaio Local – ' + nomeIgreja,
@@ -3401,9 +3414,10 @@
         var quando = a.nova._semEnsaio ? a.orig : a.nova;
         return { _tipo: 'local', _alt: a, _inicio: quando, _aba: 0, comum: a.e.comum + ' (alteração)', cidade: a.e.cidade };
       });
-      // Reuniões e ensaios regionais: próximos 30 dias. Mudanças nos ensaios locais: todas as que ainda vão acontecer.
-      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio && it._inicio <= limite; })
+      // Tudo dos próximos 30 dias: reuniões, ensaios regionais e mudanças nos ensaios locais
+      PROXIMOS = reun.concat(regs).filter(function (it) { return it._aba === 0 && it._inicio; })
         .concat(alts)
+        .filter(function (it) { return it._inicio <= limite; })
         .sort(function (a, b) { return a._inicio - b._inicio; });
     }
     function carregarProximos() {
@@ -3434,10 +3448,8 @@
       if (it._alt) { // Ensaio Local com data alterada
         var a = it._alt, l = linhaAlteracao(a);
         tx.appendChild(el('b', null, 'Ensaio Local · ' + l.igreja));
-        tx.appendChild(el('span', null, a.nova._semEnsaio ? dataPorExtenso(a.orig) + ' · ' + horaTx(a.orig)
-          : 'Seria ' + dataCurta(a.orig) + ' às ' + horaTx(a.orig)));
-        var hj = new Date(), mesSem = a.orig.getFullYear() === hj.getFullYear() && a.orig.getMonth() === hj.getMonth() ? 'neste mês' : 'em ' + a.orig.toLocaleDateString('pt-BR', { month: 'long' });
-        var tag = el('small', 'prox-alt' + (l.sem ? ' sem' : ''), l.sem ? 'Não haverá ensaio ' + mesSem : l.agora);
+        tx.appendChild(el('span', null, 'Seria em ' + dataCurta(a.orig) + ' às ' + horaTx(a.orig)));
+        var tag = el('small', 'prox-alt' + (l.sem ? ' sem' : ''), l.sem ? 'Cancelado' : l.agora);
         tx.appendChild(tag);
         var verL = el('button', 'prox-ver', 'Ver detalhes ›'); verL.type = 'button';
         verL.addEventListener('click', function () { abrirEvento(a.e); });
@@ -3530,15 +3542,14 @@
     document.getElementById('btnDicas').addEventListener('click', function () {
       var lista = document.getElementById('listaDicas');
       lista.innerHTML = '';
-      var eventos = PROXIMOS.filter(function (it) { return !it._alt; }), mudancas = PROXIMOS.filter(function (it) { return it._alt; });
-      if (mudancas.length) {
-        lista.appendChild(el('h4', 'sino-sec', 'Mudanças nos Ensaios Locais'));
-        mudancas.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
-      }
-      if (eventos.length) {
-        lista.appendChild(el('h4', 'sino-sec', 'Nos próximos 30 dias'));
-        eventos.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
-      }
+      // Separado por categoria: Ensaios Locais (mudanças), Ensaios Regionais e Reuniões
+      [['local', 'Ensaios Locais'], ['regional', 'Ensaios Regionais'], ['reuniao', 'Reuniões']].forEach(function (cat) {
+        var itens = PROXIMOS.filter(function (it) { return it._tipo === cat[0]; });
+        if (!itens.length) return;
+        lista.appendChild(el('h4', 'sino-sec', cat[1]));
+        if (cat[0] === 'local') lista.appendChild(el('p', 'sino-nota', 'As mudanças a seguir valem apenas para o ensaio da data indicada. Os demais ensaios de cada localidade seguem a data e o horário normais.'));
+        itens.forEach(function (it) { lista.appendChild(linhaProximo(it)); });
+      });
       if (PROXIMOS.length) lista.appendChild(el('h4', 'sino-sec', 'Dicas rápidas'));
       DICAS.forEach(function (d, i) {
         var linha = el('div', 'dica surgir');
@@ -3625,7 +3636,7 @@
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
         '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Anciães Responsáveis</b>, <b>Secretários da Música</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Suporte</b>. Nos secretários, o botão verde <b>WhatsApp</b> abre a conversa direto.</li></ul>' },
       { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
-        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais e reuniões dos próximos 30 dias</b>, <b>todas as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
+        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) <b>dos próximos 30 dias</b>, separados por tipo, e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
         '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
       { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
         '<p>Nas telas de eventos (Todos, Ensaios Locais, Ensaios Regionais e Reuniões), toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
@@ -3645,7 +3656,7 @@
       { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', anim: 'localizacao', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. O Google Maps abre com o endereço da igreja.</p>' +
         '<p>Antes de abrir o mapa aparece um aviso; toque em <b>OK, abrir o mapa</b>.</p>' +
-        '<p>As localizações foram conferidas uma a uma. Em povoados pequenos, o mapa pode não achar a igreja exata. Em alguns lugares foi usado um <b>endereço bem próximo</b>, porque o Google Maps não encontra o da igreja: chegando lá, a igreja estará à vista.</p>' +
+        '<p>As localizações foram conferidas uma a uma. Em alguns lugares, o Google Maps não encontra o endereço exato da igreja; então, foi usado um <b>endereço bem próximo</b>. Chegando lá, a igreja estará à vista.</p>' +
         '<p>Se aparecer <b>“Aguardando endereço”</b>, a localização ainda não foi cadastrada.</p>' },
       { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', anim: 'agenda', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex agenda">Lembrar-me</span>. O evento já vai com nome, data, horário e local.</p>' +
