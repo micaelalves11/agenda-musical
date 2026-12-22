@@ -228,7 +228,19 @@
     .video-topo button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #FFF; font-size: 16px; cursor: pointer; }
     .video-palco { position: relative; flex: none; }
     .video-palco .cel-mock { position: absolute; left: 0; top: 0; transform-origin: top left; }
-    .video-legenda { min-height: 3.9em; margin: 12px 4px 8px; text-align: center; font-size: 15px; line-height: 1.35; color: #FFFFFF; }
+    .video-legenda { min-height: 3.1em; margin: 14px 4px 10px; width: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 800; font-size: 21px; line-height: 1.32; letter-spacing: -.01em; color: #FFFFFF; }
+    .video-legenda .lg-bloco { display: block; max-width: 330px; }
+    .video-legenda .lg-bloco.entra { animation: lgEntra .28s cubic-bezier(.2,.9,.3,1.2) both; }
+    .video-legenda .lg-p { display: inline-block; padding: 1px 5px; margin: 1px 0; border-radius: 8px; color: rgba(255,255,255,.38);
+      text-shadow: 0 2px 6px rgba(0,0,0,.45); transition: color .15s, background-color .15s, transform .15s; }
+    .video-legenda .lg-p.dita { color: #FFFFFF; }
+    .video-legenda .lg-p.atual { color: #FFFFFF; background: #0A91CC; transform: scale(1.08) rotate(-1deg); text-shadow: none; box-shadow: 0 4px 14px rgba(10,145,204,.45); }
+    .video-legenda .lg-p.destaque { color: #FFC83D; }
+    .video-legenda .lg-p.destaque.atual { color: #FFFFFF; background: #038B59; box-shadow: 0 4px 14px rgba(3,139,89,.45); }
+    .video-legenda .lg-aviso { font-size: 16px; font-weight: 700; color: rgba(255,255,255,.85); }
+    @keyframes lgEntra { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .video-legenda .lg-bloco.entra { animation: none; } .video-legenda .lg-p { transition: none; } }
     .video-barra { width: 100%; display: flex; gap: 4px; margin-bottom: 10px; }
     .video-barra .vb { flex: 1; height: 14px; padding: 5px 0; border: 0; background: none; cursor: pointer; }
     .video-barra .vb i { display: block; height: 4px; width: 0; border-radius: 2px; background: #FFFFFF; box-shadow: 0 0 0 100vmax rgba(255,255,255,.25) inset; }
@@ -3446,7 +3458,7 @@
     }
     if (window.speechSynthesis) { try { speechSynthesis.onvoiceschanged = function () { VP.voz = vozPt(); }; } catch (e) {} }
     function pararVideo() {
-      VP.timers.forEach(clearTimeout); VP.timers = [];
+      VP.timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); VP.timers = [];
       if (VP.arq) VP.arq.ontimeupdate = null;
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
     }
@@ -3471,6 +3483,52 @@
         speechSynthesis.speak(u);
       })();
       return estimado;
+    }
+    // Legenda animada: mostra poucas palavras por vez e acende a palavra que está sendo falada.
+    var PALAVRAS_DESTAQUE = /^(agenda|musical|sino|menu|lembrar-me|filtros?|pdf|ensaios?|reuni[õo]es|regional|regionais|locais|equipe|suporte|feriados?|hoje|contagem|músicos|notificações|calendário|instalar|app)$/i;
+    function partirLegenda(texto) {
+      var pal = texto.split(/\s+/).filter(Boolean), blocos = [], atual = [], letras = 0, total = 0;
+      pal.forEach(function (w, k) {
+        var peso = w.length + 1 + (/[.!?…]$/.test(w) ? 8 : /[,;:]$/.test(w) ? 4 : 0);
+        var limpa = w.replace(/[^\wÀ-ú-]/g, '');
+        atual.push({ w: w, ini: total, fim: total + peso, dest: PALAVRAS_DESTAQUE.test(limpa) });
+        total += peso; letras += w.length + 1;
+        var ultima = k === pal.length - 1;
+        if (ultima || (letras >= 26 && /[.!?,;:…]$/.test(w)) || letras >= 34) { blocos.push(atual); atual = []; letras = 0; }
+      });
+      return { blocos: blocos, total: total };
+    }
+    function legendaAnimada(texto, progresso) {
+      var caixa = document.getElementById('vLegenda'), L = partirLegenda(texto), blocoAtual = -1, spans = [];
+      caixa.innerHTML = '';
+      var tique = function () {
+        var pos = Math.max(0, Math.min(.999, progresso())) * L.total, b = 0;
+        while (b < L.blocos.length - 1 && pos >= L.blocos[b][L.blocos[b].length - 1].fim) b++;
+        if (b !== blocoAtual) {
+          blocoAtual = b; caixa.innerHTML = '';
+          var div = el('span', 'lg-bloco entra'); spans = [];
+          L.blocos[b].forEach(function (p, k) {
+            var sp = el('span', 'lg-p' + (p.dest ? ' destaque' : '')); sp.textContent = p.w;
+            div.appendChild(sp); if (k < L.blocos[b].length - 1) div.appendChild(document.createTextNode(' '));
+            spans.push(sp);
+          });
+          caixa.appendChild(div);
+        }
+        L.blocos[b].forEach(function (p, k) {
+          spans[k].classList.toggle('dita', pos >= p.fim);
+          spans[k].classList.toggle('atual', pos >= p.ini && pos < p.fim);
+        });
+      };
+      tique();
+      VP.timers.push(setInterval(function () { if (VP.tocando) tique(); }, 60));
+      return tique;
+    }
+    function avisoLegenda(texto) { document.getElementById('vLegenda').innerHTML = '<span class="lg-aviso"></span>'; document.querySelector('#vLegenda .lg-aviso').textContent = texto; }
+    function carregarFonteVideo() {
+      if (document.getElementById('fonteVideo')) return;
+      var l = document.createElement('link'); l.id = 'fonteVideo'; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap';
+      document.head.appendChild(l);
     }
     function montarPlayer() {
       var f = el('div', 'video-fundo'); f.id = 'fundoVideo'; f.setAttribute('aria-hidden', 'true');
@@ -3531,7 +3589,7 @@
       tela.innerHTML = '';
       cap.cenas.forEach(function (h) { var c = el('div', 'cena'); c.innerHTML = h; tela.appendChild(c); });
       var dedo = el('div', 'dedo'); tela.appendChild(dedo);
-      document.getElementById('vLegenda').textContent = cap.fala;
+      if (!tocar) legendaAnimada(cap.fala, function () { return 0; });
       var p = document.getElementById('vPlay'); p.textContent = VP.tocando ? '❚❚' : '▶'; p.setAttribute('aria-label', VP.tocando ? 'Pausar' : 'Continuar');
       atualizarBarra();
       var barraAtual = document.querySelector('#vBarra .vb.atual i');
@@ -3546,16 +3604,19 @@
         var a = VP.arq, ini = VP.ini[i], fim = fimDaParte(i);
         a.muted = VP.mudo;
         if (!continuar) { try { a.currentTime = ini; } catch (e) {} }
-        var tocar = a.play(); if (tocar && tocar.catch) tocar.catch(function () {});
+        var prom = a.play(); if (prom && prom.catch) prom.catch(function () {});
         a.ontimeupdate = function () {
           if (!VP.tocando || VP.i !== i) return;
           if (a.currentTime >= fim - 0.05 && i < CAPITULOS_VIDEO.length - 1) irPara(i + 1, true, true);
         };
         animarCenas(Math.max(1000, (fim - (continuar ? ini : (a.currentTime || ini))) * 1000));
+        legendaAnimada(cap.fala, function () { return (a.currentTime - ini) / Math.max(.5, fim - ini - PAUSA_ENTRE_PARTES * .6); });
         return;
       }
       var proximo = function () { VP.timers.push(setTimeout(function () { if (VP.i < CAPITULOS_VIDEO.length - 1) irPara(VP.i + 1, true); else terminarVideo(); }, 700)); };
-      animarCenas(falar(cap.fala, proximo));
+      var dur = falar(cap.fala, proximo), t0 = Date.now();
+      animarCenas(dur);
+      legendaAnimada(cap.fala, function () { return (Date.now() - t0) / dur; });
       function animarCenas(total) {
       if (barraAtual) { barraAtual.style.transition = 'none'; barraAtual.style.width = '0'; void barraAtual.offsetWidth; barraAtual.style.transition = 'width ' + (total / 1000) + 's linear'; barraAtual.style.width = '100%'; }
       var fatia = total / cenas.length;
@@ -3579,7 +3640,7 @@
       pararVideo(); VP.tocando = false; VP.i = CAPITULOS_VIDEO.length;
       if (VP.arq) VP.arq.pause();
       atualizarBarra();
-      document.getElementById('vLegenda').textContent = 'Fim! Toque em “Marcar como visto” ou assista de novo.';
+      avisoLegenda('Fim! Toque em “Marcar como visto” ou assista de novo.');
       var p = document.getElementById('vPlay'); p.textContent = '↻'; p.setAttribute('aria-label', 'Ver de novo');
     }
     function abrirVideo() {
@@ -3589,7 +3650,8 @@
       VP.fundo.classList.add('aberto'); VP.fundo.setAttribute('aria-hidden', 'false');
       document.body.classList.add('travado');
       ajustarPalco();
-      document.getElementById('vLegenda').textContent = 'Carregando…';
+      carregarFonteVideo();
+      avisoLegenda('Carregando…');
       carregarAudioVideo(function () { irPara(0, true); });
     }
     function fecharVideo() {
