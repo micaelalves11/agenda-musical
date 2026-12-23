@@ -850,6 +850,25 @@
     }
     [data-tema="escuro"] .etiqueta.contagem { background: rgba(202, 52, 56, .3); color: #FFFFFF; }
     .etiqueta svg { width: 13px; height: 13px; }
+    .btn-detalhes.chamar { color: #C26A00; }
+    [data-tema="escuro"] .btn-detalhes.chamar { color: #FFB561; }
+    .btn-detalhes.chamar span { animation: chamarTexto 1.6s ease-in-out infinite; }
+    .btn-detalhes .ponto-chamar { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #E07B00; flex: none; }
+    .btn-detalhes .ponto-chamar::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #E07B00; animation: chamarOnda 1.6s ease-out infinite; }
+    @keyframes chamarOnda { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+    @keyframes chamarTexto { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { .btn-detalhes.chamar span, .btn-detalhes .ponto-chamar::after { animation: none; } }
+    .obs-mudanca { margin: 2px 0 14px; padding: 12px 14px; border-radius: 14px; background: rgba(224, 123, 0, .1); border: 1px solid rgba(224, 123, 0, .35); }
+    [data-tema="escuro"] .obs-mudanca { background: rgba(224, 123, 0, .16); border-color: rgba(224, 123, 0, .45); }
+    .obs-mudanca.cancelado { background: rgba(202, 52, 56, .08); border-color: rgba(202, 52, 56, .35); }
+    [data-tema="escuro"] .obs-mudanca.cancelado { background: rgba(202, 52, 56, .18); border-color: rgba(202, 52, 56, .5); }
+    .obs-mud-tit { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: #A85A00; margin-bottom: 6px; }
+    [data-tema="escuro"] .obs-mud-tit { color: #FFB561; }
+    .obs-mudanca.cancelado .obs-mud-tit { color: #B02A2F; }
+    [data-tema="escuro"] .obs-mudanca.cancelado .obs-mud-tit { color: #FF9A9D; }
+    .obs-mud-tit svg { width: 17px; height: 17px; }
+    .obs-mudanca p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; color: var(--texto); }
+    .obs-mudanca .obs-mud-rodape { margin: 0; font-size: 12.5px; color: var(--suave); }
     .etiqueta.alterado { background: rgba(224, 123, 0, .14); color: #A85A00; }
     [data-tema="escuro"] .etiqueta.alterado { background: rgba(224, 123, 0, .25); color: #FFB561; }
     .etiqueta.sem-ensaio { background: rgba(202, 52, 56, .12); color: #B02A2F; }
@@ -1742,6 +1761,7 @@
       local: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-5h4v5"/></svg>',
       area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
       pessoas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></svg>',
+      alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
       nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
       pino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
       relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -1773,13 +1793,17 @@
     }
     function mesmoDia(a, b) { return a && b && iso(a) === iso(b); }
 
-    // "Domingo, 10 de janeiro de 2027"
+    // "Domingo, 10 de Janeiro de 2027"
     function dataPorExtenso(d) {
       if (!d) return 'Data a definir';
       var op = { weekday: 'long', day: '2-digit', month: 'long' };
       if (d.getFullYear() !== new Date().getFullYear()) op.year = 'numeric';
-      return capitalizar(d.toLocaleDateString('pt-BR', op));
+      return mesMaiusculo(capitalizar(d.toLocaleDateString('pt-BR', op)));
     }
+    var MESES_NOME = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    function mesNome(d) { return MESES_NOME[d.getMonth()]; }
+    // Nome do mês sempre com letra maiúscula ("10 de Janeiro")
+    function mesMaiusculo(t) { return String(t).replace(/(^|\s)(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/g, function (_, a, m) { return a + m.charAt(0).toUpperCase() + m.slice(1); }); }
     function nomeMes(d) { return capitalizar(d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })); }
 
     /* ============================================================
@@ -2317,6 +2341,16 @@
       btn.appendChild(el('span', null, 'Ver detalhes'));
       btn.insertAdjacentHTML('beforeend', ICONES.seta);
       card.appendChild(btn);
+      // Mudança ainda não vista: o botão pisca até a pessoa abrir os detalhes
+      if (opcoes.chamarDetalhes && !mudancaVista(opcoes.chamarDetalhes)) {
+        btn.classList.add('chamar');
+        btn.insertBefore(el('i', 'ponto-chamar'), btn.firstChild);
+        btn.addEventListener('click', function () {
+          marcarMudancaVista(opcoes.chamarDetalhes);
+          btn.classList.remove('chamar');
+          var pt = btn.querySelector('.ponto-chamar'); if (pt) pt.remove();
+        });
+      }
 
       var det = el('div', 'detalhes');
       var envolve = el('div');
@@ -2348,6 +2382,11 @@
       return card;
     }
 
+    function mudancasVistas() { try { return JSON.parse(localStorage.getItem('mudancas_vistas') || '[]'); } catch (e) { return []; } }
+    function mudancaVista(k) { return mudancasVistas().indexOf(k) >= 0; }
+    function marcarMudancaVista(k) {
+      try { var l = mudancasVistas(); if (l.indexOf(k) < 0) l.push(k); localStorage.setItem('mudancas_vistas', JSON.stringify(l.slice(-200))); } catch (e) {}
+    }
     function textoQuando(d, comHora) {
       if (!d) return 'Data a definir';
       return dataPorExtenso(d) + (comHora ? ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '');
@@ -2465,22 +2504,7 @@
       if (iso(original) === iso(nova)) return 'horario';
       return nova > original ? 'adiado' : 'antecipado';
     }
-    function textoAlteracao(original, nova) {
-      var t = tipoAlteracao(original, nova);
-      var o_que = t === 'adiado' ? 'Ensaio adiado' : t === 'antecipado' ? 'Ensaio antecipado' : 'Horário alterado';
-      var hoje = new Date();
-      var quando = nova.getFullYear() === hoje.getFullYear() && nova.getMonth() === hoje.getMonth() ? 'só neste mês'
-        : 'só em ' + nova.toLocaleDateString('pt-BR', { month: 'long' });
-      return o_que + ' ' + quando;
-    }
     function horaTx(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-    // Frase da observação: "Este ensaio seria X, mas foi adiado/antecipado para Y"
-    function fraseAlteracao(original, nova) {
-      var t = tipoAlteracao(original, nova);
-      if (t === 'horario') return 'O horário do ensaio de ' + dataPorExtenso(nova).toLowerCase() + ' foi alterado de ' + horaTx(original) + ' para ' + horaTx(nova) + '.';
-      return 'Este ensaio seria ' + dataPorExtenso(original).toLowerCase() + ' às ' + horaTx(original) + ', mas foi ' + (t === 'adiado' ? 'adiado' : 'antecipado') +
-        ' para ' + dataPorExtenso(nova).toLowerCase() + ' às ' + horaTx(nova) + '.';
-    }
     // Lista das alterações que ainda vão acontecer (para a impressão e o PDF)
     function alteracoesFuturas(locs) {
       var lista = [], hoje = new Date(); hoje.setHours(0, 0, 0, 0);
@@ -2504,16 +2528,26 @@
       return diaNoMes(d.getFullYear(), d.getMonth(), dia, pos) === d.getDate();
     }
     // Etiqueta curta de cada mudança: "Sem ensaio em janeiro", "Ensaio adiado só em fevereiro"…
+    // Etiqueta única: só avisa que houve mudança; o que mudou fica na observação ("Ver detalhes")
     function etiquetaDaAlteracao(a) {
-      if (a.nova._semEnsaio) {
-        var hj = new Date();
-        return 'Sem ensaio ' + (a.orig.getFullYear() === hj.getFullYear() && a.orig.getMonth() === hj.getMonth() ? 'neste mês' : 'em ' + a.orig.toLocaleDateString('pt-BR', { month: 'long' }));
-      }
-      return textoAlteracao(a.orig, a.nova);
+      var hj = new Date();
+      if (a.nova._semEnsaio) return 'Ensaio cancelado em ' + mesNome(a.orig);
+      return 'Mudança no ensaio de ' + mesNome(a.orig);
     }
-    function fraseDaAlteracao(a) {
-      if (a.nova._semEnsaio) return 'Não haverá ensaio ' + (a.orig.getDay() === 0 || a.orig.getDay() === 6 ? 'no ' : 'na ') + dataPorExtenso(a.orig).toLowerCase() + ' às ' + horaTx(a.orig) + '.';
-      return fraseAlteracao(a.orig, a.nova);
+    function diaCurto(d) { return NOMES_DIAS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+    // Texto claro da observação
+    function fraseMudanca(a, e) {
+      var mes = mesNome(a.orig);
+      if (a.nova._semEnsaio) {
+        return 'Não haverá ensaio em ' + mes + '. Ele seria ' + (a.orig.getDay() === 0 || a.orig.getDay() === 6 ? 'no ' : 'na ') + diaCurto(a.orig) + ', às ' + horaTx(a.orig) + '.' +
+          (e && e._inicio ? ' O próximo ensaio será ' + (e._inicio.getDay() === 0 || e._inicio.getDay() === 6 ? 'no ' : 'na ') + diaCurto(e._inicio) + ', às ' + horaTx(e._inicio) + '.' : '');
+      }
+      var art = function (d) { return d.getDay() === 0 || d.getDay() === 6 ? 'no ' : 'na '; };
+      if (iso(a.orig) === iso(a.nova)) {
+        return 'O ensaio ' + art(a.nova) + diaCurto(a.nova) + ', será às ' + horaTx(a.nova) + ', e não às ' + horaTx(a.orig) + '.';
+      }
+      return 'O ensaio de ' + mes + ' mudou de data. Ele seria ' + art(a.orig) + diaCurto(a.orig) + ', às ' + horaTx(a.orig) +
+        ', e agora será ' + art(a.nova) + diaCurto(a.nova) + ', às ' + horaTx(a.nova) + '.';
     }
     function linhaAlteracao(a) {
       if (a.nova._semEnsaio) return { igreja: a.e.comum + (vazio(a.e.cidade) ? '' : ' – ' + a.e.cidade), era: dataCurta(a.orig) + ' às ' + horaTx(a.orig), agora: 'Não haverá ensaio', sem: true };
@@ -2588,7 +2622,7 @@
         } else if (c.proximo && c.proximo.getMonth() === mesQueVem.getMonth() && c.proximo.getFullYear() === mesQueVem.getFullYear()) {
           o._situacao = { cor: 'laranja', texto: 'No próximo mês' };
         } else {
-          o._situacao = { cor: 'laranja', texto: c.proximo ? 'Só em ' + c.proximo.toLocaleDateString('pt-BR', { month: 'long' }) : 'Data a definir' };
+          o._situacao = { cor: 'laranja', texto: c.proximo ? 'Só em ' + mesNome(c.proximo) : 'Data a definir' };
         }
         o._encLocais = [e.encarregado1, e.encarregado2].filter(function (n) { return !vazio(n); });
         o._ordem = o._inicio ? o._inicio.getTime() : Infinity;
@@ -2598,6 +2632,12 @@
       });
     }
 
+    function alteracoesDoProximo(e) {
+      if (!e._inicio) return [];
+      return alteracoesFuturas([e]).filter(function (a) {
+        return a.nova._semEnsaio ? (e._inicio._semEnsaioAntes && +a.orig === +e._inicio._semEnsaioAntes) : +a.nova === +e._inicio;
+      });
+    }
     function cardEnsaio(e) {
       var responsaveis = el('div', 'resp-lista');
       e._encLocais.forEach(function (n) { responsaveis.appendChild(pessoaResp(n, 'Encarregado Local', 'local')); });
@@ -2605,18 +2645,21 @@
       responsaveis.appendChild(pessoaResp(e.regional, 'Encarregado Regional', 'regional'));
       responsaveis.appendChild(pessoaResp(e.examinadora, 'Examinadora', 'exam'));
 
-      // Todas as mudanças que ainda vão acontecer nesta igreja (aba Ocorrências): etiqueta + observação
-      var alts = alteracoesFuturas([e]).filter(function (a) { // só a mudança que mexe no próximo ensaio
-        if (!e._inicio) return false;
-        return a.nova._semEnsaio ? (e._inicio._semEnsaioAntes && +a.orig === +e._inicio._semEnsaioAntes) : +a.nova === +e._inicio;
-      });
+      // Mudanças da aba Ocorrências que mexem no próximo ensaio: etiqueta + observação
+      var alts = alteracoesDoProximo(e);
       var detalhes = [];
-      if (alts.length) {
-        var frases = alts.map(fraseDaAlteracao);
-        var semAntes = e._inicio && e._inicio._semEnsaioAntes;
-        if (semAntes) frases.push('O próximo ensaio será ' + dataPorExtenso(e._inicio).toLowerCase() + ' às ' + horaTx(e._inicio) + '.');
-        frases.push(alts.length > 1 ? 'As mudanças valem só para essas datas; os demais ensaios seguem o horário normal.' : 'A mudança vale só para este ensaio; os demais seguem o horário normal.');
-        detalhes.push(itemDetalhe(ICONES.nota, 'Observação', el('div', 'det-valor', frases.join(' '))));
+      var chaveMudanca = '';
+      var mudancas = alts.filter(function (a) { return !a.nova._semEnsaio; }); // cancelado: só a etiqueta
+      if (mudancas.length) {
+        var alts0 = alts; alts = mudancas;
+        var caixa = el('div', 'obs-mudanca');
+        var tit = el('div', 'obs-mud-tit'); tit.innerHTML = ICONES.alerta; tit.appendChild(el('span', null, 'Mudança neste ensaio'));
+        caixa.appendChild(tit);
+        alts.forEach(function (a) { caixa.appendChild(el('p', null, fraseMudanca(a, e))); });
+        caixa.appendChild(el('p', 'obs-mud-rodape', 'Nos outros meses, o ensaio continua no dia e horário de sempre.'));
+        detalhes.push(caixa);
+        chaveMudanca = e.comum + '|' + e.cidade + '|' + alts.map(function (a) { return iso(a.orig) + '>' + a.nova.getTime(); }).join(',');
+        alts = alts0;
       }
       detalhes = detalhes.concat([
         itemDetalhe(ICONES.repetir, 'Quando acontece', el('div', 'det-valor', textoRegra(e))),
@@ -2629,7 +2672,7 @@
         etiquetaAlt = el('div', 'etiquetas');
         alts.forEach(function (a) {
           var t = el('span', 'etiqueta ' + (a.nova._semEnsaio ? 'sem-ensaio' : 'alterado'));
-          t.innerHTML = ICONES.relogio;
+          t.innerHTML = ICONES.alerta;
           t.appendChild(el('span', null, etiquetaDaAlteracao(a)));
           etiquetaAlt.appendChild(t);
         });
@@ -2658,6 +2701,7 @@
         quando: e._inicio ? (e._ocorrencia ? '' : 'Próximo: ') + textoQuando(e._inicio, e._comHora) : 'Data a definir',
         selo: e._inicio ? seloTempo(e) : el('span', 'situacao cinza', e._situacao.texto),
         etiquetas: etiquetaAlt,
+        chamarDetalhes: chaveMudanca,
         detalhes: detalhes,
         botoes: botoesCard(e.mapa, ev, { coord: e.coord, busca: 'Congregação Cristã no Brasil ' + e.comum + (e.cidade ? ' ' + e.cidade : '') })
       });
@@ -3011,6 +3055,26 @@
     var DURACAO = { reuniao: DADOS.duracaoReuniao || 180, local: DADOS.duracaoLocal || 90, regional: DADOS.duracaoRegional || 130 };
     var ORDEM_DIA = function (v) { if (v === 'Feriados') return 98; var i = diaIndice(v); return i < 0 ? 99 : (i + 6) % 7; }; // segunda primeiro; "Feriados" no fim
     // Filtro "Dia da semana": além do dia, a opção "Feriados" (feriado nacional, Carnaval ou Corpus Christi)
+    // Filtro "Etiquetas": as mesmas etiquetas que aparecem nos cards
+    var ORDEM_ETIQUETAS = ['Em andamento', 'Hoje', 'Próximos 7 dias', 'Data alterada', 'Horário alterado', 'Ensaio cancelado', 'Feriado', 'Ponto Facultativo', 'Esporádico'];
+    function etiquetasDoItem(it) {
+      var l = [], agora = new Date();
+      if (it._inicio) {
+        if (it._comHora && emAndamento(it, agora)) l.push('Em andamento');
+        else if (mesmoDia(it._inicio, agora)) l.push('Hoje');
+        else if (it._inicio > agora && it._inicio - agora < 7 * 86400000) l.push('Próximos 7 dias');
+        var fer = feriadoDe(it._inicio);
+        if (fer) l.push(/^Feriado nacional/.test(fer.tipo) ? 'Feriado' : 'Ponto Facultativo');
+      }
+      if (it._tipo === 'local' || (!it._tipo && it.ocorrencias)) {
+        alteracoesDoProximo(it).forEach(function (a) {
+          l.push(a.nova._semEnsaio ? 'Ensaio cancelado' : iso(a.orig) === iso(a.nova) ? 'Horário alterado' : 'Data alterada');
+        });
+        if (it._situacao && it._situacao.texto === 'Esporádico') l.push('Esporádico');
+      }
+      return l;
+    }
+    var FILTRO_ETIQUETAS = { id: 'etiq', rotulo: 'Etiquetas', valores: etiquetasDoItem, ordem: function (v) { return ORDEM_ETIQUETAS.indexOf(v); } };
     function diaComFeriado(dia, it) { return [dia].concat(it._inicio && feriadoDe(it._inicio) ? ['Feriados'] : []); }
     var POR_HORA = function (v) { return parseHora(v) ? v : 'zz'; };
 
@@ -3040,6 +3104,7 @@
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de evento', valores: function (it) { return [TIPOS[it._tipo].rotulo]; },
             ordem: function (v) { return ['Reunião', 'Ensaio Local', 'Ensaio Regional'].indexOf(v); } },
+          FILTRO_ETIQUETAS,
           { id: 'conv', rotulo: 'Convocados', valores: convocadosTodos,
             ordem: function (v) { return v === MUSICOS ? ' ' : semAcento(v); } },
           { id: 'data', rotulo: 'Data', tipo: 'data' },
@@ -3070,6 +3135,7 @@
         seletores: [SEL_REGIAO],
         filtros: [
           { id: 'tipo', rotulo: 'Tipo de reunião', valores: function (r) { return [r.tipo]; } },
+          FILTRO_ETIQUETAS,
           { id: 'data', rotulo: 'Data', tipo: 'data' },
           { id: 'hora', rotulo: 'Horário', valores: function (r) { return [r.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
@@ -3095,6 +3161,7 @@
         principais: ['data', 'cidade', 'dia'],
         seletores: [SEL_REGIAO],
         filtros: [
+          FILTRO_ETIQUETAS,
           { id: 'data', rotulo: 'Data', tipo: 'data' },
           { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return diaComFeriado(e._diaSemana, e); }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
@@ -3125,6 +3192,7 @@
               return [/^Só em|No próximo/.test(t) ? 'Nos próximos meses' : t];
             },
             ordem: function (v) { return ['Ainda neste mês', 'Nos próximos meses', 'Esporádico', 'Data a definir'].indexOf(v); } },
+          FILTRO_ETIQUETAS,
           { id: 'dia', rotulo: 'Dia da semana', valores: function (e) { return diaComFeriado(e.dia, e); }, ordem: ORDEM_DIA },
           { id: 'hora', rotulo: 'Horário', valores: function (e) { return [e.hora || 'Sem horário']; }, ordem: POR_HORA },
           { id: 'semana', rotulo: 'Semana do mês', valores: function (e) { return [e.posicao]; },
@@ -3389,7 +3457,7 @@
     function msCard(o) {
       o = o || {};
       return '<div class="ms-card"><div class="ms-card-cab"><b>' + (o.nome || 'Central') + '</b><span class="ms-selo">' + (o.selo || 'Faltam 12 dias') + '</span></div>' +
-        '<div class="ms-cid">' + (o.cidade || 'Resplendor') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Domingo, 03 de janeiro · 09:30') + '</div>' +
+        '<div class="ms-cid">' + (o.cidade || 'Resplendor') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Domingo, 03 de Janeiro · 09:30') + '</div>' +
         (o.relatorio ? '<div class="ms-btn verde' + (o.relatorio === 'alvo' ? ' alvo' : '') + '">' + MS.doc + 'Contagem de Músicos</div>' : '') +
         (o.aberto ? '<div class="ms-det"><div><small>Setor</small>Setor 3</div><div><small>Encarregado Regional</small>Fulano de Tal</div></div>' +
           '<div class="ms-btn' + (o.alvoLocal ? ' alvo' : '') + '" style="background:#34A853">' + MS.pino + 'Localização</div>' +
@@ -3409,7 +3477,7 @@
       var itens = [['atualizar', 'Atualizar dados'], ['tema', 'Tema escuro'], ['sec', 'Equipe Musical'], ['rel', 'Contagem de Músicos']];
       return '<div class="ms-menu">' + itens.map(function (i) { return '<div' + (i[0] === alvo ? ' class="alvo"' : '') + '><i></i>' + i[1] + '</div>'; }).join('') + '</div>';
     }
-    function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
+    function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de Janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
 
     var ROTEIROS = {
       detalhes: { passos: ['Toque em <b>Ver detalhes</b> no card do evento.', 'Aparecem o setor, os responsáveis e os botões.'],
@@ -3434,7 +3502,7 @@
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 0, 1) + msCard() + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('cal') + '</div>',
           msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div>',
-          msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
+          msTopo() + '<div class="ms-corpo"><div class="ms-modos"><span>Listagem</span><span class="on">Calendário</span></div>' + msCalendario() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Domingo, 17 de Janeiro</b>' + msCard({ cidade: 'Itanhomi', data: 'Domingo, 17 de Janeiro · 09:30', selo: 'Faltam 28 dias' }) + '</div>'] },
       relatorio: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Contagem de Músicos</b>.', 'Toque no botão verde do ensaio.', 'O relatório do ensaio abre.'],
         cenas: [msTopo(1) + msLista(),
           msTopo() + msLista() + msMenu('rel'),
@@ -3515,7 +3583,7 @@
       if (o.selo2) selo = '<span class="v-selos">' + selo + '<span class="ms-selo" style="background:#EFE7FF;color:#5B34B5">' + o.selo2 + '</span></span>';
       return '<div class="ms-card"' + (o.tipo ? ' style="border-left:3px solid ' + o.cor + '"' : '') + '>' + (o.tipo ? '<div class="v-tipo" style="color:' + o.cor + '">● ' + o.tipo + '</div>' : '') +
         '<div class="ms-card-cab"><b>' + (o.nome || 'Turmalina') + '</b>' + selo + '</div>' +
-        '<div class="ms-cid">' + (o.cidade || 'Governador Valadares') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Próximo: Sábado, 02 de janeiro · 17:00') + '</div>' +
+        '<div class="ms-cid">' + (o.cidade || 'Governador Valadares') + '</div><div class="ms-data">' + MS.cal + (o.data || 'Próximo: Sábado, 02 de Janeiro · 17:00') + '</div>' +
         (o.tag ? '<div class="v-tag" style="background:' + (o.tagFundo || 'rgba(224,123,0,.14)') + ';color:' + (o.tagCor || '#A85A00') + '">' + o.tag + '</div>' : '') +
         (o.aberto ? '<div class="ms-det"><div><small>Quando acontece</small>Todo 1º sábado do mês, às 17:00</div><div><small>Setor</small>Santa Rita</div>' +
           '<div class="v-resp"><span style="background:#0A91CC">DK</span>Dyllam Klysman<small>Encarregado Local</small></div>' +
@@ -3555,7 +3623,7 @@
     }
     function vLembrar(meses) {
       if (!meses) return vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Lembrar-me</b>' +
-        '<div class="v-op alvo"><b>Próximo ensaio</b><small>Sábado, 02 de janeiro de 2027 · 17:00</small></div><div class="v-op"><b>Escolher outro mês</b><small>Para ensaios dos meses seguintes</small></div></div>';
+        '<div class="v-op alvo"><b>Próximo ensaio</b><small>Sábado, 02 de Janeiro de 2027 · 17:00</small></div><div class="v-op"><b>Escolher outro mês</b><small>Para ensaios dos meses seguintes</small></div></div>';
       var m = ['Jan 02', 'Fev 06', 'Mar 06', 'Abr 03', 'Mai 01', 'Jun 05', 'Jul 03', 'Ago 07', 'Set 04', 'Out 02', 'Nov 06', 'Dez 04'];
       return vTopo() + '<div class="ms-corpo">' + vCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Escolha o mês e o ano</b><div class="v-ano">‹ <b>2027</b> ›</div><div class="v-meses">' +
         m.map(function (x, i) { return '<span class="' + (i === 3 ? 'on alvo' : '') + '"><b>' + x.split(' ')[0] + '</b>' + x.split(' ')[1] + '/' + ('0' + (i + 1)).slice(-2) + '</span>'; }).join('') +
@@ -3566,21 +3634,21 @@
       { fala: 'A paz de Deus! Esta é a nova Agenda Musical da Regional Governador Valadares. Em poucos minutos, você vai conhecer tudo o que ela faz.',
         cenas: ['<div class="v-abertura"><div class="v-logo"><svg viewBox="0 0 64 64"><use href="#logoSimbolo"/></svg></div><b>Agenda Musical</b><span>Regional Governador Valadares</span><small>Ano 2027</small></div>'] },
       { fala: 'Na página inicial, escolha o que quer ver: todos os eventos juntos, os ensaios locais, os ensaios regionais ou as reuniões.',
-        cenas: [vHome('locais'), vTopo() + '<div class="ms-corpo">' + vTitulo('Ensaios Locais', 'Sempre com a data do próximo ensaio') + msBusca() + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
+        cenas: [vHome('locais'), vTopo() + '<div class="ms-corpo">' + vTitulo('Ensaios Locais', 'Sempre com a data do próximo ensaio') + msBusca() + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de Janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
       { fala: 'Cada evento aparece num card, com a data, o horário e quanto tempo falta. Toque em Ver detalhes para ver como o ensaio acontece, o setor, os encarregados e a examinadora.',
-        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vCard({ alvoVer: 1 }) + vCard({ nome: 'Penha', data: 'Próximo: Domingo, 17 de janeiro · 17:00', selo: 'Faltam 26 dias' }) + '</div>',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vCard({ alvoVer: 1 }) + vCard({ nome: 'Penha', data: 'Próximo: Domingo, 17 de Janeiro · 17:00', selo: 'Faltam 26 dias' }) + '</div>',
           vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div>'] },
       { fala: 'As etiquetas coloridas avisam o que é importante: evento em andamento, a contagem das últimas horas, feriado, e mudanças de data, como ensaio adiado, antecipado ou cancelado.',
         cenas: [vTopo() + '<div class="ms-corpo">' +
           vCard({ tipo: 'Reunião', cor: '#038B59', nome: 'Reunião Musical Regional', cidade: 'Central – Gov. Valadares', data: 'Sábado, 13 de março · 14:00', selo: '● Em andamento', seloCor: '#038B59', semVer: 1 }) +
           vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 07 de março · 09:30', selo: 'Em 05:20:10', seloCor: '#1F6FC4', semVer: 1 }) +
-          vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Ensaio adiado só em janeiro', semVer: 1 }) +
-          vCard({ nome: 'Central', cidade: 'Marilac', data: 'Próximo: Sábado, 02 de janeiro · 17:00', selo: 'Faltam 11 dias', selo2: 'Feriado', tag: 'Sem ensaio em fevereiro', tagFundo: 'rgba(202,52,56,.12)', tagCor: '#B02A2F', semVer: 1 }) + '</div>'] },
+          vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de Janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Mudança no ensaio de Janeiro', semVer: 1 }) +
+          vCard({ nome: 'Central', cidade: 'Marilac', data: 'Próximo: Sábado, 02 de Janeiro · 17:00', selo: 'Faltam 11 dias', selo2: 'Feriado', tag: 'Sem ensaio em fevereiro', tagFundo: 'rgba(202,52,56,.12)', tagCor: '#B02A2F', semVer: 1 }) + '</div>'] },
       { fala: 'Logo abaixo da busca fica a região. Nos ensaios locais, toque no nome do setor, como Santa Rita, Centro ou Vila Isa. Se não couber na tela, é só passar o dedo para o lado.',
         cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('alvo') + vCard({ nome: 'Central', cidade: 'Marilac' }) + '</div>',
-          vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('on') + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
+          vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('on') + vCard() + vCard({ nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de Janeiro · 17:00', selo: 'Faltam 19 dias' }) + '</div>'] },
       { fala: 'Para achar uma igreja ou cidade, use a busca. Em Opções, toque em Filtros. Em cada filtro, toque em Selecionar, marque as opções e confirme no OK. No fim, toque em Mostrar.',
-        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi', 0, 1) + vCard({ nome: 'Central', cidade: 'Itanhomi', data: 'Próximo: Sexta-feira, 22 de janeiro · 19:30', selo: 'Faltam 31 dias' }) + '</div>',
+        cenas: [vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi', 0, 1) + vCard({ nome: 'Central', cidade: 'Itanhomi', data: 'Próximo: Sexta-feira, 22 de Janeiro · 19:30', selo: 'Faltam 31 dias' }) + '</div>',
           vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + msOpcoes('filtros') + '</div>',
           vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Filtros</b><div class="v-cf"><span>Tipo de evento<small>Todos</small></span><em>Selecionar</em></div><div class="v-cf"><span>Dia da semana<small>Todos</small></span><em class="alvo">Selecionar</em></div><div class="v-cf"><span>Cidade<small>Todas as cidades</small></span><em>Selecionar</em></div></div>',
           vTopo() + '<div class="ms-corpo">' + msBusca('Itanhomi') + '</div><div class="m-escuro"></div><div class="ms-painel"><b>‹ Dia da semana</b><div class="ms-chips"><span>Todos</span><span>Sexta-feira 2</span><span class="on">Sábado 4</span><span>Domingo 1</span><span>Feriados 1</span></div><div class="ms-mostrar alvo">OK · 4 resultados</div></div>'] },
