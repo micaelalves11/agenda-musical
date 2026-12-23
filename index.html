@@ -382,6 +382,21 @@
     .ms-escuro-tudo .m-status { background: #141619; }
     .ms-escuro-tudo .ms-card, .ms-escuro-tudo .ms-campo, .ms-escuro-tudo .ms-filtros, .ms-escuro-tudo .ms-pill, .ms-escuro-tudo .ms-redondo { border-color: #2E3037; background: #1E2025; }
     .ms-escuro-tudo .ms-data, .ms-escuro-tudo .ms-campo b { color: #FFF; } .ms-escuro-tudo .ms-ver { border-color: #2E3037; color: #678CE7; }
+    .ms-esc { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); background: #FFF; border-radius: 14px; padding: 10px 9px 8px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+    .ms-esc > b { display: block; font-size: 10.5px; }
+    .ms-esc > small { display: block; font-size: 7.5px; color: #5B6B7D; margin: 2px 0 7px; }
+    .ms-esc-lista { border: 1px solid #E3E7EE; border-radius: 10px; overflow: hidden; text-align: left; }
+    .ms-esc-lista div { display: flex; align-items: center; gap: 7px; padding: 6px 7px; font-size: 9px; font-weight: 700; color: #000; }
+    .ms-esc-lista div + div { border-top: 1px solid #E3E7EE; }
+    .ms-esc-lista img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #FFF; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+    .ms-esc-lista em { margin-left: auto; font-style: normal; color: #9BA1A8; font-size: 11px; }
+    .ms-esc-lista small { display: block; font-weight: 400; font-size: 7px; color: #5B6B7D; }
+    .ms-obs { margin-top: 6px; padding: 6px 7px; border-radius: 8px; background: rgba(224,123,0,.1); border: 1px solid rgba(224,123,0,.35); font-size: 7.5px; line-height: 1.4; color: #1E2025; }
+    .ms-obs b { display: block; color: #A85A00; font-size: 8px; margin-bottom: 2px; }
+    .ms-ver.chamar { color: #C26A00; }
+    .ms-ver.chamar::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #E07B00; margin-right: 4px; vertical-align: 1px; box-shadow: 0 0 0 0 rgba(224,123,0,.6); animation: msPulso 1.4s ease-out infinite; }
+    @keyframes msPulso { to { box-shadow: 0 0 0 6px rgba(224,123,0,0); } }
+    .ms-nome-pdf { margin: 6px 0 2px; padding: 6px 7px; border: 1px solid #D4D9E2; border-radius: 8px; font-size: 8.5px; text-align: left; }
     .ms-painel { position: absolute; left: 0; right: 0; bottom: 0; background: #FFF; border-radius: 14px 14px 0 0; padding: 10px; }
     .ms-painel > b { display: block; text-align: center; font-size: 10.5px; margin-bottom: 6px; }
     .ms-painel small { display: block; font-size: 7.5px; font-weight: 700; color: #5B6B7D; margin: 6px 0 3px; }
@@ -2554,7 +2569,7 @@
       var t = tipoAlteracao(a.orig, a.nova);
       return { igreja: a.e.comum + (vazio(a.e.cidade) ? '' : ' – ' + a.e.cidade),
         era: dataCurta(a.orig) + ' às ' + horaTx(a.orig),
-        agora: (t === 'adiado' ? 'Adiado para ' : t === 'antecipado' ? 'Antecipado para ' : 'Novo horário: ') + (t === 'horario' ? horaTx(a.nova) : dataCurta(a.nova) + ' às ' + horaTx(a.nova)) };
+        agora: t === 'horario' ? 'Novo horário: ' + horaTx(a.nova) : 'Nova data: ' + dataCurta(a.nova) + ' às ' + horaTx(a.nova) };
     }
 
     // Ensaio esporádico: as datas vêm só da aba "Ocorrências" (nova_data + novo_horario)
@@ -3479,17 +3494,39 @@
     }
     function msLista() { return '<div class="ms-corpo">' + msBusca() + msCard() + msCard({ cidade: 'Tarumirim', data: 'Sábado, 09 de Janeiro · 19:30', selo: 'Faltam 18 dias' }) + '</div>'; }
 
+    function msEscolha(titulo, sub, itens, alvo) {
+      return '<div class="m-escuro"></div><div class="ms-esc"><b>' + titulo + '</b><small>' + sub + '</small><div class="ms-esc-lista">' +
+        itens.map(function (it, i) { return '<div' + (i === alvo ? ' class="alvo"' : '') + '><img alt="" src="' + it[0] + '"><span>' + it[1] + '<small>' + it[2] + '</small></span><em>›</em></div>'; }).join('') +
+        '</div></div>';
+    }
+    function msCardMudanca(o) {
+      o = o || {};
+      return '<div class="ms-card"><div class="ms-card-cab"><b>Turmalina</b><span class="ms-selo">Faltam 17 dias</span></div>' +
+        '<div class="ms-cid">Governador Valadares</div><div class="ms-data">' + MS.cal + 'Próximo: Sábado, 09 de Janeiro · 17:00</div>' +
+        '<div class="v-tag" style="background:rgba(224,123,0,.14);color:#A85A00">ⓘ Mudança no Ensaio de Janeiro</div>' +
+        (o.aberto ? '<div class="ms-obs"><b>ⓘ Mudança neste Ensaio</b>O ensaio de Janeiro mudou de data. Ele seria no sábado, 02/01, às 17:00, e agora será no sábado, 09/01, às 17:00.</div>' +
+          '<div class="ms-det"><div><small>Quando acontece</small>Todo 1º sábado do mês, às 17:00</div></div>'
+          : '<div class="ms-ver chamar' + (o.alvoVer ? ' alvo' : '') + '">Ver detalhes ⌄</div>') + '</div>';
+    }
+    function msOpcoesPdf() {
+      return '<div class="ms-op"><div class="ms-modos"><span class="on">Listagem</span><span>Calendário</span></div><div class="ms-op-bt"><span>Filtros</span><span class="alvo">Baixar PDF</span></div></div>';
+    }
     var ROTEIROS = {
       detalhes: { passos: ['Toque em <b>Ver detalhes</b> no card do evento.', 'Aparecem o setor, os responsáveis e os botões.'],
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + msCard({ cidade: 'Tarumirim' }) + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ aberto: 1 }) + '</div>'] },
-      localizacao: { passos: ['Abra os detalhes do evento.', 'Toque no botão verde <b>Localização</b>.', 'O mapa abre com o caminho até a igreja.'],
+      localizacao: { passos: ['Abra os detalhes do evento.', 'Toque no botão verde <b>Localização</b>.', 'Escolha <b>Google Maps</b> ou <b>Waze</b>.', 'O app abre com o caminho até a igreja.'],
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoLocal: 1 }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1 }) + '</div>' +
+            msEscolha('Como chegar', 'Escolha o app para abrir a localização', [[LOGO_GOOGLE_MAPS, 'Google Maps', 'Mapa e rota até a igreja'], [LOGO_WAZE, 'Waze', 'Navegação com trânsito ao vivo']], 1),
           '<div class="ms-mapa"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span class="pino">' + MS.pino + '</span><span class="ms-mapa-tag">Central · Resplendor</span></div>'] },
-      agenda: { passos: ['Abra os detalhes do evento.', 'Toque no botão azul <b>Lembrar-me</b>.', 'Na agenda do celular, toque em <b>Adicionar</b> (ou Salvar).', 'Pronto: o evento fica salvo com aviso.'],
+      agenda: { passos: ['Abra os detalhes do evento.', 'Toque no botão azul <b>Lembrar-me</b>.', 'Nos ensaios locais, escolha o <b>próximo ensaio</b> ou outro mês.', 'No iPhone, escolha <b>Calendário</b> ou <b>Google Agenda</b>.', 'Toque em <b>Adicionar</b> (ou Salvar).', 'Pronto: o evento fica salvo com aviso.'],
         cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ alvoVer: 1 }) + '</div>',
           msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1, alvoAgenda: 1 }) + '</div>',
+          vLembrar(),
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardAberto({ aberto: 1 }) + '</div>' +
+            msEscolha('Salvar na agenda', 'Escolha onde quer guardar o lembrete', [[LOGO_CAL_IPHONE, 'Calendário', 'Agenda do próprio iPhone'], [LOGO_GOOGLE_AGENDA, 'Google Agenda', 'Na sua conta do Google']], 0),
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-agenda-cab"><span>Cancelar</span><b>Novo evento</b><span class="alvo">Adicionar</span></div><div class="ms-agenda-campo">Ensaio Local · Central</div><div class="ms-agenda-campo">Resplendor</div><div class="ms-agenda-campo">Dom, 03 jan · 09:30 – 11:00</div></div>',
           '<div class="m-status"></div><div class="ms-agenda"><div class="ms-ok">' + MS.check + '<b>Evento salvo na agenda</b></div></div>'] },
       buscar: { passos: ['Digite o nome da igreja ou da cidade na <b>busca</b>.', 'Ou toque em <b>Opções</b>.', 'Toque em <b>Filtros</b>.', 'No filtro, toque em <b>Selecionar</b>, escolha e toque em <b>OK</b>. Depois, <b>Mostrar</b>.', 'A lista mostra só o que você escolheu.'],
@@ -3506,8 +3543,25 @@
       relatorio: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Contagem de Músicos</b>.', 'Toque no botão verde do ensaio.', 'O relatório do ensaio abre.'],
         cenas: [msTopo(1) + msLista(),
           msTopo() + msLista() + msMenu('rel'),
-          msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de outubro · 09:30' }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCard({ relatorio: 'alvo', selo: 'Realizado', data: 'Domingo, 25 de Outubro · 09:30' }) + '</div>',
           '<div class="m-status"></div><div class="ms-doc"><b>Relatório do Ensaio Regional</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
+      mudancas: { passos: ['O card mostra a etiqueta <b>Mudança no Ensaio de [Mês]</b> e o <b>Ver detalhes</b> pisca: toque nele.', 'O quadro <b>Mudança neste Ensaio</b> explica a data e o horário novos.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca() + msCardMudanca({ alvoVer: 1 }) + msCard({ cidade: 'Governador Valadares', nome: 'Santa Rita', data: 'Próximo: Domingo, 10 de Janeiro · 17:00' }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardMudanca({ aberto: 1 }) + '</div>'] },
+      etiquetas: { passos: ['Toque em <b>Opções</b>, ao lado da busca.', 'Toque em <b>Filtros</b>.', 'Em <b>Etiquetas</b>, marque as que quiser (ex.: Data alterada) e toque em <b>OK</b>.', 'A lista mostra só esses eventos.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('', 0, 1) + msCard() + msCard({ cidade: 'Tarumirim' }) + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msOpcoes('filtros') + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Etiquetas</b><div class="ms-chips"><span>Todos</span><span>Hoje 1</span><span>Próximos 7 dias 2</span><span class="on">Data alterada 3</span><span>Horário alterado 1</span><span>Ensaio cancelado 1</span><span>Feriado 1</span><span>Ponto Facultativo 1</span></div><div class="ms-mostrar alvo">OK · 3 resultados</div></div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca() + msCardMudanca() + '</div>'] },
+      sino: { passos: ['Toque no <b>sino laranja</b>, no topo.', 'Veja os ensaios regionais, as reuniões e as mudanças nos ensaios locais dos próximos 30 dias.'],
+        cenas: [vTopo('sino') + '<div class="ms-corpo">' + msBusca() + vCard() + '</div>', vSino()] },
+      equipe: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Equipe Musical</b>.', 'Veja anciães, encarregados, examinadoras e secretários.'],
+        cenas: [msTopo(1) + msLista(), msTopo() + msLista() + vMenu('eq'), vEquipe()] },
+      pdf: { passos: ['Toque em <b>Opções</b>, ao lado da busca.', 'Toque em <b>Baixar PDF</b>.', 'Se a lista estiver filtrada, dê um nome ao arquivo e confirme.', 'O PDF fica pronto para salvar ou enviar.'],
+        cenas: [msTopo() + '<div class="ms-corpo">' + msBusca('Santa Rita', 0, 1) + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Santa Rita') + msOpcoesPdf() + msCard() + '</div>',
+          msTopo() + '<div class="ms-corpo">' + msBusca('Santa Rita') + msCard() + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Nome do PDF</b><div class="ms-nome-pdf">Ensaios Locais - Santa Rita</div><div class="ms-mostrar alvo">Baixar PDF</div></div>',
+          '<div class="m-status"></div><div class="ms-doc"><b>Ensaios Locais · Santa Rita</b><i></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i><i></i><i style="width:40%"></i></div>'] },
       atualizar: { passos: ['Toque no <b>menu ☰</b>, no canto de cima.', 'Toque em <b>Atualizar dados</b>.', 'Aparece “Informações atualizadas”.'],
         cenas: [msTopo(1) + msLista(), msTopo() + msLista() + msMenu('atualizar'),
           msTopo() + msLista() + '<div class="ms-toast">Informações atualizadas</div>'] },
@@ -3617,9 +3671,9 @@
     }
     function vSino() {
       return vTopo() + '<div class="ms-corpo">' + vCard() + '</div><div class="m-escuro"></div><div class="ms-painel v-sino"><b>Notificações</b>' +
-        '<small>Ensaios Locais</small><div class="v-not"><i style="background:#033D60"></i><div>Central – São José da Safira<em>Seria em Sex, 01/01 · Adiado para 08/01</em></div></div>' +
-        '<small>Ensaios Regionais</small><div class="v-not"><i style="background:#CA3438"></i><div>Central – Governador Valadares<em>Domingo, 07 de março · 09:30</em></div></div>' +
-        '<small>Reuniões</small><div class="v-not"><i style="background:#038B59"></i><div>Reunião Musical Regional<em>Sábado, 13 de março · 14:00</em></div></div></div>';
+        '<small>Ensaios Locais</small><div class="v-not"><i style="background:#033D60"></i><div>Central – São José da Safira<em>Seria em Sex, 01/01 · Nova data: 08/01</em></div></div>' +
+        '<small>Ensaios Regionais</small><div class="v-not"><i style="background:#CA3438"></i><div>Central – Governador Valadares<em>Domingo, 07 de Março · 09:30</em></div></div>' +
+        '<small>Reuniões</small><div class="v-not"><i style="background:#038B59"></i><div>Reunião Musical Regional<em>Sábado, 13 de Março · 14:00</em></div></div></div>';
     }
     function vLembrar(meses) {
       if (!meses) return vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div><div class="m-escuro"></div><div class="ms-painel"><b>Lembrar-me</b>' +
@@ -3640,8 +3694,8 @@
           vTopo() + '<div class="ms-corpo">' + vCard({ aberto: 1 }) + '</div>'] },
       { fala: 'As etiquetas coloridas avisam o que é importante: evento em andamento, a contagem das últimas horas, feriado, e mudanças de data, como ensaio adiado, antecipado ou cancelado.',
         cenas: [vTopo() + '<div class="ms-corpo">' +
-          vCard({ tipo: 'Reunião', cor: '#038B59', nome: 'Reunião Musical Regional', cidade: 'Central – Gov. Valadares', data: 'Sábado, 13 de março · 14:00', selo: '● Em andamento', seloCor: '#038B59', semVer: 1 }) +
-          vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 07 de março · 09:30', selo: 'Em 05:20:10', seloCor: '#1F6FC4', semVer: 1 }) +
+          vCard({ tipo: 'Reunião', cor: '#038B59', nome: 'Reunião Musical Regional', cidade: 'Central – Gov. Valadares', data: 'Sábado, 13 de Março · 14:00', selo: '● Em andamento', seloCor: '#038B59', semVer: 1 }) +
+          vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 07 de Março · 09:30', selo: 'Em 05:20:10', seloCor: '#1F6FC4', semVer: 1 }) +
           vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de Janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Mudança no Ensaio de Janeiro', semVer: 1 }) +
           vCard({ nome: 'Central', cidade: 'Marilac', data: 'Próximo: Sábado, 02 de Janeiro · 17:00', selo: 'Faltam 11 dias', selo2: 'Feriado', tag: 'Sem ensaio em fevereiro', tagFundo: 'rgba(202,52,56,.12)', tagCor: '#B02A2F', semVer: 1 }) + '</div>'] },
       { fala: 'Logo abaixo da busca fica a região. Nos ensaios locais, toque no nome do setor, como Santa Rita, Centro ou Vila Isa. Se não couber na tela, é só passar o dedo para o lado.',
@@ -4558,12 +4612,13 @@
       { cor: '#0A91CC', ic: ICONES.calendario, p: 'O que tem na página inicial?', r:
         '<ul><li><b>Todos:</b> todos os eventos juntos (ensaios locais, ensaios regionais e reuniões).</li>' +
         '<li><b>Ensaios Locais</b>, <b>Ensaios Regionais</b> e <b>Reuniões:</b> cada tipo de evento separado.</li>' +
-        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Equipe Musical</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b> e <b>Instalar o app</b>.</li>' +
+        '<li><b>Menu ☰</b> (canto superior direito): <b>Atualizar dados</b>, <b>Tema</b>, <b>Equipe Musical</b>, <b>Contagem de Músicos</b>, <b>Imprimir Agenda</b>, <b>Compartilhar Agenda</b>, <b>Instalar o app</b> e <b>Vídeo de Apresentação</b>.</li>' +
         '<li><b>Botão “? Suporte”</b> (canto inferior direito, em qualquer tela): abre esta ajuda.</li></ul>' },
-      { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', r:
-        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais</b> (adiado, antecipado, novo horário ou sem ensaio) <b>dos próximos 30 dias</b>, separados por tipo, e dicas rápidas de uso. Quando ele pisca com um número, há novidades.</p>' +
-        '<p>Quando há eventos novos, o sino <b>pulsa com o número de eventos</b> até você abrir. Depois de lidos, eles continuam guardados no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' },
-      { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', r:
+      { cor: '#E07B00', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 11c0 3.6.9 5.5 2.1 6.6.5.5.2 1.4-.5 1.4H3.9c-.7 0-1-.9-.5-1.4C4.6 16.5 5.5 14.6 5.5 11a6.5 6.5 0 0 1 5-6.4V4A1.5 1.5 0 0 1 12 2.5zM9.5 20.5h5a2.5 2.5 0 0 1-5 0z"/></svg>', p: 'Para que serve o sino laranja?', anim: 'sino', r:
+        '<p>O <b>sino</b> no topo mostra os <b>ensaios regionais, as reuniões e as mudanças nos ensaios locais</b> (data ou horário alterado e ensaio cancelado) <b>dos próximos 30 dias</b>, separados por tipo, e dicas rápidas de uso.</p>' +
+        '<p>Quando há novidades, o sino <b>pulsa com um número</b> até você abrir. Depois de lidas, elas continuam guardadas no sino. Em cada evento, <b>Ver detalhes</b> leva direto ao card aberto.</p>' +
+        '<p>Enquanto você não assistir ao <b>vídeo de apresentação</b>, ele também aparece no sino, com o botão <b>Assistir Vídeo</b>.</p>' },
+      { cor: '#5B6B7D', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>', p: 'Como baixo a lista em PDF?', anim: 'pdf', r:
         '<p>Nas telas de eventos (Todos, Ensaios Locais, Ensaios Regionais e Reuniões), toque em <b>Opções</b> e depois em <b>Baixar PDF</b>. O PDF traz exatamente o que está na tela.</p>' +
         '<p>Se você usou busca ou filtros, dá para <b>dar um nome ao arquivo</b> antes de salvar: toque no nome para mudar, ou no <b>×</b> para apagar e escrever outro. Para a agenda completa, use <b>☰ → Imprimir Agenda</b>.</p>' },
       { cor: '#033D60', ic: ICONES.seta, p: 'Como vejo mais informações de um evento?', anim: 'detalhes', r:
@@ -4574,25 +4629,40 @@
         '<li><span class="ex laranja">Faltam 3 dias</span> faltam menos de 7 dias.</li>' +
         '<li><span class="ex azul">Em 05:20:10</span> começa em menos de 24 horas (contagem regressiva).</li>' +
         '<li><span class="ex verde">● Em andamento</span> o evento está acontecendo agora. Ele fica no topo da lista até terminar e depois sai.</li>' +
-        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado</span> o evento cai num feriado nacional. No Carnaval e no Corpus Christi aparece <b>Ponto Facultativo</b>. Para ver só esses eventos, use <b>Filtros → Dia da semana → Feriados</b>.</li>' +
+        '<li><span class="ex" style="background:#EFE7FF;color:#5B34B5">Feriado</span> o evento cai num feriado nacional. No Carnaval e no Corpus Christi aparece <b>Ponto Facultativo</b>.</li>' +
         '<li><span class="ex azul">Hoje</span> o evento é hoje, mas ainda não tem horário definido.</li>' +
-        '<li><span class="ex laranja">Ensaio adiado só em janeiro</span> o ensaio daquele mês mudou de data (<b>adiado</b> = para depois, <b>antecipado</b> = para antes) ou de horário. Nos detalhes, a <b>Observação</b> mostra a data de antes e a nova. Nos meses seguintes volta ao normal.</li>' +
-        '<li><span class="ex vermelho">Sem ensaio em janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
-        '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' },
+        '<li><span class="ex laranja">ⓘ Mudança no Ensaio de Janeiro</span> o ensaio daquele mês mudou de data ou de horário. O <b>Ver detalhes</b> pisca até você abrir; lá dentro, o quadro <b>Mudança neste Ensaio</b> explica tudo.</li>' +
+        '<li><span class="ex vermelho">ⓘ Ensaio cancelado em Janeiro</span> naquele mês não haverá ensaio. O card já mostra a próxima data.</li>' +
+        '<li><span class="ex cinza">Esporádico</span> ensaio sem data fixa. Quando uma data é marcada, ela aparece como próximo ensaio.</li></ul>' +
+        '<p>Para ver só os eventos com uma etiqueta, use <b>Opções → Filtros → Etiquetas</b>. Os feriados também estão em <b>Dia da semana → Feriados</b>.</p>' },
+      { cor: '#E07B00', ic: ICONES.alerta, p: 'O que acontece quando um ensaio muda de data ou horário?', anim: 'mudancas', r:
+        '<p>Quando o ensaio de um mês muda, o card mostra a etiqueta <span class="ex laranja">ⓘ Mudança no Ensaio de Janeiro</span> e já traz a <b>data nova</b> como próximo ensaio.</p>' +
+        '<p>O botão <b>Ver detalhes</b> fica laranja e <b>pisca</b> até você abrir. Lá dentro, o quadro <b>Mudança neste Ensaio</b> mostra como era e como ficou. Depois de aberto, ele para de piscar.</p>' +
+        '<p>Se o ensaio do mês for cancelado, aparece só a etiqueta <span class="ex vermelho">ⓘ Ensaio cancelado em Janeiro</span>, e o card mostra o ensaio seguinte.</p>' +
+        '<p>A mudança vale <b>só para aquele mês</b>. Nos outros, o ensaio continua no dia e horário de sempre. As mudanças dos próximos 30 dias também aparecem no <b>sino</b>.</p>' },
+      { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>', p: 'Como vejo só os eventos com uma etiqueta?', anim: 'etiquetas', r:
+        '<p>Toque em <b>Opções → Filtros → Etiquetas</b> e marque o que quer ver:</p>' +
+        '<ul><li><b>Em andamento</b>, <b>Hoje</b> e <b>Próximos 7 dias</b>.</li>' +
+        '<li><b>Data alterada</b>, <b>Horário alterado</b> e <b>Ensaio cancelado</b> (ensaios locais).</li>' +
+        '<li><b>Feriado</b> e <b>Ponto Facultativo</b>.</li><li><b>Esporádico</b> (ensaios locais).</li></ul>' +
+        '<p>Dá para marcar mais de uma. Só aparecem as etiquetas que existem naquele momento.</p>' },
       { cor: '#34A853', ic: ICONES.pino, p: 'Como chego na igreja?', anim: 'localizacao', r:
         '<p>Abra os detalhes do evento e toque em <span class="ex maps">Localização</span>. Depois, escolha abrir no <b>Google Maps</b> ou no <b>Waze</b>: os dois levam até a igreja.</p>' +
-        '<p>Antes de abrir o mapa aparece um aviso; toque em <b>OK, abrir o mapa</b>.</p>' +
-        '<p>As localizações foram conferidas uma a uma. Em alguns lugares, o Google Maps não encontra o endereço exato da igreja; então, foi usado um <b>endereço bem próximo</b>. Chegando lá, a igreja estará à vista.</p>' +
+        '<p>No <b>Waze</b>, o caminho já vai direto para o ponto da igreja.</p>' +
+        '<p>As localizações foram conferidas uma a uma. Em alguns lugares, o endereço exato da igreja não é encontrado; então, foi usado um <b>ponto bem próximo</b>. Chegando lá, a igreja estará à vista.</p>' +
         '<p>Se aparecer <b>“Aguardando endereço”</b>, a localização ainda não foi cadastrada.</p>' },
       { cor: '#4285F4', ic: ICONES.agenda, p: 'Como salvo um evento na agenda do celular?', anim: 'agenda', r:
-        '<p>Abra os detalhes do evento e toque em <span class="ex agenda">Lembrar-me</span>. O evento já vai com nome, data, horário e local.</p>' +
-        '<ul><li><b>iPhone:</b> abre o Calendário. Toque em <b>Adicionar</b>.</li>' +
-        '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' },
+        '<p>Abra os detalhes do evento e toque em <span class="ex agenda">Lembrar-me</span>. O evento já vai com nome, data, horário, local e aviso.</p>' +
+        '<p>Nos <b>ensaios locais</b>, escolha o <b>próximo ensaio</b> ou <b>Escolher outro mês</b> (para salvar o ensaio de um mês mais à frente).</p>' +
+        '<ul><li><b>iPhone:</b> escolha <b>Calendário</b> (a agenda do iPhone) ou <b>Google Agenda</b> e toque em <b>Adicionar</b>.</li>' +
+        '<li><b>Android:</b> abre o Google Agenda. Toque em <b>Salvar</b>.</li></ul>' +
+        '<p>Se você abriu a agenda por um link do <b>WhatsApp</b> e o Calendário não abrir, use o <b>Google Agenda</b> ou toque em <b>•••</b> e escolha <b>Abrir no Safari</b>.</p>' },
       { cor: '#0A91CC', ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', p: 'Como encontro um evento específico?', anim: 'buscar', r:
         '<ul><li><b>Buscar:</b> digite o nome da igreja, da cidade ou do evento.</li>' +
         '<li><b>Opções:</b> o botão ao lado da busca guarda Listagem/Calendário, <b>Filtros</b> e <b>Baixar PDF</b>.</li>' +
         '<li><b>Filtros:</b> aparecem todos os filtros em lista (tipo, data, cidade, dia da semana, horário e outros). Toque em <b>Selecionar</b>, escolha as opções e toque em <b>OK</b>. Faça isso em quantos filtros quiser e, no fim, toque em <b>Mostrar resultados</b>.</li>' +
         '<li>Cada opção mostra quantos eventos tem, e as opções se ajustam ao que você já escolheu. O filtro escolhido aparece em azul, com o botão <b>Alterar</b>.</li>' +
+        '<li><b>Etiquetas:</b> mostra só os eventos com uma etiqueta, como <b>Data alterada</b>, <b>Ensaio cancelado</b> ou <b>Feriado</b>.</li>' +
         '<li><b>Data:</b> escolha um ou mais <b>meses</b>, ou um <b>período</b> (De / Até).</li>' +
         '<li><b>Cidade:</b> nos ensaios regionais, escolha a regional e depois as cidades. Dá para buscar a cidade pelo nome.</li>' +
         '<li><b>Todos:</b> o botão azul-claro marca todas as opções de uma vez.</li>' +
@@ -4637,12 +4707,16 @@
       { cor: '#038B59', ic: ICONES.pessoas, p: 'Achei uma informação errada. O que faço?', anim: 'secretarios', r:
         '<p>Fale com um dos <b>Secretários da Música</b>. As informações do site são atualizadas por eles. Os nomes estão no <b>menu ☰ → Equipe Musical</b>.</p>' +
         '<button class="btn-tentar" type="button" data-abrir="secretarios">Ver Equipe Musical</button>' },
-      { cor: '#033D60', ic: ICONES.pessoas, p: 'O que tem em Equipe Musical?', r:
+      { cor: '#033D60', ic: ICONES.pessoas, p: 'O que tem em Equipe Musical?', anim: 'equipe', r:
         '<p>No <b>menu ☰ → Equipe Musical</b> estão as pessoas que cuidam da música na regional, nesta ordem:</p>' +
         '<ul><li><b>Anciães</b>, com os setores que atendem.</li><li><b>Encarregados Regionais</b>, com os setores que atendem.</li>' +
         '<li><b>Encarregados Locais</b>, com a igreja de cada um.</li><li><b>Examinadoras</b>, com os setores que atendem.</li><li><b>Secretários da Música</b>, com o cargo.</li></ul>' +
         '<p>Use a <b>busca</b> ou <b>Opções → Filtros</b> (Cargo, Setor, Cidade e Congregação) para achar alguém. O PDF sai com o que estiver na tela.</p>' +
-        '<p>Para guardar ou enviar a lista, toque em <b>Baixar PDF</b>.</p>' }
+        '<p>Para guardar ou enviar a lista, toque em <b>Baixar PDF</b>.</p>' },
+      { cor: '#CA3438', ic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>', p: 'Onde vejo o vídeo de apresentação?', r:
+        '<p>No <b>menu ☰ → Vídeo de Apresentação</b>. Ele mostra, em cerca de 2 minutos, as principais funções da agenda, com narração e legenda.</p>' +
+        '<p>Enquanto você não marcar como visto, ele também aparece no <b>sino</b> e num aviso ao abrir o site. Toque em <b>Marcar como Visto</b> para não aparecer mais.</p>' +
+        '<button class="btn-tentar" type="button" data-abrir="video">Assistir agora</button>' }
     ];
 
     var videosAjuda = [];
@@ -4684,6 +4758,8 @@
       });
       var botaoInst = lista.querySelector('[data-abrir="instalar"]');
       if (botaoInst) botaoInst.addEventListener('click', function () { pararVideosAjuda(); mostrarEscolha(); abrirPainel(fundoInstalar); });
+      var botaoVid = lista.querySelector('[data-abrir="video"]');
+      if (botaoVid) botaoVid.addEventListener('click', function () { pararVideosAjuda(); abrirVideo(); });
       var botaoSec = lista.querySelector('[data-abrir="secretarios"]');
       // Abre o card dos secretários por cima da tela de suporte (ao fechar, continua no suporte)
       if (botaoSec) botaoSec.addEventListener('click', function () { pararVideosAjuda(); abrirBastidores(); });
