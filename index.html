@@ -2532,7 +2532,7 @@
     function etiquetaDaAlteracao(a) {
       var hj = new Date();
       if (a.nova._semEnsaio) return 'Ensaio cancelado em ' + mesNome(a.orig);
-      return 'Mudança no ensaio de ' + mesNome(a.orig);
+      return 'Mudança no Ensaio de ' + mesNome(a.orig);
     }
     function diaCurto(d) { return NOMES_DIAS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
     // Texto claro da observação
@@ -2653,7 +2653,7 @@
       if (mudancas.length) {
         var alts0 = alts; alts = mudancas;
         var caixa = el('div', 'obs-mudanca');
-        var tit = el('div', 'obs-mud-tit'); tit.innerHTML = ICONES.alerta; tit.appendChild(el('span', null, 'Mudança neste ensaio'));
+        var tit = el('div', 'obs-mud-tit'); tit.innerHTML = ICONES.alerta; tit.appendChild(el('span', null, 'Mudança neste Ensaio'));
         caixa.appendChild(tit);
         alts.forEach(function (a) { caixa.appendChild(el('p', null, fraseMudanca(a, e))); });
         caixa.appendChild(el('p', 'obs-mud-rodape', 'Nos outros meses, o ensaio continua no dia e horário de sempre.'));
@@ -3642,7 +3642,7 @@
         cenas: [vTopo() + '<div class="ms-corpo">' +
           vCard({ tipo: 'Reunião', cor: '#038B59', nome: 'Reunião Musical Regional', cidade: 'Central – Gov. Valadares', data: 'Sábado, 13 de março · 14:00', selo: '● Em andamento', seloCor: '#038B59', semVer: 1 }) +
           vCard({ tipo: 'Ensaio Regional', cor: '#CA3438', nome: 'Central', data: 'Domingo, 07 de março · 09:30', selo: 'Em 05:20:10', seloCor: '#1F6FC4', semVer: 1 }) +
-          vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de Janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Mudança no ensaio de Janeiro', semVer: 1 }) +
+          vCard({ nome: 'Central', cidade: 'São José da Safira', data: 'Próximo: Sexta-feira, 08 de Janeiro · 19:30', selo: 'Faltam 17 dias', tag: 'Mudança no Ensaio de Janeiro', semVer: 1 }) +
           vCard({ nome: 'Central', cidade: 'Marilac', data: 'Próximo: Sábado, 02 de Janeiro · 17:00', selo: 'Faltam 11 dias', selo2: 'Feriado', tag: 'Sem ensaio em fevereiro', tagFundo: 'rgba(202,52,56,.12)', tagCor: '#B02A2F', semVer: 1 }) + '</div>'] },
       { fala: 'Logo abaixo da busca fica a região. Nos ensaios locais, toque no nome do setor, como Santa Rita, Centro ou Vila Isa. Se não couber na tela, é só passar o dedo para o lado.',
         cenas: [vTopo() + '<div class="ms-corpo">' + msBusca() + vRegiao('alvo') + vCard({ nome: 'Central', cidade: 'Marilac' }) + '</div>',
