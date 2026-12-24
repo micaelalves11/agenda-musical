@@ -770,6 +770,12 @@
     .linha-seletores.duplo #btnSetores { grid-column: 1; border-radius: 12px 12px 0 0; border-bottom: 0; box-shadow: none; min-height: 44px; }
     .linha-seletores.duplo .btn-ano { grid-column: 2; grid-row: 1 / span 2; margin-left: 8px; }
     .chips-setores { grid-column: 1; min-width: 0; padding: 8px 0 10px 10px; border: 1px solid var(--borda); border-top: 1px dashed var(--borda); border-radius: 0 0 12px 12px; background: var(--cartao); }
+    .chips-cab { display: flex; align-items: center; gap: 10px; padding: 2px 14px 9px 4px; font-size: 15px; min-width: 0; color: var(--titulo); }
+    .chips-area { position: relative; min-width: 0; }
+    .chips-cab svg { width: 18px; height: 18px; flex: none; color: var(--azul); }
+    .chips-cab b { font-weight: 600; flex: none; }
+    .chips-cab span { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chips-setores .chips-seta { margin-top: -15px; }
     .chips-trilho { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 10px;
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
     .chips-trilho.fim { -webkit-mask-image: none; mask-image: none; }
@@ -1554,7 +1560,7 @@
           <span class="val" id="setoresValor2">Todos</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
-        <div class="chips-setores" id="chipsSetores" role="group" aria-label="Setores" hidden><button type="button" class="chips-seta esq" aria-label="Ver setores anteriores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="chips-trilho" id="chipsTrilho"></div><button type="button" class="chips-seta dir" aria-label="Ver mais setores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="chips-setores" id="chipsSetores" role="group" aria-label="Setores" hidden><div class="chips-cab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg><b>Setor:</b><span id="chipsValor">Todos</span></div><div class="chips-area"><button type="button" class="chips-seta esq" aria-label="Ver setores anteriores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="chips-trilho" id="chipsTrilho"></div><button type="button" class="chips-seta dir" aria-label="Ver mais setores" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
         <button class="btn-setores btn-ano" id="btnAno" type="button" hidden aria-label="Escolher o ano">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
           <span class="val" id="anoValor"></span>
@@ -5883,6 +5889,7 @@
       caixaChips.hidden = setores.length < 2;
       if (!caixaChips.hidden) {
         var esc = estado.filtros[selSetor.id] || {};
+        document.getElementById('chipsValor').textContent = Object.keys(esc).length ? Object.keys(esc).join(', ') : 'Todos';
         var chip = function (rot, on, fn) {
           var c = el('button', 'chip-setor' + (on ? ' on' : ''), rot);
           c.type = 'button'; c.setAttribute('aria-pressed', String(on));
